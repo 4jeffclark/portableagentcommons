@@ -1,0 +1,37 @@
+# Validate PABS manifests, example packs, and branding.
+name: validate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pabs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install validator dependencies
+        run: python -m pip install --upgrade pip && pip install -r pabs/standard/requirements.txt
+      - name: Validate PABS workbench reference instances
+        run: python pabs/standard/validate-manifests.py
+      - name: Validate example pack manifests
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(find examples -name '*.pabs.yaml' | sort)
+          python pabs/standard/validate-manifests.py "${files[@]}"
+      - name: Hello World skill smoke
+        run: |
+          set -euo pipefail
+          ws="${RUNNER_TEMP}/pabs-hello-ws"
+          mkdir -p "$ws"
+          python examples/hello-world/hello-world.pabs/layer1-skills/compose-greeting/scripts/run.py \
+            --recipient Alice --workspace "$ws" --datastore "$ws"
+          test -f "$ws/greeting.txt"
+          test -f "$ws/skill-result.json"
+          grep -F "Hello, Alice!" "$ws/greeting.txt"
+      - name: Branding scan (predecessor four-letter name only in provenance and naming record)
+        run: python3 scripts/check-predecessor-name.py
