@@ -2,6 +2,8 @@
 
 This repository is a **rebranded copy** of Jeff Clark's PACS standards and example packs into Portable Agent Commons (PAC), plus a PASW document derived from Open Agent Workbench and the live shared workspace. Git history of the sources was not imported.
 
+**Topology:** PAC is this **one** public repo ([4jeffclark/portableagentcommons](https://github.com/4jeffclark/portableagentcommons)). There is no `PortableAgentCommons` GitHub organization. Source trees below were copied into folders here (`pabs/`, `examples/hello-world/`, `examples/portfolio-coach/`); they are not published as separate PAC standard repos. The reference platform is [4jeffclark/openagentworkbench](https://github.com/4jeffclark/openagentworkbench).
+
 Source repositories are **read-only** for this work; they were not modified.
 
 ## Source commits

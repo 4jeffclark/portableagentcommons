@@ -1,6 +1,6 @@
 # Contributor notes (this repository)
 
-Portable Agent Commons (PAC) is the standards umbrella. Open Agent Workbench (OAW) is the platform that promotes it; do not treat this repo as the OAW product tree.
+Portable Agent Commons (PAC) is the standards umbrella. Open Agent Workbench (OAW) is the **reference platform** that promotes it: [4jeffclark/openagentworkbench](https://github.com/4jeffclark/openagentworkbench). Do not treat this repo as the OAW product tree. This one repository holds PAC, PABS, PASW, and examples — there is no PAC GitHub org and no split standard repos.
 
 ## Read first
 

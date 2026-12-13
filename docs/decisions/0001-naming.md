@@ -12,7 +12,7 @@ Brand names, subspec identifiers, and file extensions for Portable Agent Commons
 
 **Portable Agent Commons (PAC)** is the independent open-standards umbrella. It is not an OAW product and does not get a second website. Open Agent Workbench promotes PAC from [openagentworkbench.org](https://openagentworkbench.org).
 
-This repository (`4jeffclark/portableagentcommons`) holds the PAC documents and the PABS/PASW trees.
+This repository (`4jeffclark/portableagentcommons`) holds **all** PAC documents and the PABS/PASW trees (`pabs/`, `pasw/`, `examples/`, plus root README/SPEC for the PAC container). There is **no** `PortableAgentCommons` GitHub organization and **no** separate `pac` / `pabs` / `pasw` / `examples` repositories.
 
 ### Four-letter PA rule
 
@@ -55,4 +55,5 @@ Never a bare `.pac` (Proxy Auto-Config clash).
 
 - Prose and on-disk PABS names in this repo use PABS / `.pabs` / `pabsVersion` / `pack.pabs.yaml`.
 - PASW documents the live `AgentsProjectsShare/` workspace; `.pasw` as a packed instance filename remains to be confirmed (see `pasw/SPEC.md`).
-- OAW remains the promotion surface; PAC is not a second site.
+- OAW ([4jeffclark/openagentworkbench](https://github.com/4jeffclark/openagentworkbench)) remains the reference platform and promotion surface; PAC is not a second site.
+- Topology is this single public repo, not an org and not four split standard repos.

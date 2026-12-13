@@ -1,12 +1,14 @@
 # Portable Agent Commons (PAC)
 
-Portable Agent Commons is an independent open-standards umbrella for agent behavior packs and shared workspaces. It is not a product of Open Agent Workbench (OAW), but OAW is the platform that promotes these standards.
+Portable Agent Commons is an independent open-standards umbrella for agent behavior packs and shared workspaces. It is not a product of Open Agent Workbench (OAW). **OAW is the reference platform** that promotes these standards: [4jeffclark/openagentworkbench](https://github.com/4jeffclark/openagentworkbench).
+
+All PAC documents live **in this one repository**. There is no `PortableAgentCommons` GitHub organization and no separate `pac` / `pabs` / `pasw` / `examples` repositories.
 
 | | |
 | --- | --- |
 | Umbrella | **PAC** — Portable Agent Commons |
 | Site (promotion) | [openagentworkbench.org](https://openagentworkbench.org) |
-| Platform repo | [4jeffclark/openagentworkbench](https://github.com/4jeffclark/openagentworkbench) |
+| Reference platform | [4jeffclark/openagentworkbench](https://github.com/4jeffclark/openagentworkbench) |
 | License | [Apache-2.0](LICENSE) |
 
 PAC defines two subspecs. Subspec names are four letters starting with **PA**, never `PAC*`.
