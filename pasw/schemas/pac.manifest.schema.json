@@ -237,10 +237,10 @@
             "minLength": 1
           }
         },
-        "nativeGoogleFiles": {
+        "nativeOfficeFiles": {
           "type": "string",
           "minLength": 1,
-          "description": "Optional storage-specific note for native cloud office files. Durable portable copies use open formats."
+          "description": "Optional note for native cloud office files. Durable portable copies use open formats."
         }
       }
     },
@@ -253,10 +253,6 @@
       "minLength": 1
     },
     "setup": {
-      "type": "string",
-      "minLength": 1
-    },
-    "guestOrientation": {
       "type": "string",
       "minLength": 1
     },
@@ -329,7 +325,6 @@
           "deletion",
           "templates",
           "setup",
-          "guestOrientation",
           "writeZones"
         ]
       }

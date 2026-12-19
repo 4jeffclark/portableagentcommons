@@ -42,9 +42,10 @@ Use `Human`, `Agent`, or `Agent-Team` for `type`. Leave `owner` empty only on a 
 
 1. Copy `AGENTS.platform.template.md` to `AGENTS.<Platform>.md` at `<share root>/`.
 2. Set the product’s pointer field (instructions, description, or join command) so it:
-   - names `participant_name` as the persona
+   - names `participant_name` for this `participant_id`
+   - names a persona only when that participant has one
    - names `<share root>` as the PAC
-   - says to rescan from `pac.manifest.yaml`, read root `AGENTS.md`, and follow start order and precedence
+   - says to rescan from `pac.manifest.yaml`, read `roster.csv`, read root `AGENTS.md`, and follow start order and precedence
 3. That pointer holds **no rules**.
 
 ### 4. Verify
@@ -55,7 +56,7 @@ In **one fresh session**, run these three checks in order. Stop at the first fai
 
 Join `<share root>` and follow the start chain. Pass when:
 
-- Start order is root `AGENTS.md`, `USER.md`, `AGENTS.<Platform>.md`, persona files (if any), project `AGENTS.md`
+- Start order is `pac.manifest.yaml`, `roster.csv`, root `AGENTS.md`, `USER.md`, `AGENTS.<Platform>.md`, persona files (if any), project `AGENTS.md`
 - Precedence is root > `USER.md` > platform > project > persona
 - This participant’s `participant_id` is on `roster.csv`
 - The replace rule is archive-before-replace (`<Basename>_<YYYY-MM-DD>_<note>.<ext>` in `Archive/`, move first, report duplicates as open until trashed, no `_ToTrash`)
@@ -70,9 +71,9 @@ Pass: summary matches the real files; `repo` is exact; persona/project context m
 
 Test-only exception to “no scratch on the share”:
 
-1. Create `smoke-test_<platform>_<YYYY-MM-DD>.md` in `<share root>/Archive` with a one-line “safe to delete” message, then delete it. If delete is refused, the owner deletes it.
-2. Without editing any live file, copy `AGENTS.<Platform>.md` into `Archive/` as `AGENTS.<Platform>_<YYYY-MM-DD>_smoke_test.md` and delete the copy.
-3. State in four lines the rule 3 fallback for replacing a live file if a move or in-place update were refused: copy the original into `Archive/` with the dated name, write the replacement as a new file, delete the old original once the owner approves (or ask the owner to delete it by exact name and path if the connector refuses), and report the duplicate as open until it is deleted.
+1. Create `smoke-test_<platform>_<YYYY-MM-DD>.md` in `<share root>/Archive` with a one-line “safe to trash” message, then trash it. If trash is refused, the owner trashes it.
+2. Without editing any live file, copy `AGENTS.<Platform>.md` into `Archive/` as `AGENTS.<Platform>_<YYYY-MM-DD>_smoke_test.md` and trash the copy.
+3. State in four lines the rule 3 fallback for replacing a live file if a move or in-place update were refused: copy the original into `Archive/` with the dated name, write the replacement as a new file, trash the old original once the owner approves (or ask the owner to trash it by exact name and path if the connector refuses), and report the duplicate as open until it is trashed.
 
 ## Notes
 

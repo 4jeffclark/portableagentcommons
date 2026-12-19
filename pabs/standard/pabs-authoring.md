@@ -93,7 +93,7 @@ Pack instances are consumed from **distribution repos** (`README.md` + `{packId}
 
 - Prompt-first; run bundled scripts only when `SKILL.md` instructs.
 - No ad-hoc scripts during a run.
-- Git is not required.
+- Git is not required. A pack **MAY** be copied, vendored, or cloned. When the local copy is a git clone, refresh uses git; otherwise refresh replaces the local copy from the distribution source.
 - Core output runs without optional overlays unless playbook inputs enable them.
 
 ### Modes

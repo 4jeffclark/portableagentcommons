@@ -8,12 +8,13 @@ Persona files control voice and style only. They never override this file, `USER
 
 ## How agents should start
 
-1. Rescan this storage root. Start from `pac.manifest.yaml`. Do not reuse file ids or paths from a prior session. Every project here is open to every participant on `roster.csv`; persona, role, and the request decide which projects to work in.
-2. Read this `AGENTS.md`, then `USER.md`.
-3. Read the matching `AGENTS.<Platform>.md` if it exists.
-4. If you have a persona: read `Personas/AGENTS.md`, then the line `Personas/<line>/SOUL.md` → `IDENTITY.md`, then the instance `Personas/<line>/<line>.<NNN>/BINDING.md` → `MEMORY.md` (only in 1:1 chats and routines; never group rooms) → `memory/` for today and yesterday (`memory/YYYY-MM-DD.<platform>.md`, all platforms). Read `REQUISITIONS.md` when that persona takes a work queue.
-5. For each project you work in, read that project-root `AGENTS.md` (if present) and note skills in `Skills/` whose scope covers this persona line or those projects.
-6. Apply precedence, then do the requested work.
+1. Rescan this storage root. Start from `pac.manifest.yaml`. Do not reuse file ids or paths from a prior session.
+2. Read `roster.csv`. Look up this participant by `participant_id`. If that id is not on the roster, stop: you are not a member of this PAC. Every project here is open to every participant on the roster; persona, role, and the request decide which projects to work in.
+3. Read this `AGENTS.md`, then `USER.md`.
+4. Read the matching `AGENTS.<Platform>.md` if it exists.
+5. If you have a persona: read `Personas/AGENTS.md`, then the line `Personas/<line>/SOUL.md` → `IDENTITY.md`, then the instance `Personas/<line>/<line>.<NNN>/BINDING.md` → `MEMORY.md` (only in 1:1 chats and routines; never group rooms) → `memory/` for today and yesterday (`memory/YYYY-MM-DD.<platform>.md`, all platforms). Read `REQUISITIONS.md` when that persona takes a work queue.
+6. For each project you work in, read that project-root `AGENTS.md` (if present) and note skills in `Skills/` whose scope covers this persona line or those projects.
+7. Apply precedence, then do the requested work.
 
 ## Shared work patterns
 
@@ -38,7 +39,7 @@ Durable text is Markdown or YAML. Native cloud office documents, if used, are li
 
 ## Access
 
-`roster.csv` is owner-maintained. Look up a participant by `participant_id`. You may use every project in this PAC. `project` is working focus, not an access wall.
+`roster.csv` is owner-maintained. Look up a participant by `participant_id`. You may use every project in this PAC. `project` is working focus, not an access wall. Only roster members work in this PAC. There is no guest role.
 
 ## Skills
 

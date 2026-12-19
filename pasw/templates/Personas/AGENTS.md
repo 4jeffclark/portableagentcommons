@@ -23,6 +23,6 @@ Line folders live here. Roster fields are not persona paths: `roster.csv` has no
 
 See the `example-persona/` starter line (`SOUL.md`, `IDENTITY.md`, `Archive/`, and an instance folder). Do not add `AGENTS.md` under a line or instance. Skills for a persona live in share-root `Skills/` with `metadata.scope: persona:<line>`, not under this folder.
 
-`BINDING.md` uses the whole-PAC model (`Projects: any in the PAC`). It is start notes, not an access-control list.
+`BINDING.md` uses the whole-PAC model (`Projects: any under projects.root`). It is start notes, not an access-control list.
 
 At most one agent per persona per deployment. All agents on this storage root form one deployment.

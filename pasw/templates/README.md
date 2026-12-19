@@ -31,7 +31,7 @@ Suggested root after copy:
 2. **`roster.csv`** — keep the exact seven-column header. Replace the placeholder rows with the owner and each agent participant. Look up rows by `participant_id`. The Human owner row has an empty `owner` column. Do not add `persona_line`, `instance_id`, `status`, `notes`, or `project` columns.
 3. **`USER.md`** — owner name, timezone, preferences. Keep private facts in project folders.
 4. **`Personas/example-persona/`** — rename the line folder and instance id if you use a different persona. Edit `SOUL.md` and `IDENTITY.md`. Do not add `AGENTS.md` under a line or instance folder.
-5. **`Projects/example-project/`** — rename for a real project; set `project.yaml` `id`, `title`, `path`, `repo` (`owner/repo` slug, `https://` URL, or `null`). Keep `GUEST.md` and `Archive/`.
+5. **`Projects/example-project/`** — rename for a real project; set `project.yaml` `id`, `title`, `path`, `repo` (`owner/repo` slug, `https://` URL, or `null`). Keep `Archive/`.
 
 ## Onboard a platform
 

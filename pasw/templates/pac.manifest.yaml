@@ -43,7 +43,7 @@ personas:
 
 projects:
   root: Projects
-  skeleton: [project.yaml, AGENTS.md, GUEST.md, Archive/, "Reference/ (optional)"]
+  skeleton: [project.yaml, AGENTS.md, Archive/, "Reference/ (optional)"]
   template: Templates/project.yaml
   containers: []
   items:
@@ -62,12 +62,11 @@ archive:
 fileNames:
   rule: AGENTS.md (File names and formats)
   forbidden: [":", "\\", "/", "*", "?", "\"", "<", ">", "|", leading or trailing space, trailing dot]
-  nativeGoogleFiles: live working files only; export to .docx/.xlsx/.pptx when the share travels
+  nativeOfficeFiles: live working files only; export to .docx/.xlsx/.pptx when the share travels
 
 deletion: agents may trash items the owner has approved for removal; otherwise the owner trashes
 templates: Templates
 setup: Setup
-guestOrientation: GUEST.md in each project (from Templates/GUEST-ORIENTATION.md)
 
 writeZones:
   owner:
@@ -87,7 +86,7 @@ writeZones:
     - path: "Projects/**"
       rule: project work on a project request; final outputs only; archive-before-replace
     - path: "Personas/<line>/<line>.<NNN>/MEMORY.md"
-      rule: append-only; the persona's designated owner binding only
+      rule: append-only; the persona's designated platform binding only
     - path: "Personas/<line>/<line>.<NNN>/memory/"
       rule: append-only daily notes, one file per platform per day
     - path: "Personas/<line>/<line>.<NNN>/REQUISITIONS.md"

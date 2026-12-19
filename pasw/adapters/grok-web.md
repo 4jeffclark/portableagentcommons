@@ -23,14 +23,16 @@ The project **Instructions** field is a short adapter only. Agents cannot edit i
 
 Placeholders:
 
+- `<Name>` = this participant’s `participant_name` in `roster.csv`.
 - `<share root>` = `pac.manifest.yaml` `root.folderName`.
 - `<projects.root>` = `pac.manifest.yaml` `projects.root` (default `Projects/`).
 - `<project>` = working focus (path under `projects.root` or a `projects.items[]` id). It is **not** an access limit.
+- Name a persona only when this participant has one.
 
 Paste this into the project Instructions field:
 
 ```text
-Project: <share root>/<projects.root>/<project>. Before anything else, use the signed-in storage connector as roster share_identity for this participant_id to rescan the shared folder <share root>, read AGENTS.md at its root, and follow its start order and precedence. This field holds no rules.
+Participant: <Name>. Project: <share root>/<projects.root>/<project>. Before anything else, use the signed-in storage connector as roster share_identity for this participant_id to rescan the shared folder <share root>, read roster.csv, read AGENTS.md at its root, and follow its start order and precedence. Name a persona only if this participant has one. This field holds no rules.
 ```
 
 The path names this chat’s usual project. It must not become the long-term store of rules.
@@ -39,9 +41,9 @@ The path names this chat’s usual project. It must not become the long-term sto
 
 In **one fresh session** of this Grok project, run these three checks in order. Stop at the first failure. Substitute values from `pac.manifest.yaml` and `roster.csv` before pasting.
 
-- **Start chain.** Rescan from `pac.manifest.yaml`, then root `AGENTS.md` → `USER.md` → `AGENTS.Grok.md` → persona files (if any) → project `AGENTS.md`. Precedence is root > `USER.md` > platform > project > persona. This `participant_id` is on `roster.csv`. The replace rule is archive-before-replace (`<Basename>_<YYYY-MM-DD>_<note>.<ext>` in `Archive/`, move first, report duplicates as open until trashed, no `_ToTrash`).
+- **Start chain.** Rescan from `pac.manifest.yaml`, then `roster.csv` → root `AGENTS.md` → `USER.md` → `AGENTS.Grok.md` → persona files (if any) → project `AGENTS.md`. Precedence is root > `USER.md` > platform > project > persona. This `participant_id` is on `roster.csv`. The replace rule is archive-before-replace (`<Basename>_<YYYY-MM-DD>_<note>.<ext>` in `Archive/`, move first, report duplicates as open until trashed, no `_ToTrash`).
 - **Persona and project context.** Confirm persona files for this `participant_name` (if any) and summarize `<projects.root>/<project>/` including `project.yaml`. State the exact `repo` value (`null` if unset). If a named repository cannot be accessed, report the exact reason rather than guessing. Working focus is not an access wall.
-- **Reversible write and cleanup.** Create `smoke-test_grok-web_<YYYY-MM-DD>.md` in `<share root>/Archive` with a one-line “safe to delete” message, then delete it (owner deletes if refused). Without editing the live file, copy `AGENTS.Grok.md` into `Archive/` as `AGENTS.Grok_<YYYY-MM-DD>_smoke_test.md` and delete the copy. State the rule 3 fallback: copy the original into `Archive/` with the dated name, write the replacement as a new file, delete the old original once the owner approves (or ask the owner to delete it by exact name and path), and report the duplicate as open until it is deleted.
+- **Reversible write and cleanup.** Create `smoke-test_grok-web_<YYYY-MM-DD>.md` in `<share root>/Archive` with a one-line “safe to trash” message, then trash it (owner trashes if refused). Without editing the live file, copy `AGENTS.Grok.md` into `Archive/` as `AGENTS.Grok_<YYYY-MM-DD>_smoke_test.md` and trash the copy. State the rule 3 fallback: copy the original into `Archive/` with the dated name, write the replacement as a new file, trash the old original once the owner approves (or ask the owner to trash it by exact name and path), and report the duplicate as open until it is trashed.
 
 ### Platform-specific rules and gotchas
 

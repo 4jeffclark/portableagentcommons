@@ -5,7 +5,6 @@ path: Projects/new-project
 title: New Project
 container: null
 agents: AGENTS.md
-guest: GUEST.md
 archive: Archive/
 reference: null
 personas: []

@@ -12,7 +12,6 @@
     "title",
     "container",
     "agents",
-    "guest",
     "archive",
     "reference",
     "personas",
@@ -53,11 +52,6 @@
       "type": "string",
       "minLength": 1,
       "description": "Project contract filename, typically AGENTS.md."
-    },
-    "guest": {
-      "type": "string",
-      "minLength": 1,
-      "description": "Guest briefing filename, typically GUEST.md."
     },
     "archive": {
       "type": "string",
