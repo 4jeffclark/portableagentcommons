@@ -12,7 +12,7 @@ A placeholder project so a new PAC has one working folder. Replace this text wit
 | --- | --- |
 | `project.yaml` | Id, title, path, optional `repo` |
 | `AGENTS.md` | This file |
-| `MEMORY.md` | Optional project-scoped durable notes |
+| `MEMORY.md` | Optional project-scoped durable notes. Read after this file when present. Append-only. Distinct from persona memory. |
 | `Archive/` | Replaced project files |
 | `Reference/` | Optional third-party read-only material |
 
@@ -22,3 +22,4 @@ A placeholder project so a new PAC has one working folder. Replace this text wit
 
 - Final outputs only. Scratch stays in the agent environment and is deleted after the run.
 - Framework files outside `projects.root`, and this `AGENTS.md`, are not edited on a routine project request without the owner’s permission.
+- If `project.yaml` `sensitivity` is `private`, keep facts from this project inside this folder.

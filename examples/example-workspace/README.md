@@ -1,0 +1,26 @@
+# Example PASW workspace
+
+Filled Portable Agent Shared Workspace instance. This tree is a copy of [`../../pasw/templates/`](../../pasw/templates/) with placeholder identities already filled (`owner.example`, `example-bot.001.example`, `cursor.desktop`).
+
+Storage-root display name: `example-workspace.pac` (`pac.manifest.yaml` `root.folderName`). That name is a folder, not a PAC archive file.
+
+## Start here
+
+1. Rescan this folder from `pac.manifest.yaml`.
+2. Read `roster.csv` and look up the participant by `participant_id`.
+3. Follow root `AGENTS.md`.
+
+A participant is either on `roster.csv` or not a member of this PAC.
+
+## Validate
+
+From the repository root:
+
+```bash
+python pasw/scripts/validate-pasw.py examples/example-workspace
+```
+
+Related examples:
+
+- Run Hello World in this workspace: [`../hello-world-in-pasw/README.md`](../hello-world-in-pasw/README.md)
+- Packed archive form: [`../example-archive/`](../example-archive/)

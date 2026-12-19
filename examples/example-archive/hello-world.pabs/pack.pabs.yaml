@@ -1,0 +1,21 @@
+pabsVersion: '0.1'
+kind: pack
+packId: hello-world
+name: Hello World
+version: '1.0.0'
+description: Minimal PABS stack instance exercising all framework shapes and execution concepts.
+license: Apache-2.0
+compatibility:
+  agentSkills: '>=1.0'
+inputs:
+  userDatastore:
+    type: datastore
+    required: true
+    description: User-controlled storage per contracts/user-datastore-layout.md
+    layoutContract: contracts/user-datastore-layout.md
+  agentWorkspace:
+    type: workspace
+    required: false
+    description: Optional ephemeral workspace; execution agent chooses and cleans up when omitted
+playbooks:
+  - hello-world

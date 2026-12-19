@@ -106,7 +106,7 @@ Before reading pack manifests or binding `{userDatastore}` for **execution**, re
 
 | Source | Contents | When local copy exists | When no local copy yet |
 | --- | --- | --- | --- |
-| **Workbench standard** | `pabs-authoring.md`, `pabs-execution.md`, checklists | If the local copy is a git clone: `git fetch`; compare HEAD to remote; `git pull` when not pinned and behind. If it is not a git clone: replace the local copy from the published workbench source | Copy or clone the workbench at the requested ref |
+| **Workbench standard** | `pabs-authoring.md`, `pabs-execution.md`, checklists | If the local copy is a git clone: `git fetch`; compare HEAD to remote; `git pull` when not pinned and behind. If it is not a git clone: replace the local copy from the published workbench source | Fetch the canonical URLs in the repository root [`README.md`](../../README.md), or clone the workbench at the requested ref |
 | **Distribution pack** | `{packId}.pabs/` behavior in the product repo | If the local copy is a git clone: `git fetch`; compare HEAD to remote; `git pull` or re-clone when not pinned and behind. If it is not a git clone: replace the local copy from the distribution source | Clone or copy at pinned `ref` or latest default branch during [Provision](#execution-sequence) |
 
 ### Pinning

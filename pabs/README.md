@@ -108,4 +108,5 @@ Pack `README.md` files are user welcome only — not execution authority.
 | Instance | Workbench role | Path in this repo |
 | --- | --- | --- |
 | Hello World | Minimal layer coverage | [`../examples/hello-world/`](../examples/hello-world/) |
+| Hello World in PASW | Pack filed and run inside a PASW project | [`../examples/hello-world-in-pasw/`](../examples/hello-world-in-pasw/) |
 | PortfolioCoach | Domain pack | [`../examples/portfolio-coach/`](../examples/portfolio-coach/) |

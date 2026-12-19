@@ -8,6 +8,7 @@ A PASW instance is a **shared storage root** (cloud drive, synced folder, local 
 | --- | --- |
 | [`SPEC.md`](SPEC.md) | Normative specification v0.1 (RFC 2119): roster and access, start order, precedence, layout, personas, Skills library, configurable `projects.root`, ten shared work patterns |
 | [`templates/`](templates/) | Copy-ready starter kit to bootstrap a new PAC |
+| [Filled example](../examples/example-workspace/) | Openable PASW workspace instance |
 | [`schemas/`](schemas/) | JSON Schema for `pac.manifest.yaml` and `project.yaml` |
 | [`adapters/`](adapters/) | Informative platform and storage bindings (not core spec) |
 | [`scripts/validate-pasw.py`](scripts/validate-pasw.py) | Validate templates, schemas, roster rules, and leakage guardrails; optional workspace root argument |
@@ -24,6 +25,7 @@ A PASW instance is a **shared storage root** (cloud drive, synced folder, local 
 pip install -r pabs/standard/requirements.txt
 python pasw/scripts/validate-pasw.py
 python pasw/scripts/validate-pasw.py /path/to/workspace
+python pasw/scripts/validate-pasw.py examples/example-workspace
 ```
 
 This spec omits personal emails, account ids, hostnames, IPs, and secrets.

@@ -6,9 +6,12 @@ This repository is the Portable Agent Commons (PAC) standards tree: PAC, PABS, P
 
 | Need | Read |
 | --- | --- |
+| Naming map and reader paths | [`README.md`](README.md) |
 | PAC archive | [`SPEC.md`](SPEC.md) |
 | PABS (behavior packs) | [`pabs/README.md`](pabs/README.md), then `pabs/standard/` |
 | PASW (shared workspace) | [`pasw/SPEC.md`](pasw/SPEC.md), starter kit in [`pasw/templates/`](pasw/templates/) |
+| Filled PASW example | [`examples/example-workspace/`](examples/example-workspace/) |
+| Pack inside a PAC | [`examples/hello-world-in-pasw/README.md`](examples/hello-world-in-pasw/README.md) |
 
 ## Rules
 
@@ -23,6 +26,9 @@ pip install -r pabs/standard/requirements.txt
 python pabs/standard/validate-manifests.py
 python pabs/standard/validate-manifests.py $(find examples -name '*.pabs.yaml' | sort)
 python pasw/scripts/validate-pasw.py
+python pasw/scripts/validate-pasw.py examples/example-workspace
+python pasw/scripts/validate-pasw.py examples/example-archive/example-workspace.pasw
+python pasw/scripts/validate-pasw.py examples/hello-world-in-pasw/workspace
 ```
 
 - Published packs run from [`examples/`](examples/). `pabs/documentation/` is product guide, not an execution target.

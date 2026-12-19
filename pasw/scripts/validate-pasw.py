@@ -33,6 +33,14 @@ REQUIRED_TEMPLATE_FILES = [
     TEMPLATES / "AGENTS.md",
     TEMPLATES / "USER.md",
     TEMPLATES / "AGENTS.platform.template.md",
+    TEMPLATES / "AGENTS.example-bot.md",
+    TEMPLATES / "AGENTS.Cursor.md",
+    TEMPLATES / "Archive" / "README.md",
+    TEMPLATES / "Skills" / "README.md",
+    TEMPLATES / "Skills" / "Archive" / ".gitkeep",
+    TEMPLATES / "Skills" / "project-startup-rescan" / "SKILL.md",
+    TEMPLATES / "Skills" / "project-startup-rescan" / "references" / "platform-cursor.md",
+    TEMPLATES / "Skills" / "project-startup-rescan" / "references" / "platform-example-bot.md",
     TEMPLATES / "Projects" / "example-project" / "project.yaml",
     TEMPLATES / "Projects" / "example-project" / "AGENTS.md",
     TEMPLATES / "Projects" / "example-project" / "MEMORY.md",
@@ -40,8 +48,20 @@ REQUIRED_TEMPLATE_FILES = [
     TEMPLATES / "Personas" / "AGENTS.md",
     TEMPLATES / "Personas" / "example-persona" / "SOUL.md",
     TEMPLATES / "Personas" / "example-persona" / "IDENTITY.md",
+    TEMPLATES / "Personas" / "example-persona" / "Archive" / ".gitkeep",
+    TEMPLATES / "Personas" / "example-persona" / "example-persona.001" / "BINDING.md",
+    TEMPLATES / "Personas" / "example-persona" / "example-persona.001" / "MEMORY.md",
+    TEMPLATES / "Personas" / "example-persona" / "example-persona.001" / "memory" / ".gitkeep",
+    TEMPLATES
+    / "Personas"
+    / "example-persona"
+    / "example-persona.001"
+    / "memory"
+    / "2026-01-01.example-bot.md",
     TEMPLATES / "Templates" / "project.yaml",
     TEMPLATES / "Setup" / "SETUP.platform.template.md",
+    TEMPLATES / "Setup" / "SETUP.example-bot.md",
+    TEMPLATES / "Setup" / "SETUP.Cursor.md",
     TEMPLATES / "Setup" / "SYNC-LOG.md",
 ]
 

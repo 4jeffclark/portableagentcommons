@@ -25,6 +25,12 @@ jobs:
           python pabs/standard/validate-manifests.py "${files[@]}"
       - name: Validate PASW templates, schemas, and leakage guardrails
         run: python pasw/scripts/validate-pasw.py
+      - name: Validate filled PASW example workspace
+        run: python pasw/scripts/validate-pasw.py examples/example-workspace
+      - name: Validate packed PASW instance in the archive example
+        run: python pasw/scripts/validate-pasw.py examples/example-archive/example-workspace.pasw
+      - name: Validate Hello World in PASW workspace
+        run: python pasw/scripts/validate-pasw.py examples/hello-world-in-pasw/workspace
       - name: Hello World skill smoke
         run: |
           set -euo pipefail

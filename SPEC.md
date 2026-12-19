@@ -1,6 +1,6 @@
-# PAC archive (container)
+# PAC archive specification
 
-Short specification for how Portable Agent Commons **instances** travel as an archive. Subspec behavior lives in [`pabs/`](pabs/) and [`pasw/`](pasw/). This file only describes the bundle.
+This file is the **archive** specification only. It describes how Portable Agent Commons **instances** travel as a bundle. The workspace contract is [`pasw/SPEC.md`](pasw/SPEC.md). Pack behavior lives in [`pabs/`](pabs/).
 
 The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** in this document are to be interpreted as described in [RFC 2119](https://datatracker.ietf.org/doc/html/rfc2119).
 
@@ -39,6 +39,8 @@ instances:
   pasw:
     - example-workspace.pasw
 ```
+
+Packed PASW folders use the `.pasw` suffix. A live storage-root display name may still be `example-workspace.pac`. Those are different forms of the same workspace.
 
 Workspace manifests (`kind: pasw-workspace`) use the field set in [`pasw/SPEC.md`](pasw/SPEC.md) and [`pasw/schemas/pac.manifest.schema.json`](pasw/schemas/pac.manifest.schema.json). Copy-ready file: [`pasw/templates/pac.manifest.yaml`](pasw/templates/pac.manifest.yaml).
 

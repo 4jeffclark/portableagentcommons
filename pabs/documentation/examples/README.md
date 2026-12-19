@@ -7,6 +7,7 @@ Published packs live under [`../../../examples/`](../../../examples/). This fold
 | Instance | Scope | Path |
 | --- | --- | --- |
 | Hello World | Minimal instance exercising standard layer shapes | [`../../../examples/hello-world/`](../../../examples/hello-world/) |
+| Hello World in PASW | Run Hello World inside a PASW project | [`../../../examples/hello-world-in-pasw/`](../../../examples/hello-world-in-pasw/) |
 | PortfolioCoach | Domain pack | [`../../../examples/portfolio-coach/`](../../../examples/portfolio-coach/) |
 
 Instance entry: `pack.pabs.yaml` inside `{packId}.pabs/`.

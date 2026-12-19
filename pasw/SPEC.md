@@ -14,6 +14,8 @@ Illustrative names in this document (`example-workspace.pac`, `example-project`,
 
 PASW is a **shared storage root** that agents and humans treat as the durable work tree for one Portable Agent Commons (PAC) workspace.
 
+Naming: **PAC** is the umbrella and the optional archive. **PASW** is this workspace contract. A live storage root **MAY** use a display name ending in `.pac`; that name is a folder. A packed instance in an archive **MAY** use `{id}.pasw/`. Archive files are `.pac.zip`, `.pac.gz`, or `.pacx`.
+
 A PASW instance:
 
 - **MUST** be addressable as a single storage root (cloud drive folder, synced folder, local filesystem directory, or a tree in a git or object store).
@@ -212,7 +214,7 @@ Root `AGENTS.md` **MUST** state this start order (platform-neutral):
 3. Read the common `AGENTS.md`, then `USER.md`.
 4. Read the matching `AGENTS.<Platform>.md` if it exists.
 5. If the agent has a persona: read `Personas/AGENTS.md`, then the line `Personas/<line>/SOUL.md` → `IDENTITY.md`, then the instance `Personas/<line>/<line>.<NNN>/BINDING.md` → `MEMORY.md` (**only** in 1:1 chats and routines; never group rooms) → `memory/` for today and yesterday (`memory/YYYY-MM-DD.<platform>.md`, all platforms). Optional `REQUISITIONS.md` for personas that take a work queue.
-6. For each project the agent works in, read that project-root `AGENTS.md` (if present) and note skills in `Skills/` whose scope covers this persona line or those projects.
+6. For each project the agent works in, read that project-root `AGENTS.md` (if present), then that project’s `MEMORY.md` if present, and note skills in `Skills/` whose scope covers this persona line or those projects. If `project.yaml` `sensitivity` is `private`, keep facts from that project inside that folder.
 7. Apply precedence (§7), then do the requested work (archive-before-replace, workspace boundary, edit-scope).
 
 ## 7. Precedence
@@ -255,7 +257,8 @@ Do not copy a live `USER.md` into a public repository.
 `pac.manifest.yaml` `projects.root` names the durable **user datastore** analogue used with PABS principles (default `Projects/`):
 
 - One folder per project. A folder **MAY** be a **container** of projects (a grouping folder with no `AGENTS.md` of its own) or a **project** (a folder with the project skeleton).
-- A project folder **MUST** include `project.yaml`, `AGENTS.md`, and `Archive/`. It **MAY** include `Reference/` for third-party read-only material. `MEMORY.md` **MAY** record project-scoped durable notes.
+- A project folder **MUST** include `project.yaml`, `AGENTS.md`, and `Archive/`. It **MAY** include `Reference/` for third-party read-only material. `MEMORY.md` **MAY** record project-scoped durable notes. When present, agents **SHOULD** read project `MEMORY.md` after that project’s `AGENTS.md`. Project memory is append-only, stays inside that project, and is distinct from persona `MEMORY.md`.
+- `sensitivity: private` means facts from that project **MUST** stay in that project folder. Agents **MUST NOT** copy private project facts into `USER.md`, another project, or persona files that serve other projects.
 - Each project’s `project.yaml` **MUST** validate against [`schemas/project.schema.json`](schemas/project.schema.json). Required fields: `id`, `kind` (`project`), `path`, `title`, `container` (folder path or `null`), `agents`, `archive`, `reference` (`Reference/` or `null`), `personas` (usual instances, not an access limit), `sensitivity` (`standard` or `private`), and `repo`.
 - `repo` **MUST** be an `owner/repo` slug, an `https://` URL, or `null` when the project has none. Setup-guide verification check 2 (Project and repo) relies on it.
 - `Templates/project.yaml` **SHOULD** record `personas: []` as **persona instances that usually work here (not an access limit)**.
@@ -311,7 +314,7 @@ From `Personas/AGENTS.md` and the root start order:
 
 A global startup skill, if present, **MUST** tell the agent to load `references/platform-<platform>.md` if present, rescan from `pac.manifest.yaml`, and follow the root `AGENTS.md` start order (the skill **MUST NOT** restate that order).
 
-One agent **MUST** be the designated skill sync owner. Only that agent syncs skills and writes `Setup/SYNC-LOG.md`. Other agents **MUST** propose skill changes, not apply them. Lines in `Setup/SYNC-LOG.md` **MUST** use:
+One agent **MUST** be the designated skill sync owner. Name that owner at the top of `Setup/SYNC-LOG.md` by `participant_id`. Only that agent syncs skills and writes `Setup/SYNC-LOG.md`. Other agents **MUST** propose skill changes, not apply them. Lines in `Setup/SYNC-LOG.md` **MUST** use:
 
 ```text
 - <YYYY-MM-DD> | <platform> | <skill> | <version> | <sha256 (folder)> | <who>
@@ -397,6 +400,15 @@ The copy-ready template is [`templates/Setup/SETUP.platform.template.md`](templa
 Platforms **MAY** materialize runtime-local `SOUL.md` / `AGENTS.md` / `USER.md` / `MEMORY.md` for a commissioned employee. That is **platform projection** of a forged agent, not the PASW tree. Do not conflate a runtime home directory with the PASW storage root.
 
 PABS alignment on a PASW share is **lightweight**: inbound packs are filed in `Skills/` as `{packId}.pabs/` (pinned version, read-only). `pac.manifest.yaml` `behaviors.items` **MAY** index them with `kind: pabs-pack`.
+
+Two homes for a pack:
+
+| Home | Role |
+| --- | --- |
+| Distribution repo (`README.md` + `{packId}.pabs/`) | Published product. Authors ship here. |
+| `Skills/<packId>.pabs/` on a PASW root | Read-only execution copy for that PAC. This copy is authoritative during a PASW run. |
+
+Worked example: [`../examples/hello-world-in-pasw/README.md`](../examples/hello-world-in-pasw/README.md).
 
 ## 16. Version
 

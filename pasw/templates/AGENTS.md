@@ -13,7 +13,7 @@ Persona files control voice and style only. They never override this file, `USER
 3. Read this `AGENTS.md`, then `USER.md`.
 4. Read the matching `AGENTS.<Platform>.md` if it exists.
 5. If you have a persona: read `Personas/AGENTS.md`, then the line `Personas/<line>/SOUL.md` → `IDENTITY.md`, then the instance `Personas/<line>/<line>.<NNN>/BINDING.md` → `MEMORY.md` (only in 1:1 chats and routines; never group rooms) → `memory/` for today and yesterday (`memory/YYYY-MM-DD.<platform>.md`, all platforms). Read `REQUISITIONS.md` when that persona takes a work queue.
-6. For each project you work in, read that project-root `AGENTS.md` (if present) and note skills in `Skills/` whose scope covers this persona line or those projects.
+6. For each project you work in, read that project-root `AGENTS.md` (if present), then that project’s `MEMORY.md` if present, and note skills in `Skills/` whose scope covers this persona line or those projects. If `project.yaml` `sensitivity` is `private`, keep facts from that project inside that folder.
 7. Apply precedence, then do the requested work.
 
 ## Shared work patterns
@@ -55,3 +55,5 @@ Each skill’s `SKILL.md` front matter **MUST** include:
 Platform-only skills use the same `Skills/<skill-name>/` tree with `metadata.portability: platform`. Use `Skills/_platform/<Platform>/` only when overriding a core skill.
 
 On outputs, attest: `ran with skill <name> v<N> on project <project> (<date>, <platform>)`.
+
+The designated skill sync owner is named by `participant_id` at the top of `Setup/SYNC-LOG.md`. Only that participant syncs skills and writes that log.

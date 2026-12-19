@@ -26,7 +26,13 @@ contract:
   startOrder: AGENTS.md#how-agents-should-start
   memoryLoading: MEMORY.md only in 1:1 chats and routines; never in group rooms
 
-platforms: []
+platforms:
+  - id: example-bot
+    adapter: AGENTS.example-bot.md
+    setup: Setup/SETUP.example-bot.md
+  - id: cursor
+    adapter: AGENTS.Cursor.md
+    setup: Setup/SETUP.Cursor.md
 
 personas:
   rules: Personas/AGENTS.md
@@ -52,7 +58,8 @@ projects:
 behaviors:
   library: Skills
   format: agentskills.io skills and PABS packs ({packId}.pabs/)
-  items: []
+  items:
+    - {id: project-startup-rescan, kind: skill, path: Skills/project-startup-rescan, version: "1.0", scope: global}
 
 archive:
   rule: AGENTS.md rule 3 (archive-before-replace)

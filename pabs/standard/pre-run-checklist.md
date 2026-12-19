@@ -31,7 +31,7 @@ When the user asks for **latest** or does not specify a `ref`, fetch from remote
 
 | # | Check | Source |
 | --- | --- | --- |
-| W0 | Workbench standard source identified (local clone path or canonical URL) | [`pabs-execution.md`](pabs-execution.md#pre-run-refresh) |
+| W0 | Workbench standard source identified (local clone path or canonical URL from the repository root `README.md`) | [`pabs-execution.md`](pabs-execution.md#pre-run-refresh) |
 | W1 | `pabs-authoring.md`, `pabs-execution.md`, `pre-run-checklist.md`, and `post-run-checklist.md` are at the requested ref | Workbench `standard/` or fetched URLs |
 | W2 | When not pinned: workbench remote fetched and local HEAD matches remote default branch (or user-specified tracking branch) | Git or platform sync |
 | W3 | When pinned: local workbench ref matches the pin | Run request |

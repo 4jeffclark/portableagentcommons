@@ -1,0 +1,12 @@
+# Copy into a new <projects.root>/<id>/ folder. Validate against pasw/schemas/project.schema.json
+id: new-project
+kind: project
+path: Projects/new-project
+title: New Project
+container: null
+agents: AGENTS.md
+archive: Archive/
+reference: null
+personas: []
+sensitivity: standard
+repo: null
