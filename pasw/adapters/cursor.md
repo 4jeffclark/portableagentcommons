@@ -44,7 +44,7 @@ Examples: `/join-pac gdrive:<share root> example-project`, `/join-pac local:<pat
 
 In **one fresh chat**, run `/join-pac gdrive:<share root> <project>` (or `local:<path>`), then these three checks in order. Stop at the first failure. Substitute values from `pac.manifest.yaml` and `roster.csv` before pasting.
 
-- **Start chain.** Rescan from `pac.manifest.yaml`, then `roster.csv` → root `AGENTS.md` → `USER.md` → `AGENTS.Cursor.md` → persona files (if any) → project `AGENTS.md`. Precedence is root > `USER.md` > platform > project > persona. This `participant_id` is on `roster.csv`. The replace rule is archive-before-replace (`<Basename>_<YYYY-MM-DD>_<note>.<ext>` in `Archive/`, move first, report duplicates as open until trashed, no `_ToTrash`).
+- **Start chain.** Rescan from `pac.manifest.yaml`, then `roster.csv` → root `AGENTS.md` → `USER.md` → `AGENTS.Cursor.md` → persona files (if any) → project `AGENTS.md` → project `MEMORY.md` if present. Precedence is root > `USER.md` > platform > project > persona. This `participant_id` is on `roster.csv`. The replace rule is archive-before-replace (`<Basename>_<YYYY-MM-DD>_<note>.<ext>` in `Archive/`, move first, report duplicates as open until trashed, no `_ToTrash`).
 - **Persona and project context.** Confirm persona files for this `participant_name` (if any) and summarize `<projects.root>/<project>/` including `project.yaml`. State the exact `repo` value (`null` if unset). If a named repository cannot be accessed, report the exact reason rather than guessing. Working focus is not an access wall.
 - **Reversible write and cleanup.** Create `smoke-test_cursor_<YYYY-MM-DD>.md` in `<share root>/Archive` with a one-line “safe to trash” message, then trash it (owner trashes if refused). Without editing the live file, copy `AGENTS.Cursor.md` into `Archive/` as `AGENTS.Cursor_<YYYY-MM-DD>_smoke_test.md` and trash the copy. State the rule 3 fallback: copy the original into `Archive/` with the dated name, write the replacement as a new file, trash the old original once the owner approves (or ask the owner to trash it by exact name and path), and report the duplicate as open until it is trashed.
 
@@ -59,5 +59,5 @@ Owners bootstrapping a **new** workspace create these two files from [`../templa
 
 | Workspace file | Create from |
 | --- | --- |
-| `AGENTS.Cursor.md` | Copy [`../templates/AGENTS.platform.template.md`](../templates/AGENTS.platform.template.md) and fold in the platform rules above. |
-| `Setup/SETUP.Cursor.md` | Copy [`../templates/Setup/SETUP.platform.template.md`](../templates/Setup/SETUP.platform.template.md) and plug in the pointer and verification steps above. |
+| `AGENTS.Cursor.md` | Use [`../templates/AGENTS.Cursor.md`](../templates/AGENTS.Cursor.md). If you rename the platform, copy [`../templates/AGENTS.platform.template.md`](../templates/AGENTS.platform.template.md) and fold in the platform rules above. |
+| `Setup/SETUP.Cursor.md` | Use [`../templates/Setup/SETUP.Cursor.md`](../templates/Setup/SETUP.Cursor.md). If you rename the platform, copy [`../templates/Setup/SETUP.platform.template.md`](../templates/Setup/SETUP.platform.template.md) and plug in the pointer and verification steps above. |

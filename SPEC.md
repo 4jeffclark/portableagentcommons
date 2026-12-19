@@ -40,7 +40,7 @@ instances:
     - example-workspace.pasw
 ```
 
-Packed PASW folders use the `.pasw` suffix. A live storage-root display name may still be `example-workspace.pac`. Those are different forms of the same workspace.
+Packed PASW folders use the `.pasw` suffix. A live storage-root display name may still be `example-workspace.pac`. Those are different forms of the same workspace. Unpacked example: [`examples/example-archive/`](examples/example-archive/).
 
 Workspace manifests (`kind: pasw-workspace`) use the field set in [`pasw/SPEC.md`](pasw/SPEC.md) and [`pasw/schemas/pac.manifest.schema.json`](pasw/schemas/pac.manifest.schema.json). Copy-ready file: [`pasw/templates/pac.manifest.yaml`](pasw/templates/pac.manifest.yaml).
 

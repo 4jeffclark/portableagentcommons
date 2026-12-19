@@ -24,10 +24,16 @@ Suggested root after copy:
 ├── Setup/SETUP.<Platform>.md ← from Setup/SETUP.platform.template.md
 ├── Setup/SYNC-LOG.md
 ├── Archive/
-├── Personas/
+├── Personas/AGENTS.md
+├── Personas/example-persona/SOUL.md
+├── Personas/example-persona/IDENTITY.md
+├── Personas/example-persona/Archive/
+├── Personas/example-persona/example-persona.001/
+├── Skills/README.md
+├── Skills/Archive/
 ├── Skills/project-startup-rescan/
 ├── Templates/
-└── Projects/                 ← or another name declared as projects.root
+└── Projects/example-project/ ← project.yaml, AGENTS.md, MEMORY.md, Archive/
 ```
 
 ## Fill identity files

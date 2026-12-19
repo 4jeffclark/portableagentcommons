@@ -17,9 +17,10 @@ A PASW instance is a **shared storage root** (cloud drive, synced folder, local 
 ## Bootstrap a new workspace
 
 1. Copy [`templates/`](templates/) to a new shared storage root.
-2. Fill `pac.manifest.yaml` (`root.folderName`, and `projects.root` if the projects folder is not `Projects/`) and `roster.csv` (owner and agent participants, keyed by `participant_id`).
-3. Onboard each platform with `Setup/SETUP.<Platform>.md`, resolving identities from `roster.csv` by `participant_id` and the share root from `pac.manifest.yaml`.
-4. Validate this tree:
+2. Fill `pac.manifest.yaml` (`root.folderName`, and `projects.root` if the projects folder is not `Projects/`) and `roster.csv` (owner and agent participants, keyed by `participant_id`). Keep `platforms[]` aligned with the adapter files you keep or add.
+3. Name the skill sync owner in `Setup/SYNC-LOG.md` by `participant_id`.
+4. Onboard each platform with `Setup/SETUP.<Platform>.md`, resolving identities from `roster.csv` by `participant_id` and the share root from `pac.manifest.yaml`.
+5. Validate this tree:
 
 ```bash
 pip install -r pabs/standard/requirements.txt

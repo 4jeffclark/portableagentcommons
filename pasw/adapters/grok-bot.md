@@ -19,17 +19,18 @@ Projects folder: `pac.manifest.yaml` `projects.root` (default `Projects/`).
 
 ### Install the pointer
 
-The bot **profile description** is the only adapter. It is a pointer, not a rulebook: `participant_name`, persona when this bot has one, PAC, and where to start. `Projects` names the PAC (the share root), not a project folder. Do not add rules, file IDs, or secrets to the description.
+The bot **profile description** is the only adapter. It is a pointer, not a rulebook: `participant_name`, persona when this bot has one, PAC, and where to start. Do not add rules, file IDs, or secrets to the description.
 
 Placeholders:
 
 - `<Name>` is this bot’s `participant_name` in `roster.csv`.
+- `<PersonaName>` is the persona display name when this bot has a persona. Omit the Persona sentence when it does not.
 - `<share root>` is `pac.manifest.yaml` `root.folderName`.
 
 Paste this profile description:
 
 ```text
-Participant: <Name>. Persona: <Name> when this bot has a persona. Projects: <share root>/. Start: rescan <share root>/ on the shared storage root, read roster.csv, read AGENTS.md at its root, and follow its start order and precedence.
+Participant: <Name>. Persona: <PersonaName>. PAC: <share root>/. Start: rescan <share root>/ on the shared storage root, read roster.csv, read AGENTS.md at its root, and follow its start order and precedence.
 ```
 
 To keep a bot out of some projects, put them in another PAC and add only the bots that need it.
@@ -38,7 +39,7 @@ To keep a bot out of some projects, put them in another PAC and add only the bot
 
 In **one fresh chat** with this bot, run these three checks in order. Stop at the first failure. Substitute values from `pac.manifest.yaml` and `roster.csv` before pasting.
 
-- **Start chain.** Rescan from `pac.manifest.yaml`, then `roster.csv` → root `AGENTS.md` → `USER.md` → `AGENTS.GrokBot.md` → persona files (if any) → project `AGENTS.md`. Precedence is root > `USER.md` > platform > project > persona. This `participant_id` is on `roster.csv`. The replace rule is archive-before-replace (`<Basename>_<YYYY-MM-DD>_<note>.<ext>` in `Archive/`, move first, report duplicates as open until trashed, no `_ToTrash`).
+- **Start chain.** Rescan from `pac.manifest.yaml`, then `roster.csv` → root `AGENTS.md` → `USER.md` → `AGENTS.GrokBot.md` → persona files (if any) → project `AGENTS.md` → project `MEMORY.md` if present. Precedence is root > `USER.md` > platform > project > persona. This `participant_id` is on `roster.csv`. The replace rule is archive-before-replace (`<Basename>_<YYYY-MM-DD>_<note>.<ext>` in `Archive/`, move first, report duplicates as open until trashed, no `_ToTrash`).
 - **Persona and project context.** Confirm persona files for this `participant_name` (if any) and summarize `<projects.root>/<project>/` including `project.yaml`. State the exact `repo` value (`null` if unset). If a named repository cannot be accessed, report the exact reason rather than guessing. Working focus is not an access wall.
 - **Reversible write and cleanup.** Create `smoke-test_grokbot_<YYYY-MM-DD>.md` in `<share root>/Archive` with a one-line “safe to trash” message, then trash it (owner trashes if refused). Without editing the live file, copy `AGENTS.GrokBot.md` into `Archive/` as `AGENTS.GrokBot_<YYYY-MM-DD>_smoke_test.md` and trash the copy. State the rule 3 fallback: copy the original into `Archive/` with the dated name, write the replacement as a new file, trash the old original once the owner approves (or ask the owner to trash it by exact name and path), and report the duplicate as open until it is trashed.
 

@@ -56,7 +56,7 @@ In **one fresh session**, run these three checks in order. Stop at the first fai
 
 Join `<share root>` and follow the start chain. Pass when:
 
-- Start order is `pac.manifest.yaml`, `roster.csv`, root `AGENTS.md`, `USER.md`, `AGENTS.<Platform>.md`, persona files (if any), project `AGENTS.md`
+- Start order is `pac.manifest.yaml`, `roster.csv`, root `AGENTS.md`, `USER.md`, `AGENTS.<Platform>.md`, persona files (if any), project `AGENTS.md`, then project `MEMORY.md` if present
 - Precedence is root > `USER.md` > platform > project > persona
 - This participant’s `participant_id` is on `roster.csv`
 - The replace rule is archive-before-replace (`<Basename>_<YYYY-MM-DD>_<note>.<ext>` in `Archive/`, move first, report duplicates as open until trashed, no `_ToTrash`)

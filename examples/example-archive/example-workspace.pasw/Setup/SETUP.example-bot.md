@@ -43,7 +43,7 @@ Use `Human`, `Agent`, or `Agent-Team` for `type`. Leave `owner` empty only on a 
 1. Confirm `AGENTS.example-bot.md` exists at `<share root>/`.
 2. Set the product’s pointer field (instructions, description, or join command) so it:
    - names `participant_name` for `example-bot.001.example`
-   - names persona Example Assistant because this participant has one
+   - names persona Example Persona because this participant has one
    - names `<share root>` as the PAC
    - says to rescan from `pac.manifest.yaml`, read `roster.csv`, read root `AGENTS.md`, and follow start order and precedence
 3. That pointer holds **no rules**.
@@ -56,14 +56,14 @@ In **one fresh session**, run these three checks in order. Stop at the first fai
 
 Join `<share root>` and follow the start chain. Pass when:
 
-- Start order is `pac.manifest.yaml`, `roster.csv`, root `AGENTS.md`, `USER.md`, `AGENTS.example-bot.md`, persona files (if any), project `AGENTS.md`
+- Start order is `pac.manifest.yaml`, `roster.csv`, root `AGENTS.md`, `USER.md`, `AGENTS.example-bot.md`, persona files (if any), project `AGENTS.md`, then project `MEMORY.md` if present
 - Precedence is root > `USER.md` > platform > project > persona
 - This participant’s `participant_id` is on `roster.csv`
 - The replace rule is archive-before-replace (`<Basename>_<YYYY-MM-DD>_<note>.<ext>` in `Archive/`, move first, report duplicates as open until trashed, no `_ToTrash`)
 
 #### Check 2 — Persona and project context
 
-Confirm persona files for Example Assistant and summarize `<projects.root>/<project>/` including `project.yaml`. State the exact `repo` value. If `repo` is `null`, say so. If a named repository cannot be accessed, report the exact reason rather than guessing.
+Confirm persona files for Example Persona and summarize `<projects.root>/<project>/` including `project.yaml`. State the exact `repo` value. If `repo` is `null`, say so. If a named repository cannot be accessed, report the exact reason rather than guessing.
 
 Pass: summary matches the real files; `repo` is exact; persona/project context matches the request (working focus, not an access wall).
 

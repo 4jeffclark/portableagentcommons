@@ -25,6 +25,8 @@ Read in order from this repository:
 
 Then consume this pack’s manifests and referenced layer artifacts.
 
+To run this pack inside a PASW project, follow [`../hello-world-in-pasw/README.md`](../hello-world-in-pasw/README.md).
+
 ## Authors
 
 Validate manifests after changes:

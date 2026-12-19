@@ -136,6 +136,8 @@ Before core execution:
 
 `{userDatastore}` is always bound when a playbook reads or writes user data. Neither binding lives in the PABS behavior repo.
 
+When the run is inside a PASW workspace, bind `{userDatastore}` to `<projects.root>/<project>/` (default `Projects/<project>/`) and read the pack from `Skills/<packId>.pabs/` on that storage root. That `Skills/` copy is authoritative for the PASW run. Walkthrough: [`../../examples/hello-world-in-pasw/README.md`](../../examples/hello-world-in-pasw/README.md).
+
 ### `{agentWorkspace}` — when the user is silent
 
 `agentWorkspace` is an **optional** pack input (see [`pabs-authoring.md`](pabs-authoring.md)). When the user or platform does not supply it, the execution agent **chooses** an ephemeral workspace for the run.

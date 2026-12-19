@@ -317,6 +317,30 @@ def validate_workspace(
                         )
                     )
 
+        platforms = manifest.get("platforms")
+        if isinstance(platforms, list):
+            for i, platform in enumerate(platforms):
+                if not isinstance(platform, dict):
+                    continue
+                for key in ("adapter", "setup"):
+                    rel = str(platform.get(key) or "")
+                    if rel and not (workspace / rel).is_file():
+                        errors.append(
+                            f"{manifest_path}: platforms[{i}].{key} missing: {rel}"
+                        )
+
+        behaviors = manifest.get("behaviors")
+        items = behaviors.get("items") if isinstance(behaviors, dict) else []
+        if isinstance(items, list):
+            for i, item in enumerate(items):
+                if not isinstance(item, dict):
+                    continue
+                rel = str(item.get("path") or "")
+                if rel and not (workspace / rel).exists():
+                    errors.append(
+                        f"{manifest_path}: behaviors.items[{i}].path missing: {rel}"
+                    )
+
         containers = projects.get("containers") if isinstance(projects, dict) else []
         if isinstance(containers, list):
             for i, container in enumerate(containers):
