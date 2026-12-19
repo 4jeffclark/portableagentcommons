@@ -9,11 +9,11 @@ Line folders live here. Roster fields are not persona paths: `roster.csv` has no
 1. This file.
 2. Line: `Personas/<line>/SOUL.md` then `IDENTITY.md`.
 3. Instance: `Personas/<line>/<line>.<NNN>/BINDING.md`.
-4. `MEMORY.md` **only in 1:1 chats and routines**, never in group rooms.
+4. Persona instance `MEMORY.md` **only in 1:1 chats and routines**, never in group rooms (not project `MEMORY.md`).
 5. `memory/` for today and yesterday, all platforms (`memory/YYYY-MM-DD.<platform>.md`).
 6. `REQUISITIONS.md` when this persona takes a work queue.
 
-## Loading `MEMORY.md`
+## Loading persona instance `MEMORY.md`
 
 - Append-only dated lessons; do not rewrite. Approximate budget ~150 lines; the owner prunes.
 - Single writer: the persona’s designated **platform binding** (named in `AGENTS.<Platform>.md`). Not the human PAC owner. Other platforms propose durable lessons in daily notes.

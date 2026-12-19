@@ -1,4 +1,4 @@
-# AGENTS.\<Platform\>.md
+# `AGENTS.<Platform>.md`
 
 Platform adapter for this PAC. Copy to `AGENTS.<Platform>.md` at the storage root. Replace `<Platform>` with the product name (no spaces).
 
@@ -34,5 +34,5 @@ This adapter names `participant_name` and the PAC, then defers. It names a perso
 
 - Work only as the roster `share_identity` for this `participant_id`.
 - Do not write PASW files outside the storage root.
-- `MEMORY.md` loads only in 1:1 chats and routines.
-- When this participant has a persona: named `MEMORY.md` writer is that persona’s **designated platform binding** named in this file (the binding that owns this persona on this PAC). Not the human PAC owner. Other platforms propose durable lessons in `memory/YYYY-MM-DD.<platform>.md`.
+- Persona instance `MEMORY.md` loads only in 1:1 chats and routines (not project `MEMORY.md`).
+- When this participant has a persona: named persona instance `MEMORY.md` writer is that persona’s **designated platform binding** named in this file (the binding that owns this persona on this PAC). Not the human PAC owner. Other platforms propose durable lessons in `memory/YYYY-MM-DD.<platform>.md`.

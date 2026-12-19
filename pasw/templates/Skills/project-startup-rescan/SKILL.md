@@ -6,7 +6,7 @@ metadata:
   portability: core
   platforms: example-bot, cursor
   scope: global
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Project startup rescan
@@ -23,5 +23,5 @@ Load `references/platform-<your platform>.md` if present.
 - Apply the root file's precedence rule.
 - Report what you read, in order, and anything missing or duplicated.
 - If a file is missing or duplicated, stop file work and tell the owner.
-- Not missing: absent daily notes, an empty `memory/` folder, `MEMORY.md` skipped in group rooms.
+- Not missing: absent daily notes, an empty `memory/` folder, persona instance `MEMORY.md` skipped in group rooms (not project `MEMORY.md`).
 - Duplicate: two live files with the same name in the same folder; ignore `Archive/`.

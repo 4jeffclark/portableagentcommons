@@ -24,7 +24,7 @@ contract:
   platformAdapters: "AGENTS.<Platform>.md"
   precedence: [root AGENTS.md, USER.md directives, platform adapter, project AGENTS.md, persona]
   startOrder: AGENTS.md#how-agents-should-start
-  memoryLoading: MEMORY.md only in 1:1 chats and routines; never in group rooms
+  memoryLoading: persona instance MEMORY.md only in 1:1 chats and routines; never in group rooms; not project MEMORY.md
 
 platforms:
   - id: example-bot
@@ -59,7 +59,7 @@ behaviors:
   library: Skills
   format: agentskills.io skills and PABS packs ({packId}.pabs/)
   items:
-    - {id: project-startup-rescan, kind: skill, path: Skills/project-startup-rescan, version: "1.0", scope: global}
+    - {id: project-startup-rescan, kind: skill, path: Skills/project-startup-rescan, version: "1.1", scope: global}
 
 archive:
   rule: AGENTS.md rule 3 (archive-before-replace)

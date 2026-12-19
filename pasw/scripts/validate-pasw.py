@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Validate PASW templates, schemas, required files, and leakage guardrails.
 
-Default (no args): validate the starter kit under pasw/templates.
+Default (no args): validate the starter kit under pasw/templates, plus
+repo-level checks (archive index, hello-world folder hashes, kit-example drift).
 
 With a workspace root argument: validate that PASW instance (manifest, roster,
 project descriptors, configurable projects.root, persona AGENTS.md rule).
@@ -9,7 +10,9 @@ project descriptors, configurable projects.root, persona AGENTS.md rule).
 from __future__ import annotations
 
 import argparse
+import copy
 import csv
+import hashlib
 import json
 import os
 import re
@@ -108,6 +111,47 @@ EMAIL_RE = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECAS
 EXAMPLE_EMAIL_DOMAINS = {"example.com", "example.org", "example.net"}
 
 SKIP_DIRS = {".git", "__pycache__"}
+
+HELLO_WORLD_PABS_COPIES = [
+    COMMONS_ROOT / "examples" / "hello-world" / "hello-world.pabs",
+    COMMONS_ROOT / "examples" / "example-archive" / "hello-world.pabs",
+    COMMONS_ROOT / "examples" / "hello-world-in-pasw" / "workspace" / "Skills" / "hello-world.pabs",
+]
+HELLO_WORLD_SYNC_LOG = (
+    COMMONS_ROOT
+    / "examples"
+    / "hello-world-in-pasw"
+    / "workspace"
+    / "Setup"
+    / "SYNC-LOG.md"
+)
+ARCHIVE_INDEX = COMMONS_ROOT / "examples" / "example-archive" / "pac.manifest.yaml"
+
+EXAMPLE_WORKSPACES = [
+    COMMONS_ROOT / "examples" / "example-workspace",
+    COMMONS_ROOT / "examples" / "example-archive" / "example-workspace.pasw",
+    COMMONS_ROOT / "examples" / "hello-world-in-pasw" / "workspace",
+]
+
+# Files that may differ in full from pasw/templates/ in every example workspace.
+DRIFT_ALLOWED_CONTENT_DIFFS = {"README.md"}
+
+HELLO_WORLD_WORKSPACE = COMMONS_ROOT / "examples" / "hello-world-in-pasw" / "workspace"
+HELLO_WORLD_ALLOWED_CONTENT_DIFFS = DRIFT_ALLOWED_CONTENT_DIFFS | {
+    "Setup/SYNC-LOG.md",
+    "pac.manifest.yaml",
+}
+HELLO_WORLD_ALLOWED_EXTRA_PREFIXES = (
+    "Skills/hello-world.pabs/",
+    "Projects/example-project/reports/",
+)
+HELLO_WORLD_EXTRA_BEHAVIOR_IDS = {"hello-world"}
+
+FOLDER_HASH_LINE_RE = re.compile(
+    r"^- \d{4}-\d{2}-\d{2} \| [^|]+ \| [^|]+ \| [^|]+ \| "
+    r"([0-9a-f]{64}) \| ",
+    re.MULTILINE,
+)
 
 
 def _load_deps():
@@ -385,6 +429,208 @@ def validate_required_files() -> list[str]:
     return errors
 
 
+def sha256_file_bytes(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def folder_sha256(folder: Path) -> str:
+    """SHA-256 folder digest as defined in pasw/SPEC.md section 12.
+
+    Manifest lines are ``<sha256-hex>  <posix-relative-path>\\n``, sorted by
+    path (Unicode code-point order), covering every regular file inside
+    ``folder``. The digest is SHA-256 of that UTF-8 manifest.
+    """
+    entries: list[tuple[str, Path]] = []
+    for dirpath, dirnames, filenames in os.walk(folder, followlinks=False):
+        dirnames[:] = sorted(dirnames)
+        for name in filenames:
+            path = Path(dirpath) / name
+            if path.is_symlink() or not path.is_file():
+                continue
+            rel = path.relative_to(folder).as_posix()
+            entries.append((rel, path))
+    entries.sort(key=lambda item: item[0])
+    manifest = "".join(
+        f"{sha256_file_bytes(path)}  {rel}\n" for rel, path in entries
+    )
+    return hashlib.sha256(manifest.encode("utf-8")).hexdigest()
+
+
+def _listed_files(root: Path) -> list[str]:
+    rels: list[str] = []
+    for path in _iter_files(root):
+        rels.append(path.relative_to(root).as_posix())
+    return sorted(rels)
+
+
+def _trees_byte_identical(left: Path, right: Path) -> list[str]:
+    errors: list[str] = []
+    left_files = set(_listed_files(left))
+    right_files = set(_listed_files(right))
+    for rel in sorted(left_files - right_files):
+        errors.append(f"{right}: missing {rel} (present in {left})")
+    for rel in sorted(right_files - left_files):
+        errors.append(f"{right}: extra {rel} (absent from {left})")
+    for rel in sorted(left_files & right_files):
+        if (left / rel).read_bytes() != (right / rel).read_bytes():
+            errors.append(f"{left}/{rel} differs from {right}/{rel}")
+    return errors
+
+
+def validate_hello_world_pabs_copies() -> list[str]:
+    errors: list[str] = []
+    for path in HELLO_WORLD_PABS_COPIES:
+        if not path.is_dir():
+            errors.append(f"missing hello-world.pabs copy: {path}")
+    if errors:
+        return errors
+    baseline = HELLO_WORLD_PABS_COPIES[0]
+    for other in HELLO_WORLD_PABS_COPIES[1:]:
+        errors.extend(_trees_byte_identical(baseline, other))
+    return errors
+
+
+def validate_hello_world_sync_log_hash() -> list[str]:
+    errors: list[str] = []
+    pack = HELLO_WORLD_PABS_COPIES[2]
+    if not pack.is_dir():
+        return [f"missing pack folder for folder digest: {pack}"]
+    digest = folder_sha256(pack)
+    if not HELLO_WORLD_SYNC_LOG.is_file():
+        return [f"missing {HELLO_WORLD_SYNC_LOG}"]
+    text = HELLO_WORLD_SYNC_LOG.read_text(encoding="utf-8")
+    found = FOLDER_HASH_LINE_RE.findall(text)
+    if len(found) < 2:
+        errors.append(
+            f"{HELLO_WORLD_SYNC_LOG.relative_to(COMMONS_ROOT)}: "
+            f"need at least two folder-digest lines, found {len(found)}"
+        )
+    for value in found:
+        if value != digest:
+            errors.append(
+                f"{HELLO_WORLD_SYNC_LOG.relative_to(COMMONS_ROOT)}: "
+                f"folder digest {value} does not match computed {digest}"
+            )
+    return errors
+
+
+def _extra_path_allowed(rel: str, prefixes: tuple[str, ...]) -> bool:
+    return any(rel == prefix.rstrip("/") or rel.startswith(prefix) for prefix in prefixes)
+
+
+def _behavior_items(manifest: dict) -> list[dict]:
+    behaviors = manifest.get("behaviors")
+    items = behaviors.get("items") if isinstance(behaviors, dict) else []
+    return items if isinstance(items, list) else []
+
+
+def _manifest_without_behavior_items(manifest: dict) -> dict:
+    data = copy.deepcopy(manifest)
+    behaviors = data.get("behaviors")
+    if isinstance(behaviors, dict):
+        behaviors.pop("items", None)
+    return data
+
+
+def validate_kit_example_drift() -> list[str]:
+    errors: list[str] = []
+    yaml, _Draft = _load_deps()
+    template_files = set(_listed_files(TEMPLATES))
+    template_manifest = _load_yaml(TEMPLATES / "pac.manifest.yaml", yaml)
+    template_items = _behavior_items(template_manifest)
+
+    for workspace in EXAMPLE_WORKSPACES:
+        if not workspace.is_dir():
+            errors.append(f"missing example workspace: {workspace}")
+            continue
+        label = workspace.relative_to(COMMONS_ROOT).as_posix()
+        example_files = set(_listed_files(workspace))
+        is_hello = workspace.resolve() == HELLO_WORLD_WORKSPACE.resolve()
+        allowed_diffs = (
+            HELLO_WORLD_ALLOWED_CONTENT_DIFFS if is_hello else DRIFT_ALLOWED_CONTENT_DIFFS
+        )
+        extra_prefixes = HELLO_WORLD_ALLOWED_EXTRA_PREFIXES if is_hello else ()
+        extra_behavior_ids = HELLO_WORLD_EXTRA_BEHAVIOR_IDS if is_hello else set()
+
+        for rel in sorted(template_files - example_files):
+            errors.append(f"{label}: missing kit file {rel}")
+        for rel in sorted(example_files - template_files):
+            if not _extra_path_allowed(rel, extra_prefixes):
+                errors.append(f"{label}: extra file {rel} is not on the drift allowlist")
+
+        for rel in sorted(template_files & example_files):
+            if rel in allowed_diffs:
+                continue
+            if (TEMPLATES / rel).read_bytes() != (workspace / rel).read_bytes():
+                errors.append(
+                    f"{label}: {rel} drifted from pasw/templates/ (not on the content allowlist)"
+                )
+
+        if is_hello and (workspace / "pac.manifest.yaml").is_file():
+            example_manifest = _load_yaml(workspace / "pac.manifest.yaml", yaml)
+            if _manifest_without_behavior_items(
+                template_manifest
+            ) != _manifest_without_behavior_items(example_manifest):
+                errors.append(
+                    f"{label}: pac.manifest.yaml differs from the kit outside behaviors.items"
+                )
+            example_items = _behavior_items(example_manifest)
+            if template_items != [
+                item for item in example_items if item.get("id") not in extra_behavior_ids
+            ]:
+                errors.append(
+                    f"{label}: pac.manifest.yaml behaviors.items must keep kit items "
+                    f"and may add only {sorted(extra_behavior_ids)}"
+                )
+            extra_ids = {
+                item.get("id")
+                for item in example_items
+                if item.get("id") not in {row.get("id") for row in template_items}
+            }
+            unexpected = extra_ids - extra_behavior_ids
+            if unexpected:
+                errors.append(
+                    f"{label}: unexpected behaviors.items id(s) {sorted(unexpected)}"
+                )
+    return errors
+
+
+def validate_archive_index(yaml, Draft202012Validator) -> list[str]:
+    errors: list[str] = []
+    if not ARCHIVE_INDEX.is_file():
+        return [f"missing archive index: {ARCHIVE_INDEX}"]
+    pack_schema = json.loads(PACK_SCHEMA.read_text(encoding="utf-8"))
+    Draft202012Validator.check_schema(pack_schema)
+    pack_validator = Draft202012Validator(pack_schema)
+    errors.extend(
+        validate_json_file(ARCHIVE_INDEX, pack_validator, str(ARCHIVE_INDEX))
+    )
+    try:
+        manifest = _load_yaml(ARCHIVE_INDEX, yaml)
+    except Exception as exc:  # noqa: BLE001
+        return errors + [f"{ARCHIVE_INDEX}: {exc}"]
+    if manifest.get("kind") != "archive":
+        errors.append(f"{ARCHIVE_INDEX}: kind must be archive")
+    archive_root = ARCHIVE_INDEX.parent
+    instances = manifest.get("instances") or {}
+    if isinstance(instances, dict):
+        for group in ("pabs", "pasw"):
+            names = instances.get(group) or []
+            if not isinstance(names, list):
+                continue
+            for name in names:
+                path = archive_root / str(name)
+                if not path.exists():
+                    errors.append(
+                        f"{ARCHIVE_INDEX}: instances.{group} missing on disk: {name}"
+                    )
+    return errors
+
+
 def validate_leakage() -> list[str]:
     errors: list[str] = []
     for root in LEAKAGE_SCAN_ROOTS:
@@ -435,6 +681,10 @@ def main(argv: list[str] | None = None) -> int:
     if kit_mode:
         errors.extend(validate_required_files())
         errors.extend(validate_leakage())
+        errors.extend(validate_archive_index(yaml, Draft202012Validator))
+        errors.extend(validate_hello_world_pabs_copies())
+        errors.extend(validate_hello_world_sync_log_hash())
+        errors.extend(validate_kit_example_drift())
 
     errors.extend(
         validate_workspace(
@@ -449,7 +699,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if kit_mode:
         print(
-            "OK: PASW templates, schemas, roster, required files, and leakage guardrails"
+            "OK: PASW templates, schemas, roster, required files, leakage, "
+            "archive index, hello-world hashes, and kit-example drift"
         )
     else:
         print(f"OK: PASW workspace {workspace}")

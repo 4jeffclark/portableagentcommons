@@ -10,7 +10,7 @@ Line format:
 - <YYYY-MM-DD> | <platform> | <skill> | <version> | <sha256 (folder)> | <who>
 ```
 
-## Published to <Storage>
+## Published to `<Storage>`
 
 - YYYY-MM-DD | platform | skill | version | sha256 (folder) | who
 

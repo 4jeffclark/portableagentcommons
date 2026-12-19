@@ -30,5 +30,5 @@ This adapter names `participant_name` and the PAC, then defers. It names a perso
 
 - Work only as the roster `share_identity` for `cursor.desktop`.
 - Do not write PASW files outside the storage root.
-- `MEMORY.md` loads only in 1:1 chats and routines.
-- When this participant has a persona: named `MEMORY.md` writer is that persona’s designated platform binding named in this file. Not the human PAC owner.
+- Persona instance `MEMORY.md` loads only in 1:1 chats and routines (not project `MEMORY.md`).
+- When this participant has a persona: named persona instance `MEMORY.md` writer is that persona’s designated platform binding named in this file. Not the human PAC owner.

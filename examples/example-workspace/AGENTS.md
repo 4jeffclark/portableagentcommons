@@ -12,7 +12,7 @@ Persona files control voice and style only. They never override this file, `USER
 2. Read `roster.csv`. Look up this participant by `participant_id`. If that id is not on the roster, stop: you are not a member of this PAC. Every project here is open to every participant on the roster; persona, role, and the request decide which projects to work in.
 3. Read this `AGENTS.md`, then `USER.md`.
 4. Read the matching `AGENTS.<Platform>.md` if it exists.
-5. If you have a persona: read `Personas/AGENTS.md`, then the line `Personas/<line>/SOUL.md` → `IDENTITY.md`, then the instance `Personas/<line>/<line>.<NNN>/BINDING.md` → `MEMORY.md` (only in 1:1 chats and routines; never group rooms) → `memory/` for today and yesterday (`memory/YYYY-MM-DD.<platform>.md`, all platforms). Read `REQUISITIONS.md` when that persona takes a work queue.
+5. If you have a persona: read `Personas/AGENTS.md`, then the line `Personas/<line>/SOUL.md` → `IDENTITY.md`, then the instance `Personas/<line>/<line>.<NNN>/BINDING.md` → persona instance `MEMORY.md` (only in 1:1 chats and routines; never group rooms; this skip rule does not apply to project `MEMORY.md`) → `memory/` for today and yesterday (`memory/YYYY-MM-DD.<platform>.md`, all platforms). Read `REQUISITIONS.md` when that persona takes a work queue.
 6. For each project you work in, read that project-root `AGENTS.md` (if present), then that project’s `MEMORY.md` if present, and note skills in `Skills/` whose scope covers this persona line or those projects. If `project.yaml` `sensitivity` is `private`, keep facts from that project inside that folder.
 7. Apply precedence, then do the requested work.
 

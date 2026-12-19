@@ -44,7 +44,7 @@ Execution agents consume distribution repos through a **one-way, read-only** rel
 
 | Direction | Execution mode |
 | --- | --- |
-| Remote → local copy | **Yes** — `git fetch`, `git pull`, or re-clone per [Pre-run refresh](#pre-run-refresh) (unless pinned) |
+| Remote → local copy | **Yes** — `git fetch`, `git pull`, or re-clone per [Pre-run refresh](#pre-run-refresh) (unless pinned), or replace the local copy from the distribution source |
 | Local copy → remote | **Never** — do not commit, push, or open pull requests from the execution copy |
 | Edits inside local copy | **Avoid** — treat the provisioned pack as immutable for the run |
 

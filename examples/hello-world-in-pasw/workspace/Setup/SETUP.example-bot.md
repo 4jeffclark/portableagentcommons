@@ -63,7 +63,7 @@ Join `<share root>` and follow the start chain. Pass when:
 
 #### Check 2 — Persona and project context
 
-Confirm persona files for Example Persona and summarize `<projects.root>/<project>/` including `project.yaml`. State the exact `repo` value. If `repo` is `null`, say so. If a named repository cannot be accessed, report the exact reason rather than guessing.
+Confirm persona files (if any) and summarize `<projects.root>/<project>/` including `project.yaml`. State the exact `repo` value. If `repo` is `null`, say so. If a named repository cannot be accessed, report the exact reason rather than guessing.
 
 Pass: summary matches the real files; `repo` is exact; persona/project context matches the request (working focus, not an access wall).
 

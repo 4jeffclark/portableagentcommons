@@ -213,7 +213,7 @@ Root `AGENTS.md` **MUST** state this start order (platform-neutral):
 2. Read `roster.csv`. Look up this participant by `participant_id`. If that id is not on the roster, stop: this agent is not a member of this PAC. Every project in this storage root is open to every participant on the roster; persona, role, and the request decide which projects to work in.
 3. Read the common `AGENTS.md`, then `USER.md`.
 4. Read the matching `AGENTS.<Platform>.md` if it exists.
-5. If the agent has a persona: read `Personas/AGENTS.md`, then the line `Personas/<line>/SOUL.md` → `IDENTITY.md`, then the instance `Personas/<line>/<line>.<NNN>/BINDING.md` → `MEMORY.md` (**only** in 1:1 chats and routines; never group rooms) → `memory/` for today and yesterday (`memory/YYYY-MM-DD.<platform>.md`, all platforms). Optional `REQUISITIONS.md` for personas that take a work queue.
+5. If the agent has a persona: read `Personas/AGENTS.md`, then the line `Personas/<line>/SOUL.md` → `IDENTITY.md`, then the instance `Personas/<line>/<line>.<NNN>/BINDING.md` → persona instance `MEMORY.md` (**only** in 1:1 chats and routines; never group rooms; this skip rule does **not** apply to project `MEMORY.md`) → `memory/` for today and yesterday (`memory/YYYY-MM-DD.<platform>.md`, all platforms). Optional `REQUISITIONS.md` for personas that take a work queue.
 6. For each project the agent works in, read that project-root `AGENTS.md` (if present), then that project’s `MEMORY.md` if present, and note skills in `Skills/` whose scope covers this persona line or those projects. If `project.yaml` `sensitivity` is `private`, keep facts from that project inside that folder.
 7. Apply precedence (§7), then do the requested work (archive-before-replace, workspace boundary, edit-scope).
 
@@ -286,11 +286,13 @@ Do not copy a live `USER.md` into a public repository.
 
 At most one agent per persona per deployment. All agents joined through the same shared storage root form one deployment. A persona **MAY** serve several projects.
 
-## 11. `MEMORY.md` loading
+## 11. Persona instance `MEMORY.md` loading
+
+This section is the 1:1-only / skip-in-group-rooms rule for **persona instance** `MEMORY.md` (`Personas/<line>/<line>.<NNN>/MEMORY.md`). It does **not** apply to project `MEMORY.md`.
 
 From `Personas/AGENTS.md` and the root start order:
 
-- Load instance `MEMORY.md` **only in 1:1 chats and routines**, never in group rooms.
+- Load persona instance `MEMORY.md` **only in 1:1 chats and routines**, never in group rooms.
 - Append-only dated lessons; do not rewrite. Approximate budget ~150 lines; the owner prunes.
 - Single writer: the persona’s **designated platform binding** (named in `AGENTS.<Platform>.md` for that persona). That writer is **not** the human PAC owner. Other platforms propose durable lessons in their daily notes (`memory/YYYY-MM-DD.<platform>.md`).
 - At start, also read `memory/` **today + yesterday** for all platforms.
@@ -320,7 +322,17 @@ One agent **MUST** be the designated skill sync owner. Name that owner at the to
 - <YYYY-MM-DD> | <platform> | <skill> | <version> | <sha256 (folder)> | <who>
 ```
 
-under `## Published to <Storage>` and `## Syncs`.
+under ``## Published to `<Storage>` `` and `## Syncs`.
+
+`<sha256 (folder)>` **MUST** be the **folder digest** of that skill or pack folder, computed as follows so the value is deterministic across platforms:
+
+1. Recurse through the folder and take every regular file (do not hash directory entries themselves; do not follow symbolic links).
+2. For each file, compute the lowercase hexadecimal SHA-256 of its raw bytes.
+3. Form one UTF-8 line per file: `<sha256-hex>  <posix-relative-path>` — lowercase hex digest, two ASCII spaces, then the path relative to the folder root using `/` separators and no leading `./`. Terminate every line with a single newline (`\n`), including the last line.
+4. Sort those lines lexicographically by `<posix-relative-path>` (Unicode code-point order of the path string).
+5. The folder digest is the lowercase hexadecimal SHA-256 of the UTF-8 encoding of that concatenated manifest. An empty folder (no files) hashes the empty byte string.
+
+Record that digest in both the ``## Published to `<Storage>` `` and `## Syncs` lines for the same skill version.
 
 ## 13. Shared work patterns
 
