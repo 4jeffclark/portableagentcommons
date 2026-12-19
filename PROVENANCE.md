@@ -1,6 +1,6 @@
 # Provenance
 
-This repository is a **rebranded copy** of Jeff Clark's PACS standards and example packs into Portable Agent Commons (PAC), plus a PASW document derived from Open Agent Workbench and the live shared workspace. Git history of the sources was not imported.
+This repository is a **rebranded copy** of the predecessor PACS standards and example packs into Portable Agent Commons (PAC), plus a PASW document derived from Open Agent Workbench and the live shared workspace. Git history of the sources was not imported.
 
 **Topology:** PAC is this **one** public repo ([4jeffclark/portableagentcommons](https://github.com/4jeffclark/portableagentcommons)). There is no `PortableAgentCommons` GitHub organization. Source trees below were copied into folders here (`pabs/`, `examples/hello-world/`, `examples/portfolio-coach/`); they are not published as separate PAC standard repos. The reference platform is [4jeffclark/openagentworkbench](https://github.com/4jeffclark/openagentworkbench).
 
@@ -22,5 +22,5 @@ Copy notes:
 - Branding refactor is complete in the copied trees: PACS → PABS, `pacs` → `pabs`, `.pacs` → `.pabs`, `pack.pacs.yaml` → `pack.pabs.yaml`, `{packId}.pacs/` → `{packId}.pabs/`, `pacsVersion` → `pabsVersion`, schema `$id` host `pacs.dev` → `openagentworkbench.org/pac`. Behavior and layer design are unchanged.
 - License on this repository is **Apache-2.0**. Pack manifest `license` fields that said MIT or TBD were aligned to Apache-2.0 in the copies.
 - `TeamFoundry` in copied prose, if any, was replaced with Open Agent Workbench.
-- PASW has no prior spec repo. The document in `pasw/` is derived from OAW (`docs/decisions/0001-naming-and-topology.md`, `docs/refactor/inventory-and-term-map.md`, product documentation) and from the live Google Drive folder `AgentsProjectsShare/` as observed 2026-12-13. Personal emails, account ids, hostnames, IPs, and secrets are omitted.
+- PASW has no prior spec repo. The document in `pasw/` was first derived from OAW (`docs/decisions/0001-naming-and-topology.md`, `docs/refactor/inventory-and-term-map.md`, product documentation) and from the live Google Drive folder `AgentsProjectsShare/` as observed 2026-12-13. It was updated 2026-12-16 against the Drive exemplar `myfirstprojects.pac/` (cloned from that legacy share on 2026-12-13) and owner decisions for roster and access. Personal emails, account ids, hostnames, IPs, and secrets are omitted.
 - Remaining `PACS` / `pacs` strings in this file and in [`docs/decisions/0001-naming.md`](docs/decisions/0001-naming.md) are historical (source repo names and rejected-name record).

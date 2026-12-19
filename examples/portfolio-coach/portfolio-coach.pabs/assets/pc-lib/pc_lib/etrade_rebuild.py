@@ -29,7 +29,7 @@ def _read_raw_rows(path: Path) -> tuple[str, list[list[str]]]:
 
 
 def _account_id_from_portfolio_title(title_line: str) -> str:
-    """Extract account id from single-account exports: 'Account 499153345 Positions, ...'."""
+    """Extract account id from single-account exports: 'Account 100000004 Positions, ...'."""
     m = re.search(r"Account\s+(\d+)\s+Positions", title_line, re.I)
     return m.group(1) if m else ""
 

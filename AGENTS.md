@@ -17,7 +17,7 @@ Portable Agent Commons (PAC) is the standards umbrella. Open Agent Workbench (OA
 - **No functional or design changes** to PABS relative to the sourced workbench and example packs, except the complete branding refactor (identifiers, `{packId}.pabs/`, `pack.pabs.yaml`, `<id>.pabs.yaml`, schema/validator names, Apache-2.0 license text). Predecessor names are recorded only in [`PROVENANCE.md`](PROVENANCE.md) and [`docs/decisions/0001-naming.md`](docs/decisions/0001-naming.md).
 - Subspec names are four letters starting with PA, never `PAC*`. PAC is the umbrella only.
 - Do not use a bare `.pac` extension (Proxy Auto-Config clash). Archives are `.pac.zip`, `.pac.gz`, or `.pacx`.
-- PASW is documentation of **what exists today**. Mark unconfirmed items `TBD - confirm against live workspace`. Do not invent layout, files, or access rules.
+- PASW is documentation of **what exists today**. Prefer the live Drive exemplar `myfirstprojects.pac` and the access decisions in [`pasw/SPEC.md`](pasw/SPEC.md) over older share names. Mark unconfirmed items `TBD - confirm against live workspace`. Do not invent layout, files, or access rules.
 - This repository is **public**. No personal emails, account ids, hostnames, IPs, or secrets.
 - Validate after pack or schema edits:
 

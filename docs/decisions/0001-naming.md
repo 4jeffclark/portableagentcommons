@@ -1,7 +1,8 @@
 # 0001. Naming (Portable Agent Commons)
 
 **Status:** Accepted  
-**Approved by:** Jeff Clark  
+**Approved by:** repository owner  
+
 **Date:** 2026-12-12  
 
 Brand names, subspec identifiers, and file extensions for Portable Agent Commons. This is not a schema or CLI spec. Platform topology (OAW Foundry / Forge / HQ) lives in [4jeffclark/openagentworkbench](https://github.com/4jeffclark/openagentworkbench) `docs/decisions/0001-naming-and-topology.md`.
@@ -23,7 +24,7 @@ Subspec names are **exactly four letters starting with PA**. They must **never**
 | Subspec | Expansion | Extension | Role |
 | --- | --- | --- | --- |
 | **PABS** | Portable Agent Behaviors Stack | `.pabs` | Replaces **PACS** as the *name of the standard*. Layers: workflows, skills, overlays, playbooks, contracts. Pack instance directory: `{packId}.pabs/`. Pack shell: `pack.pabs.yaml`. Playbook: `<id>.pabs.yaml`. |
-| **PASW** | Portable Agent Shared Workspace | `.pasw` | Shared workspace for hosted agents, private agents, and humans. Access is sharing with the agent’s work account. |
+| **PASW** | Portable Agent Shared Workspace | `.pasw` | Shared workspace for hosted agents, private agents, and humans. Access is sharing with the agent’s work account; who may use a given PAC is the share-root `roster.csv`. |
 
 In **this** repository the branding refactor is complete on disk (unlike the OAW tree, which still keeps some historical TeamFoundry identifiers). PABS identifiers, folders, and extensions use `pabs` / `.pabs`, not `pacs` / `.pacs`.
 
@@ -54,6 +55,6 @@ Never a bare `.pac` (Proxy Auto-Config clash).
 ## Consequences
 
 - Prose and on-disk PABS names in this repo use PABS / `.pabs` / `pabsVersion` / `pack.pabs.yaml`.
-- PASW documents the live `AgentsProjectsShare/` workspace; `.pasw` as a packed instance filename remains to be confirmed (see `pasw/SPEC.md`).
+- PASW documents the live Drive exemplar `myfirstprojects.pac/`; `.pasw` as a packed instance filename remains to be confirmed (see `pasw/SPEC.md`). The older share name `AgentsProjectsShare/` is historical.
 - OAW ([4jeffclark/openagentworkbench](https://github.com/4jeffclark/openagentworkbench)) remains the reference platform and promotion surface; PAC is not a second site.
 - Topology is this single public repo, not an org and not four split standard repos.

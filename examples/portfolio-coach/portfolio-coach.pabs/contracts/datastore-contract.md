@@ -131,8 +131,8 @@ Canonical outputs:
 
 E*TRADE exports identify accounts inconsistently:
 
-- Balances and portfolio exports use masked account labels such as `Traditional IRA - x7232`.
-- Orders exports use full account ids such as `120447232`.
+- Balances and portfolio exports use masked account labels such as `Traditional IRA - x0001`.
+- Orders exports use full account ids such as `100000001`.
 
 Agents should normalize account identity using:
 
@@ -149,9 +149,9 @@ Known initial account mapping:
 
 | AccountId | MaskedAccount | AccountLabel | AccountType |
 |---|---|---|---|
-| `120447232` | `x7232` | `Traditional IRA - x7232` | `CASH` |
-| `120447782` | `x7782` | `Individual Brokerage - x7782` | `MARGIN` |
-| `215160142` | `x0142` | `Partnership / LLC / LLP - x0142` | `CASH` |
+| `100000001` | `x0001` | `Traditional IRA - x0001` | `CASH` |
+| `100000002` | `x0002` | `Individual Brokerage - x0002` | `MARGIN` |
+| `100000003` | `x0003` | `Partnership / LLC / LLP - x0003` | `CASH` |
 
 ## Canonical Schemas
 

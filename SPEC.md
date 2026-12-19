@@ -33,10 +33,10 @@ kind: archive              # TBD - confirm against live workspace
 pabs:                      # optional list of pack directory names
   - hello-world.pabs
 pasw:                      # optional list of workspace directory names
-  - AgentsProjectsShare.pasw
+  - myfirstprojects.pac    # live Drive exemplar display name; packed {id}.pasw/ still TBD
 ```
 
-Do not treat the block above as a validator contract.
+Do not treat the block above as a validator contract. The live Drive folder is named `myfirstprojects.pac`; that is a folder display name, not a bare `.pac` archive file.
 
 ## What a PAC archive may contain
 
@@ -46,7 +46,7 @@ At archive root, after decompressing:
 | --- | --- | --- |
 | `pac.manifest.yaml` | Yes, when using the archive form | Index; see above |
 | `{packId}.pabs/` | Optional | One or more PABS pack instances ([`pabs/standard/pabs-authoring.md`](pabs/standard/pabs-authoring.md)) |
-| PASW instance tree | Optional | Today the live workspace is a Drive folder named `AgentsProjectsShare/`, not a `{id}.pasw/` directory. On-disk `.pasw` packaging is **TBD - confirm against live workspace**. |
+| PASW instance tree | Optional | Today the live workspace is a Drive folder named `myfirstprojects.pac/`, not a `{id}.pasw/` directory. On-disk `.pasw` packaging is **TBD - confirm against live workspace**. |
 | `README.md` | Optional | Human index; not execution authority |
 
 An archive MAY contain only PABS instances, only a PASW instance, or both. It MUST NOT rely on a bare `.pac` filename for identification.

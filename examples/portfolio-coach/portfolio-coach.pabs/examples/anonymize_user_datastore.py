@@ -27,44 +27,45 @@ SCALE = 0.1
 # Stable synthetic accounts (last-4 of AccountId matches MaskedAccount token).
 ACCOUNT_MAP: dict[str, tuple[str, str, str]] = {
     # old_id -> (new_id, new_mask, new_label)
-    "120447232": ("900001001", "x1001", "Traditional IRA - x1001"),
-    "120447782": ("900001002", "x1002", "Individual Brokerage - x1002"),
-    "215160142": ("900001003", "x1003", "Partnership / LLC / LLP - x1003"),
-    "499153345": ("900001004", "x1004", "Individual 401(k) - x1004"),
+    # Placeholder source ids only. Do not commit live account identifiers.
+    "100000001": ("900001001", "x1001", "Traditional IRA - x1001"),
+    "100000002": ("900001002", "x1002", "Individual Brokerage - x1002"),
+    "100000003": ("900001003", "x1003", "Partnership / LLC / LLP - x1003"),
+    "100000004": ("900001004", "x1004", "Individual 401(k) - x1004"),
 }
 
 LABEL_MAP = {
-    "Traditional IRA - x7232": "Traditional IRA - x1001",
-    "Individual Brokerage - x7782": "Individual Brokerage - x1002",
-    "Partnership / LLC / LLP - x0142": "Partnership / LLC / LLP - x1003",
-    "Individual 401(k) - x3345": "Individual 401(k) - x1004",
+    "Traditional IRA - x0001": "Traditional IRA - x1001",
+    "Individual Brokerage - x0002": "Individual Brokerage - x1002",
+    "Partnership / LLC / LLP - x0003": "Partnership / LLC / LLP - x1003",
+    "Individual 401(k) - x0004": "Individual 401(k) - x1004",
 }
 
 MASK_MAP = {
-    "x7232": "x1001",
-    "x7782": "x1002",
-    "x0142": "x1003",
-    "x3345": "x1004",
+    "x0001": "x1001",
+    "x0002": "x1002",
+    "x0003": "x1003",
+    "x0004": "x1004",
 }
 
 # Filename / title suffix tokens only (not applied to CSV cell bodies).
 FILENAME_DIGIT_MAP = {
-    "7232": "1001",
-    "7782": "1002",
-    "0142": "1003",
-    "3345": "1004",
+    "0001": "1001",
+    "0002": "1002",
+    "0003": "1003",
+    "0004": "1004",
 }
 
 NAME_MAP = {
-    "JEFFREY": "DEMO",
-    "Jeffrey": "Demo",
-    "jeffrey": "demo",
-    "CHRISTINE": "DEMO",
-    "Christine": "Demo",
-    "christine": "demo",
-    "CLARK": "USER",
-    "Clark": "User",
-    "clark": "user",
+    "ALICE": "DEMO",
+    "Alice": "Demo",
+    "alice": "demo",
+    "BOB": "DEMO",
+    "Bob": "Demo",
+    "bob": "demo",
+    "USER": "USER",
+    "User": "User",
+    "user": "user",
 }
 
 # Raw column headers whose numeric cells are money/prices (not share counts).

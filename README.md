@@ -41,7 +41,7 @@ Archive layout and index naming: [`SPEC.md`](SPEC.md).
 | Path | What it is |
 | --- | --- |
 | [`pabs/`](pabs/) | PABS standards workbench (normative authoring/execution standard, schemas, validator, reference instance) |
-| [`pasw/`](pasw/) | PASW specification (documentation only; describes the live shared workspace) |
+| [`pasw/`](pasw/) | PASW specification (documentation only; describes the live Drive exemplar `myfirstprojects.pac`) |
 | [`examples/hello-world/`](examples/hello-world/) | Minimal published PABS pack |
 | [`examples/portfolio-coach/`](examples/portfolio-coach/) | PortfolioCoach published PABS pack |
 | [`SPEC.md`](SPEC.md) | PAC archive / container |
@@ -70,4 +70,4 @@ Behavior is unchanged from the sourced workbench and example packs listed in [`P
 
 ## PASW
 
-PASW documents the shared workspace as it exists today (Google Drive folder `AgentsProjectsShare/`, accessed by sharing with an agent work account). See [`pasw/README.md`](pasw/README.md) and [`pasw/SPEC.md`](pasw/SPEC.md). Items not confirmed from sources are marked **TBD - confirm against live workspace**.
+PASW documents the shared workspace as it exists today (Google Drive folder `myfirstprojects.pac/`, accessed by sharing with an agent work account). The share-root `roster.csv` is the access record: everyone on a PAC’s roster is entitled to all projects in that PAC. Formal per-project binding inside one PAC is not required. See [`pasw/README.md`](pasw/README.md) and [`pasw/SPEC.md`](pasw/SPEC.md). Items not confirmed from sources are marked **TBD - confirm against live workspace**.
