@@ -40,18 +40,7 @@ instances:
     - example-workspace.pasw
 ```
 
-Workspace example (copy-ready file: [`pasw/templates/pac.manifest.yaml`](pasw/templates/pac.manifest.yaml)):
-
-```yaml
-pacVersion: "0.1"
-kind: pasw-workspace
-root:
-  folderName: example-workspace.pac   # folder display name, not a .pac archive file
-access:
-  method: native-share
-  roster: roster.csv
-  scope: whole-pac
-```
+Workspace manifests (`kind: pasw-workspace`) use the field set in [`pasw/SPEC.md`](pasw/SPEC.md) and [`pasw/schemas/pac.manifest.schema.json`](pasw/schemas/pac.manifest.schema.json). Copy-ready file: [`pasw/templates/pac.manifest.yaml`](pasw/templates/pac.manifest.yaml).
 
 A storage-root display name **MAY** end in `.pac`. That is a folder name, not a bare `.pac` archive file.
 
@@ -68,4 +57,4 @@ At archive root, after decompressing:
 
 An archive **MAY** contain only PABS instances, only a PASW instance, or both. It **MUST NOT** rely on a bare `.pac` filename for identification.
 
-Execution copies of PABS packs remain read-only behavior trees. Durable user data stays in `{userDatastore}` / PASW `Projects/` folders, not inside the pack instance.
+Execution copies of PABS packs remain read-only behavior trees. Durable user data stays in `{userDatastore}` / PASW `projects.root` folders (default `Projects/`), not inside the pack instance.

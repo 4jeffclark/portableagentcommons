@@ -2,6 +2,8 @@
 
 Line folders live here. Roster fields are not persona paths: `roster.csv` has no `persona_line` or `instance_id` columns.
 
+**Forbidden in any persona line folder or instance folder:** `AGENTS.md` (the context chain owns that name), `USER.md` (one shared file at the storage root), `TOOLS` / `HEARTBEAT` / `BOOT` / `BOOTSTRAP` (platform matters go in `AGENTS.<Platform>.md` or are omitted).
+
 ## Start (when the agent has a persona)
 
 1. This file.
@@ -14,12 +16,12 @@ Line folders live here. Roster fields are not persona paths: `roster.csv` has no
 ## Loading `MEMORY.md`
 
 - Append-only dated lessons; do not rewrite. Approximate budget ~150 lines; the owner prunes.
-- Single writer: the persona’s designated owner writer (named in `AGENTS.<Platform>.md`). Other platforms propose lines in daily notes.
+- Single writer: the persona’s designated **platform binding** (named in `AGENTS.<Platform>.md`). Not the human PAC owner. Other platforms propose durable lessons in daily notes.
 - Daily notes are append-only. Tag entries with the project when this persona serves several projects.
 
 ## Layout
 
-See the `example-persona/` starter line. Skills for a persona live in share-root `Skills/` with `metadata.scope: persona:<line>`, not under this folder.
+See the `example-persona/` starter line (`SOUL.md`, `IDENTITY.md`, `Archive/`, and an instance folder). Do not add `AGENTS.md` under a line or instance. Skills for a persona live in share-root `Skills/` with `metadata.scope: persona:<line>`, not under this folder.
 
 `BINDING.md` uses the whole-PAC model (`Projects: any in the PAC`). It is start notes, not an access-control list.
 

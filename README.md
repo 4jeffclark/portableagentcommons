@@ -43,8 +43,8 @@ Do **not** use a bare `.pac` extension. It clashes with Proxy Auto-Config. Archi
 
 Copy [`pasw/templates/`](pasw/templates/) to a new shared storage root (cloud drive, synced folder, local filesystem, or git/object store), then:
 
-1. Set `pac.manifest.yaml` `root.folderName` to the storage-root display name.
-2. Fill `roster.csv` (owner + agent participants). Identities come from the roster, never from hardcoded accounts.
+1. Set `pac.manifest.yaml` `root.folderName` to the storage-root display name. Set `projects.root` if the projects folder is not `Projects/`.
+2. Fill `roster.csv` (owner + agent participants). Look up identities by `participant_id`, never by hardcoded accounts.
 3. Copy `AGENTS.platform.template.md` and `Setup/SETUP.platform.template.md` for each product that will join.
 4. Validate:
 

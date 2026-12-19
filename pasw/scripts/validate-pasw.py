@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
-"""Validate PASW templates, schemas, required files, and leakage guardrails."""
+"""Validate PASW templates, schemas, required files, and leakage guardrails.
+
+Default (no args): validate the starter kit under pasw/templates.
+
+With a workspace root argument: validate that PASW instance (manifest, roster,
+project descriptors, configurable projects.root, persona AGENTS.md rule).
+"""
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import os
 import re
-import sys
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -17,9 +23,8 @@ SCHEMAS = PASW_DIR / "schemas"
 
 PACK_SCHEMA = SCHEMAS / "pac.manifest.schema.json"
 PROJECT_SCHEMA = SCHEMAS / "project.schema.json"
-MANIFEST = TEMPLATES / "pac.manifest.yaml"
-PROJECT_YAML = TEMPLATES / "Projects" / "example-project" / "project.yaml"
-ROSTER = TEMPLATES / "roster.csv"
+
+DEFAULT_PROJECTS_ROOT = "Projects"
 
 REQUIRED_TEMPLATE_FILES = [
     TEMPLATES / "README.md",
@@ -30,13 +35,20 @@ REQUIRED_TEMPLATE_FILES = [
     TEMPLATES / "AGENTS.platform.template.md",
     TEMPLATES / "Projects" / "example-project" / "project.yaml",
     TEMPLATES / "Projects" / "example-project" / "AGENTS.md",
+    TEMPLATES / "Projects" / "example-project" / "GUEST.md",
     TEMPLATES / "Projects" / "example-project" / "MEMORY.md",
+    TEMPLATES / "Projects" / "example-project" / "Archive" / ".gitkeep",
     TEMPLATES / "Personas" / "AGENTS.md",
     TEMPLATES / "Personas" / "example-persona" / "SOUL.md",
     TEMPLATES / "Personas" / "example-persona" / "IDENTITY.md",
-    TEMPLATES / "Personas" / "example-persona" / "AGENTS.md",
     TEMPLATES / "Templates" / "GUEST-ORIENTATION.md",
+    TEMPLATES / "Templates" / "project.yaml",
     TEMPLATES / "Setup" / "SETUP.platform.template.md",
+    TEMPLATES / "Setup" / "SYNC-LOG.md",
+]
+
+FORBIDDEN_TEMPLATE_FILES = [
+    TEMPLATES / "Personas" / "example-persona" / "AGENTS.md",
 ]
 
 ROSTER_REQUIRED_COLUMNS = [
@@ -46,6 +58,15 @@ ROSTER_REQUIRED_COLUMNS = [
     "platform",
     "share_identity",
     "owner",
+    "role",
+]
+
+ROSTER_REQUIRED_NONEMPTY = [
+    "participant_id",
+    "participant_name",
+    "type",
+    "platform",
+    "share_identity",
     "role",
 ]
 
@@ -106,59 +127,204 @@ def _is_example_email(addr: str) -> bool:
     )
 
 
-def validate_schemas(yaml, Draft202012Validator) -> list[str]:
+def _posix(path: str) -> str:
+    return path.replace("\\", "/").strip()
+
+
+def _strip_slash(path: str) -> str:
+    return _posix(path).rstrip("/")
+
+
+def projects_root_from_manifest(manifest: dict) -> str:
+    projects = manifest.get("projects")
+    if isinstance(projects, dict):
+        raw = projects.get("root") or DEFAULT_PROJECTS_ROOT
+        return _strip_slash(str(raw))
+    return DEFAULT_PROJECTS_ROOT
+
+
+def path_under_root(path: str, root: str) -> bool:
+    p = _strip_slash(path)
+    r = _strip_slash(root)
+    return p == r or p.startswith(r + "/")
+
+
+def validate_json_file(path: Path, validator, label: str) -> list[str]:
+    errors: list[str] = []
+    try:
+        import yaml  # type: ignore
+
+        data = _load_yaml(path, yaml)
+    except Exception as exc:  # noqa: BLE001
+        return [f"{label}: {exc}"]
+    for error in sorted(validator.iter_errors(data), key=lambda e: list(e.path)):
+        loc = ".".join(str(p) for p in error.path) or "(root)"
+        errors.append(f"{label}: {loc}: {error.message}")
+    return errors
+
+
+def validate_roster_file(path: Path, *, min_rows: int = 1) -> list[str]:
+    errors: list[str] = []
+    if not path.is_file():
+        return [f"{path}: missing roster.csv"]
+    with path.open(encoding="utf-8", newline="") as fh:
+        reader = csv.DictReader(fh)
+        if reader.fieldnames is None:
+            return [f"{path}: missing header row"]
+        headers = list(reader.fieldnames)
+        rows = list(reader)
+    if headers != ROSTER_REQUIRED_COLUMNS:
+        errors.append(
+            f"{path}: header must be exactly {ROSTER_REQUIRED_COLUMNS}, got {headers}"
+        )
+    if len(rows) < min_rows:
+        errors.append(f"{path}: need at least {min_rows} data row(s)")
+
+    ids: list[str] = []
+    for i, row in enumerate(rows, start=2):
+        for col in ROSTER_REQUIRED_NONEMPTY:
+            if not (row.get(col) or "").strip():
+                errors.append(f"{path}: line {i}: {col} is empty")
+        pid = (row.get("participant_id") or "").strip()
+        if pid:
+            ids.append(pid)
+
+    seen: set[str] = set()
+    for i, pid in enumerate(ids):
+        if pid in seen:
+            errors.append(f"{path}: duplicate participant_id {pid!r}")
+        seen.add(pid)
+    id_set = set(ids)
+
+    human_owners: list[str] = []
+    for i, row in enumerate(rows, start=2):
+        typ = (row.get("type") or "").strip()
+        pid = (row.get("participant_id") or "").strip()
+        owner = (row.get("owner") or "").strip()
+        if typ == "Human" and (not owner or owner == pid):
+            human_owners.append(pid)
+        if not owner:
+            if typ != "Human":
+                errors.append(
+                    f"{path}: line {i}: empty owner is only allowed on a Human PAC owner row"
+                )
+        elif owner not in id_set:
+            errors.append(
+                f"{path}: line {i}: owner {owner!r} is not a participant_id in this roster"
+            )
+
+    if not human_owners:
+        errors.append(
+            f"{path}: need at least one Human owner row "
+            "(type Human with empty owner, or owner equal to participant_id)"
+        )
+    return errors
+
+
+def validate_persona_agents_md(workspace: Path) -> list[str]:
+    errors: list[str] = []
+    personas = workspace / "Personas"
+    if not personas.is_dir():
+        return errors
+    allowed = (personas / "AGENTS.md").resolve()
+    for path in personas.rglob("AGENTS.md"):
+        if path.resolve() != allowed:
+            errors.append(
+                f"{path}: AGENTS.md is forbidden inside a persona line or instance folder"
+            )
+    return errors
+
+
+def validate_workspace(
+    workspace: Path,
+    yaml,
+    Draft202012Validator,
+    *,
+    kit_mode: bool,
+) -> list[str]:
     errors: list[str] = []
     pack_schema = json.loads(PACK_SCHEMA.read_text(encoding="utf-8"))
     project_schema = json.loads(PROJECT_SCHEMA.read_text(encoding="utf-8"))
     Draft202012Validator.check_schema(pack_schema)
     Draft202012Validator.check_schema(project_schema)
-
     pack_validator = Draft202012Validator(pack_schema)
     project_validator = Draft202012Validator(project_schema)
 
-    try:
-        manifest = _load_yaml(MANIFEST, yaml)
-    except Exception as exc:  # noqa: BLE001
-        return [f"{MANIFEST}: {exc}"]
-    for error in sorted(pack_validator.iter_errors(manifest), key=lambda e: list(e.path)):
-        loc = ".".join(str(p) for p in error.path) or "(root)"
-        errors.append(f"{MANIFEST}: {loc}: {error.message}")
+    manifest_path = workspace / "pac.manifest.yaml"
+    if not manifest_path.is_file():
+        return [f"{manifest_path}: missing pac.manifest.yaml"]
 
+    errors.extend(
+        validate_json_file(manifest_path, pack_validator, str(manifest_path))
+    )
     try:
-        project = _load_yaml(PROJECT_YAML, yaml)
+        manifest = _load_yaml(manifest_path, yaml)
     except Exception as exc:  # noqa: BLE001
-        errors.append(f"{PROJECT_YAML}: {exc}")
+        errors.append(f"{manifest_path}: {exc}")
         return errors
-    for error in sorted(project_validator.iter_errors(project), key=lambda e: list(e.path)):
-        loc = ".".join(str(p) for p in error.path) or "(root)"
-        errors.append(f"{PROJECT_YAML}: {loc}: {error.message}")
-    return errors
 
+    if manifest.get("kind") == "pasw-workspace":
+        root_name = projects_root_from_manifest(manifest)
+        projects = manifest.get("projects") or {}
+        items = projects.get("items") if isinstance(projects, dict) else []
+        if not isinstance(items, list):
+            errors.append(f"{manifest_path}: projects.items must be a list")
+            items = []
+        for i, item in enumerate(items):
+            if not isinstance(item, dict):
+                errors.append(f"{manifest_path}: projects.items[{i}] must be a mapping")
+                continue
+            item_path = str(item.get("path") or "")
+            descriptor = str(item.get("descriptor") or "")
+            if item_path and not path_under_root(item_path, root_name):
+                errors.append(
+                    f"{manifest_path}: projects.items[{i}].path {item_path!r} "
+                    f"is not under projects.root {root_name!r}"
+                )
+            if descriptor and not path_under_root(descriptor, root_name):
+                errors.append(
+                    f"{manifest_path}: projects.items[{i}].descriptor {descriptor!r} "
+                    f"is not under projects.root {root_name!r}"
+                )
+            if descriptor:
+                desc_path = workspace / descriptor
+                if not desc_path.is_file():
+                    errors.append(
+                        f"{manifest_path}: projects.items[{i}] descriptor missing: {descriptor}"
+                    )
+                else:
+                    errors.extend(
+                        validate_json_file(
+                            desc_path, project_validator, str(desc_path)
+                        )
+                    )
 
-def validate_roster() -> list[str]:
-    errors: list[str] = []
-    with ROSTER.open(encoding="utf-8", newline="") as fh:
-        reader = csv.DictReader(fh)
-        if reader.fieldnames is None:
-            return [f"{ROSTER}: missing header row"]
-        headers = list(reader.fieldnames)
-        if headers != ROSTER_REQUIRED_COLUMNS:
-            errors.append(
-                f"{ROSTER}: header must be {ROSTER_REQUIRED_COLUMNS}, got {headers}"
+        containers = projects.get("containers") if isinstance(projects, dict) else []
+        if isinstance(containers, list):
+            for i, container in enumerate(containers):
+                if not isinstance(container, dict):
+                    continue
+                cpath = str(container.get("path") or "")
+                if cpath and not path_under_root(cpath, root_name):
+                    errors.append(
+                        f"{manifest_path}: projects.containers[{i}].path {cpath!r} "
+                        f"is not under projects.root {root_name!r}"
+                    )
+
+    roster_path = workspace / "roster.csv"
+    errors.extend(
+        validate_roster_file(roster_path, min_rows=2 if kit_mode else 1)
+    )
+    errors.extend(validate_persona_agents_md(workspace))
+
+    if kit_mode:
+        template_project = workspace / "Templates" / "project.yaml"
+        if template_project.is_file():
+            errors.extend(
+                validate_json_file(
+                    template_project, project_validator, str(template_project)
+                )
             )
-        rows = list(reader)
-    if len(rows) < 2:
-        errors.append(f"{ROSTER}: need at least two placeholder rows (owner + agent)")
-    forbidden = {"persona_line", "instance_id"}
-    if set(headers) & forbidden:
-        errors.append(f"{ROSTER}: forbidden columns {sorted(set(headers) & forbidden)}")
-    for i, row in enumerate(rows, start=2):
-        if not (row.get("participant_id") or "").strip():
-            errors.append(f"{ROSTER}: line {i}: participant_id is empty")
-        if not (row.get("participant_name") or "").strip():
-            errors.append(f"{ROSTER}: line {i}: participant_name is empty")
-        if not (row.get("type") or "").strip():
-            errors.append(f"{ROSTER}: line {i}: type is empty")
     return errors
 
 
@@ -166,7 +332,14 @@ def validate_required_files() -> list[str]:
     errors: list[str] = []
     for path in REQUIRED_TEMPLATE_FILES:
         if not path.is_file():
-            errors.append(f"missing required template file: {path.relative_to(COMMONS_ROOT)}")
+            errors.append(
+                f"missing required template file: {path.relative_to(COMMONS_ROOT)}"
+            )
+    for path in FORBIDDEN_TEMPLATE_FILES:
+        if path.exists():
+            errors.append(
+                f"forbidden template file present: {path.relative_to(COMMONS_ROOT)}"
+            )
     return errors
 
 
@@ -193,22 +366,51 @@ def validate_leakage() -> list[str]:
     return errors
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Validate PASW templates or a workspace root."
+    )
+    parser.add_argument(
+        "workspace",
+        nargs="?",
+        default=None,
+        help=(
+            "PASW workspace root (pac.manifest.yaml, roster.csv, project trees). "
+            "Omit to validate the starter kit under pasw/templates."
+        ),
+    )
+    args = parser.parse_args(argv)
+
     yaml, Draft202012Validator = _load_deps()
     errors: list[str] = []
-    errors.extend(validate_required_files())
-    errors.extend(validate_schemas(yaml, Draft202012Validator))
-    errors.extend(validate_roster())
-    errors.extend(validate_leakage())
+    kit_mode = args.workspace is None
+    workspace = TEMPLATES if kit_mode else Path(args.workspace).resolve()
+
+    if not workspace.is_dir():
+        print(f"PASW validation failed:\n  {workspace}: not a directory")
+        return 1
+
+    if kit_mode:
+        errors.extend(validate_required_files())
+        errors.extend(validate_leakage())
+
+    errors.extend(
+        validate_workspace(
+            workspace, yaml, Draft202012Validator, kit_mode=kit_mode
+        )
+    )
 
     if errors:
         print("PASW validation failed:")
         for line in errors:
             print(f"  {line}")
         return 1
-    print(
-        "OK: PASW templates, schemas, roster, required files, and leakage guardrails"
-    )
+    if kit_mode:
+        print(
+            "OK: PASW templates, schemas, roster, required files, and leakage guardrails"
+        )
+    else:
+        print(f"OK: PASW workspace {workspace}")
     return 0
 
 

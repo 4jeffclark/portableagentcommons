@@ -22,16 +22,16 @@ Suggested root after copy:
 ├── Personas/
 ├── Skills/
 ├── Templates/
-└── Projects/
+└── Projects/                 ← or another name declared as projects.root
 ```
 
 ## Fill identity files
 
-1. **`pac.manifest.yaml`** — set `root.folderName` to the storage-root display name. Update `projects` and `personas` paths if you rename the starter project or persona.
-2. **`roster.csv`** — keep the header row. Replace the placeholder rows with the owner and each agent participant (`participant_id`, `participant_name`, `type`, `platform`, `share_identity`, `owner`, `role`). The owner row has an empty `owner` column. Do not add `persona_line` or `instance_id` columns.
+1. **`pac.manifest.yaml`** — set `root.folderName` to the storage-root display name. Set `projects.root` if the projects folder is not `Projects/`. Update `projects.items` and `personas.lines` if you rename the starter project or persona.
+2. **`roster.csv`** — keep the exact seven-column header. Replace the placeholder rows with the owner and each agent participant. Look up rows by `participant_id`. The Human owner row has an empty `owner` column. Do not add `persona_line`, `instance_id`, `status`, `notes`, or `project` columns.
 3. **`USER.md`** — owner name, timezone, preferences. Keep private facts in project folders.
-4. **`Personas/example-persona/`** — rename the line folder and instance id if you use a different persona. Edit `SOUL.md` and `IDENTITY.md`.
-5. **`Projects/example-project/`** — rename for a real project; set `project.yaml` `id`, `name`, `repo` (URL or `null`).
+4. **`Personas/example-persona/`** — rename the line folder and instance id if you use a different persona. Edit `SOUL.md` and `IDENTITY.md`. Do not add `AGENTS.md` under a line or instance folder.
+5. **`Projects/example-project/`** — rename for a real project; set `project.yaml` `id`, `title`, `path`, `repo` (`owner/repo` slug, `https://` URL, or `null`). Keep `GUEST.md` and `Archive/`.
 
 ## Onboard a platform
 
@@ -40,7 +40,7 @@ For each product that will join this PAC:
 1. Copy `AGENTS.platform.template.md` to `AGENTS.<Platform>.md` at the storage root.
 2. Copy `Setup/SETUP.platform.template.md` to `Setup/SETUP.<Platform>.md`.
 3. Resolve `<share root>` from `pac.manifest.yaml` `root.folderName`.
-4. Resolve owner and agent identities from `roster.csv` (`owner`, `participant_name`, `share_identity`, `platform`, `role`). **Do not hardcode accounts.**
+4. Resolve owner and agent identities from `roster.csv` by `participant_id`. **Do not hardcode accounts.**
 5. Walk the four steps and three verification checks in that setup guide.
 
 Informative platform notes: [`../adapters/`](../adapters/).
@@ -50,4 +50,5 @@ Informative platform notes: [`../adapters/`](../adapters/).
 ```bash
 pip install -r pabs/standard/requirements.txt
 python pasw/scripts/validate-pasw.py
+python pasw/scripts/validate-pasw.py /path/to/workspace
 ```

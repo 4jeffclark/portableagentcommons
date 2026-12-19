@@ -15,6 +15,20 @@
       "type": "string",
       "enum": ["pasw-workspace", "archive"]
     },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Stable workspace id (kind pasw-workspace)."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "updated": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "Date this index was last updated (YYYY-MM-DD)."
+    },
     "root": {
       "type": "object",
       "additionalProperties": false,
@@ -24,25 +38,24 @@
           "type": "string",
           "minLength": 1,
           "description": "Storage-root display name. A folder name, not a bare .pac archive file."
+        },
+        "pathsRelativeTo": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What paths in this file are relative to. Use share-root for a PASW workspace."
         }
       }
     },
-    "projects": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/projectIndexEntry"
-      }
-    },
-    "personas": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/personaIndexEntry"
-      }
-    },
-    "skills": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/skillIndexEntry"
+    "owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile"],
+      "properties": {
+        "profile": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Owner identity file, typically USER.md."
+        }
       }
     },
     "access": {
@@ -52,7 +65,7 @@
         "method": {
           "type": "string",
           "minLength": 1,
-          "description": "Storage provider native share or ACL (for example native-share)."
+          "description": "How participants reach the share (for example native-share or share-with-agent-work-account)."
         },
         "roster": {
           "type": "string",
@@ -65,7 +78,204 @@
         "accounts": {
           "type": "string",
           "minLength": 1,
-          "description": "Optional pointer to where owner/work-account names are recorded (for example USER.md). Not the roster."
+          "description": "Optional pointer to where owner and work-account names are recorded (for example USER.md). Not the roster."
+        }
+      }
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "common": {
+          "type": "string",
+          "minLength": 1
+        },
+        "user": {
+          "type": "string",
+          "minLength": 1
+        },
+        "platformAdapters": {
+          "type": "string",
+          "minLength": 1
+        },
+        "precedence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "startOrder": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memoryLoading": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "platforms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/platformEntry"
+      }
+    },
+    "personas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rules", "lines"],
+      "properties": {
+        "rules": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Persona contract path, typically Personas/AGENTS.md."
+        },
+        "layout": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/personaLine"
+          }
+        }
+      }
+    },
+    "projects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["items"],
+      "properties": {
+        "root": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Folder name at the storage root that holds project trees. Default Projects (trailing slash optional). Custom names such as ProjectsDataStores are conformant."
+        },
+        "skeleton": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "template": {
+          "type": "string",
+          "minLength": 1
+        },
+        "containers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/containerEntry"
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/projectIndexEntry"
+          }
+        }
+      }
+    },
+    "behaviors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["library", "items"],
+      "properties": {
+        "library": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Single skills location at the storage root, typically Skills."
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/behaviorItem"
+          }
+        }
+      }
+    },
+    "archive": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "units": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "fileNames": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "forbidden": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "nativeGoogleFiles": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional storage-specific note for native cloud office files. Durable portable copies use open formats."
+        }
+      }
+    },
+    "deletion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "templates": {
+      "type": "string",
+      "minLength": 1
+    },
+    "setup": {
+      "type": "string",
+      "minLength": 1
+    },
+    "guestOrientation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "writeZones": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "owner": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "agents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/writeZoneRule"
+          }
         }
       }
     },
@@ -102,40 +312,55 @@
         "required": ["kind"]
       },
       "then": {
-        "required": ["root"]
+        "required": [
+          "id",
+          "title",
+          "updated",
+          "root",
+          "owner",
+          "access",
+          "contract",
+          "platforms",
+          "personas",
+          "projects",
+          "behaviors",
+          "archive",
+          "fileNames",
+          "deletion",
+          "templates",
+          "setup",
+          "guestOrientation",
+          "writeZones"
+        ]
       }
     }
   ],
   "$defs": {
-    "projectIndexEntry": {
+    "platformEntry": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "path"],
+      "required": ["id", "adapter", "setup"],
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^[a-z][a-z0-9-]*$"
+          "minLength": 1
         },
-        "name": {
+        "adapter": {
           "type": "string",
           "minLength": 1
         },
-        "path": {
+        "setup": {
           "type": "string",
           "minLength": 1
         }
       }
     },
-    "personaIndexEntry": {
+    "personaLine": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "path"],
+      "required": ["line", "path"],
       "properties": {
-        "id": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9-]*$"
-        },
-        "name": {
+        "line": {
           "type": "string",
           "minLength": 1
         },
@@ -147,18 +372,24 @@
           "type": "string",
           "minLength": 1
         },
-        "binding": {
-          "type": "string",
-          "minLength": 1
+        "instances": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/personaInstance"
+          }
         }
       }
     },
-    "skillIndexEntry": {
+    "personaInstance": {
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "path"],
       "properties": {
         "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*\\.[0-9]{3}$"
+        },
+        "platform": {
           "type": "string",
           "minLength": 1
         },
@@ -166,11 +397,98 @@
           "type": "string",
           "minLength": 1
         },
+        "binding": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "containerEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Grouping folder under projects.root. Has no AGENTS.md of its own."
+        }
+      }
+    },
+    "projectIndexEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "path", "descriptor"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "descriptor": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path to this project's project.yaml, relative to the storage root."
+        }
+      }
+    },
+    "behaviorItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "path"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
         "kind": {
           "type": "string",
-          "enum": ["skill", "pabs"]
+          "enum": ["skill", "pabs-pack"]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
         },
         "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "description": "global, persona:<line>, or project:<path>."
+        },
+        "pabsVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1
+        },
+        "userDatastore": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "writeZoneRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "rule"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rule": {
           "type": "string",
           "minLength": 1
         }

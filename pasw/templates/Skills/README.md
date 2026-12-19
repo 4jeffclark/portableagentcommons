@@ -9,4 +9,13 @@ Single behavior library for this PAC. Scope is metadata, not folder location. Th
 
 `SKILL.md` is the portable core. Platform mechanics go in `references/platform-<platform>.md`.
 
-Inbound PABS packs: record source, version, and hash in `Setup/SYNC-LOG.md`.
+Front matter:
+
+- `metadata.portability`: `core` or `platform`
+- `metadata.platforms`: comma-separated platform ids
+- `metadata.scope`: `global`, `persona:<line>`, or `project:<path>`
+- `metadata.version`: `x.y` (bump on every change)
+
+Platform-only skills use the same `Skills/<skill-name>/` tree with `metadata.portability: platform`. Use `Skills/_platform/<Platform>/` only when overriding a core skill.
+
+Inbound PABS packs: record source, version, and hash in `Setup/SYNC-LOG.md`. Only the designated skill sync owner writes that log.

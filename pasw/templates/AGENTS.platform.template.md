@@ -6,20 +6,22 @@ This file holds **limits and entry points only**. Standing rules live in root `A
 
 ## Identity
 
-Resolve from `roster.csv` (do not hardcode accounts):
+Resolve from `roster.csv` by `participant_id` (do not hardcode accounts; do not look up by `platform`, which may match several rows):
 
 | Need | Column |
 | --- | --- |
-| Persona display name | `participant_name` for this platform row |
+| This participant | row whose `participant_id` matches this agent |
+| Persona display name | `participant_name` for that row |
 | Work identity | `share_identity` |
-| Owner | row whose `owner` column is empty |
+| Owner | Human row whose `owner` column is empty (or equals its own `participant_id`) |
 | Role | `role` |
 
-PAC root: `pac.manifest.yaml` `root.folderName`.
+PAC root: `pac.manifest.yaml` `root.folderName`.  
+Projects folder: `pac.manifest.yaml` `projects.root` (default `Projects/`).
 
 ## Entry
 
-1. Join as `share_identity` for this row.
+1. Join as `share_identity` for this `participant_id`.
 2. Rescan the PAC root starting from `pac.manifest.yaml`.
 3. Read root `AGENTS.md` and follow its start order and precedence.
 4. Usual project, if any, is working focus only — not an access limit.
@@ -28,7 +30,7 @@ This adapter names the persona and the PAC, then defers. It stores no rules, fil
 
 ## Limits
 
-- Work only as the roster `share_identity` for this platform.
+- Work only as the roster `share_identity` for this `participant_id`.
 - Do not write PASW files outside the storage root.
 - `MEMORY.md` loads only in 1:1 chats and routines.
-- Named owner writer for this persona (if any): the owner participant in `roster.csv`. Other platforms propose lines in daily notes.
+- Named `MEMORY.md` writer for this persona: the persona’s **designated platform binding** named in this file (the binding that owns this persona on this PAC). Not the human PAC owner. Other platforms propose durable lessons in `memory/YYYY-MM-DD.<platform>.md`.

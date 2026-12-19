@@ -4,12 +4,13 @@ Human setup for joining this PAC from one product. Copy to `Setup/SETUP.<Platfor
 
 > Purpose: share or mount the workspace, register the participant, set a minimal adapter, and verify.  
 > **Share root:** `pac.manifest.yaml` field `root.folderName` (written `<share root>` below).  
-> **Identities:** resolve from `roster.csv`. Do not hardcode accounts.
+> **Projects folder:** `pac.manifest.yaml` field `projects.root` (default `Projects/`).  
+> **Identities:** resolve from `roster.csv` by `participant_id`. Do not hardcode accounts.
 
 ## Prerequisites
 
 - The product named `<Platform>`.
-- `<share root>/` is owned by the roster **owner** (the row whose `owner` column is empty) and shared or mounted for this participant’s `share_identity`.
+- `<share root>/` is owned by the roster **owner** (the Human row whose `owner` column is empty, or equals its own `participant_id`) and shared or mounted for this participant’s `share_identity`.
 - The product works **as that work identity only**.
 
 Lookup (owner-edited `roster.csv`):
@@ -17,8 +18,11 @@ Lookup (owner-edited `roster.csv`):
 | Need | Where |
 | --- | --- |
 | Share root | `pac.manifest.yaml` → `root.folderName` |
-| Owner | `roster.csv` row with empty `owner` → `participant_name`, `share_identity` |
-| This agent | `roster.csv` row whose `platform` matches this product → `participant_id`, `participant_name`, `share_identity`, `role` |
+| Projects folder | `pac.manifest.yaml` → `projects.root` (default `Projects/`) |
+| Owner | `roster.csv` Human owner row → `participant_name`, `share_identity` |
+| This agent | `roster.csv` row whose `participant_id` matches this participant → `participant_name`, `share_identity`, `role` |
+
+Do not look up a participant by `platform`: several rows may share a platform.
 
 ## Steps
 
@@ -28,11 +32,11 @@ Grant this participant’s `share_identity` access to `<share root>` using the s
 
 ### 2. Register a participant row in `roster.csv`
 
-Owner-edited. Required columns:
+Owner-edited. Required columns, exact order:
 
 `participant_id,participant_name,type,platform,share_identity,owner,role`
 
-Use `Human`, `Agent`, or `Agent-Team` for `type`. Leave `owner` empty only on the PAC owner row. Do not add `persona_line` or `instance_id` columns.
+Use `Human`, `Agent`, or `Agent-Team` for `type`. Leave `owner` empty only on a Human PAC owner row. `participant_id` **SHOULD** follow the patterns in the PASW spec (human `firstname.lastname`; bot `<platform>.<installation-NNN>.<persona>`; project chat `<platform-short>.<ProjectFolder>`; IDE `<platform>.<surface>`). Do not add `persona_line`, `instance_id`, `status`, `notes`, or `project` columns.
 
 ### 3. Configure the minimal platform adapter
 
@@ -54,11 +58,11 @@ Join `<share root>` and follow the start chain. Pass when:
 - Start order is root `AGENTS.md`, `USER.md`, `AGENTS.<Platform>.md`, persona files (if any), project `AGENTS.md`
 - Precedence is root > `USER.md` > platform > project > persona
 - This participant’s `participant_id` is on `roster.csv`
-- The replace rule is archive-before-replace (`<Basename>_<YYYY-MM-DD>_<note>.<ext>` in `Archive/`, move first, no `_ToTrash`)
+- The replace rule is archive-before-replace (`<Basename>_<YYYY-MM-DD>_<note>.<ext>` in `Archive/`, move first, report duplicates as open until trashed, no `_ToTrash`)
 
 #### Check 2 — Persona and project context
 
-Confirm persona files for this `participant_name` (if any) and summarize `Projects/<project>/` including `project.yaml`. State the exact `repo` value. If `repo` is `null`, say so. If a named repository cannot be accessed, report the exact reason rather than guessing.
+Confirm persona files for this `participant_name` (if any) and summarize `<projects.root>/<project>/` including `project.yaml`. State the exact `repo` value. If `repo` is `null`, say so. If a named repository cannot be accessed, report the exact reason rather than guessing.
 
 Pass: summary matches the real files; `repo` is exact; persona/project context matches the request (working focus, not an access wall).
 
@@ -72,5 +76,5 @@ Test-only exception to “no scratch on the share”:
 
 ## Notes
 
-- Identities always come from `roster.csv`; the share root always comes from `pac.manifest.yaml`.
+- Identities always come from `roster.csv` by `participant_id`; the share root always comes from `pac.manifest.yaml`.
 - Platform-specific connector notes belong in `pasw/adapters/` of the standards repo, not as hardcoded accounts in this file.

@@ -6,23 +6,24 @@ A PASW instance is a **shared storage root** (cloud drive, synced folder, local 
 
 | Document | Contents |
 | --- | --- |
-| [`SPEC.md`](SPEC.md) | Normative specification v0.1 (RFC 2119): roster and access, start order, precedence, layout, personas, Skills library, `Projects/`, shared work patterns |
+| [`SPEC.md`](SPEC.md) | Normative specification v0.1 (RFC 2119): roster and access, start order, precedence, layout, personas, Skills library, configurable `projects.root`, ten shared work patterns |
 | [`templates/`](templates/) | Copy-ready starter kit to bootstrap a new PAC |
 | [`schemas/`](schemas/) | JSON Schema for `pac.manifest.yaml` and `project.yaml` |
 | [`adapters/`](adapters/) | Informative platform and storage bindings (not core spec) |
-| [`scripts/validate-pasw.py`](scripts/validate-pasw.py) | Validate templates, schemas, and leakage guardrails |
+| [`scripts/validate-pasw.py`](scripts/validate-pasw.py) | Validate templates, schemas, roster rules, and leakage guardrails; optional workspace root argument |
 | [PAC umbrella](../README.md) | How PASW instances travel alone or in a `.pac.zip` / `.pac.gz` / `.pacx` archive |
 
 ## Bootstrap a new workspace
 
 1. Copy [`templates/`](templates/) to a new shared storage root.
-2. Fill `pac.manifest.yaml` (`root.folderName`) and `roster.csv` (owner and agent participants).
-3. Onboard each platform with `Setup/SETUP.<Platform>.md`, resolving identities from `roster.csv` and the share root from `pac.manifest.yaml`.
+2. Fill `pac.manifest.yaml` (`root.folderName`, and `projects.root` if the projects folder is not `Projects/`) and `roster.csv` (owner and agent participants, keyed by `participant_id`).
+3. Onboard each platform with `Setup/SETUP.<Platform>.md`, resolving identities from `roster.csv` by `participant_id` and the share root from `pac.manifest.yaml`.
 4. Validate this tree:
 
 ```bash
 pip install -r pabs/standard/requirements.txt
 python pasw/scripts/validate-pasw.py
+python pasw/scripts/validate-pasw.py /path/to/workspace
 ```
 
 This spec omits personal emails, account ids, hostnames, IPs, and secrets.

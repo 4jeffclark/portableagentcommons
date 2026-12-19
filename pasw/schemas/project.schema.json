@@ -2,29 +2,70 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://portableagentcommons.org/schema/v0.1/project.schema.json",
   "title": "PASW Project Descriptor",
-  "description": "Schema for Projects/<id>/project.yaml. On-disk format is YAML; parse to JSON before validation.",
+  "description": "Schema for <projects.root>/<project>/project.yaml. On-disk format is YAML; parse to JSON before validation. repo is an owner/repo slug, an https URL, or null.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "name", "status", "repo"],
+  "required": [
+    "id",
+    "kind",
+    "path",
+    "title",
+    "container",
+    "agents",
+    "guest",
+    "archive",
+    "reference",
+    "personas",
+    "sensitivity",
+    "repo"
+  ],
   "properties": {
     "id": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$"
     },
-    "name": {
+    "kind": {
+      "type": "string",
+      "const": "project"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Path of this project folder relative to the storage root, under projects.root."
+    },
+    "title": {
       "type": "string",
       "minLength": 1
     },
-    "status": {
-      "type": "string",
-      "minLength": 1
+    "container": {
+      "description": "Grouping folder path relative to the storage root, or null when the project sits directly under projects.root.",
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
-    "description": {
+    "agents": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "Project contract filename, typically AGENTS.md."
     },
-    "repo": {
-      "description": "Git repository URL for this project, or null when the project has none.",
+    "guest": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Guest briefing filename, typically GUEST.md."
+    },
+    "archive": {
+      "type": "string",
+      "pattern": "^Archive/?$",
+      "description": "Unit-root archive folder for this project."
+    },
+    "reference": {
+      "description": "Reference/ when the project keeps third-party reference material; otherwise null.",
       "anyOf": [
         {
           "type": "string",
@@ -42,6 +83,26 @@
         "type": "string",
         "minLength": 1
       }
+    },
+    "sensitivity": {
+      "type": "string",
+      "enum": ["standard", "private"]
+    },
+    "repo": {
+      "description": "Git repository as an owner/repo slug, an https URL, or null when the project has none.",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$"
+        },
+        {
+          "type": "string",
+          "pattern": "^https://.+"
+        }
+      ]
     }
   }
 }

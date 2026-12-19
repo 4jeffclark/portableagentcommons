@@ -6,7 +6,7 @@ Common contract for every agent and human on this PAC. This file names no AI pla
 
 Persona files control voice and style only. They never override this file, `USER.md` approval gates, or project rules.
 
-## Start order
+## How agents should start
 
 1. Rescan this storage root. Start from `pac.manifest.yaml`. Do not reuse file ids or paths from a prior session. Every project here is open to every participant on `roster.csv`; persona, role, and the request decide which projects to work in.
 2. Read this `AGENTS.md`, then `USER.md`.
@@ -18,20 +18,39 @@ Persona files control voice and style only. They never override this file, `USER
 ## Shared work patterns
 
 1. **Rescan every session** — live storage-root state is source of truth.
-2. **Workspace boundary** — project files only under `Projects/<project>/`.
-3. **Archive-before-replace** — before replacing a live file, archive it into the unit’s `Archive/` as `<Basename>_<YYYY-MM-DD>_<note>.<ext>`. `Archive/` exists only at a unit root (this storage root, `Skills/`, each persona line, each project root). Try a **move** into `Archive/` first. If the connector refuses the move, copy into `Archive/`, write the replacement as a new file, and ask the owner to remove the old original by exact name and path. Trash a prior version only with the owner’s approval. Do not use a `_ToTrash` folder or filename.
-4. **No assumed cross-project memory** — always read the current tree.
-5. **Local / platform memory is disposable** — if losing it would change how you work, write it here.
-6. **Platform neutrality** — this file and each project `AGENTS.md` name no platforms, tools, or connectors. Platform practice stays in `AGENTS.<Platform>.md`.
-7. **Project sovereignty** — a project’s files describe only that project. Do not reference other projects by name or content.
-8. **Edit scope** — framework (everything outside `Projects/`, plus each project’s `AGENTS.md`) is not edited on a project request without the owner’s explicit permission; propose instead.
+2. **Workspace boundary** — project files only under the folder named by `pac.manifest.yaml` `projects.root` (default `Projects/`). Container folders group projects and have no `AGENTS.md` of their own.
+3. **Archive-before-replace** — before replacing a live file, archive it into the unit’s `Archive/` as `<Basename>_<YYYY-MM-DD>_<note>.<ext>`. Nested files prefix the sub-path joined with `_`. `Archive/` exists only at a unit root (this storage root, `Skills/`, each `Personas/<line>/`, each project root). Try a **move** into `Archive/` (or copy-then-update-in-place) first. If the connector refuses the move or in-place update: copy into `Archive/`, write the replacement as a **new** file at the original path, then trash the old original once the owner approves, or ask the owner to trash it by exact name and path. **Report the duplicate as open until it is trashed.** Never silently leave duplicates. Trash a prior version only with the owner’s approval. Do not use a `_ToTrash` folder or filename.
+4. **Source of truth** — common practices live in this file; platform-specific practice in `AGENTS.<Platform>.md`; project-specific practice in that project’s `AGENTS.md`. Platform UI instruction fields are short adapters only; they hold no standing rules.
+5. **Edit scope: framework vs. project requests** — acting on a **project** request: propose framework edits; do not apply them without owner permission. Acting on a **framework** request from the owner: edit the framework files that request covers without further permission. Rule 3 still applies. Framework means everything outside `projects.root`, plus each project’s `AGENTS.md`.
+6. **Precedence** — this file > `USER.md` directives > platform adapter > project `AGENTS.md` > persona.
+7. **No assumed cross-project memory** — always read the current tree.
+8. **Local / platform memory is disposable** — housekeeping only. If losing it would change how you work, write it here.
+9. **Platform neutrality** — this file and each project `AGENTS.md` name no platforms, tools, apps, or connectors, and describe no platform mechanics. Platform practice stays in `AGENTS.<Platform>.md`.
+10. **Project sovereignty** — a project’s files describe only that project, as if no other project exists. Do not reference other projects by name or content.
+
+## File names and formats
+
+Forbidden in file names: `:`, `\`, `/`, `*`, `?`, `"`, `<`, `>`, `|`, leading or trailing space, trailing dot.
+
+Write times as `HHMM`. Prefer hyphens or underscores.
+
+Durable text is Markdown or YAML. Native cloud office documents, if used, are live working files only. Export to open formats (`.docx` / `.xlsx` / `.pptx`) when the share travels. Do not keep a parallel live copy of the same working file.
 
 ## Access
 
-`roster.csv` is owner-maintained. You may use every project in this PAC. `project` is working focus, not an access wall.
+`roster.csv` is owner-maintained. Look up a participant by `participant_id`. You may use every project in this PAC. `project` is working focus, not an access wall.
 
 ## Skills
 
-`Skills/` is the single behavior library. Skills follow [agentskills.io](https://agentskills.io/specification). PABS packs are filed as `Skills/<packId>.pabs/` (pinned, read-only). Scope is metadata, not folder location.
+`Skills/` is the single behavior library at this storage root. There are no persona or project `Skills/` folders. Skills follow [agentskills.io](https://agentskills.io/specification). PABS packs are filed as `Skills/<packId>.pabs/` (pinned, read-only). Scope is metadata, not folder location.
+
+Each skill’s `SKILL.md` front matter **MUST** include:
+
+- `metadata.portability`: `core` or `platform`
+- `metadata.platforms`: comma-separated platform ids
+- `metadata.scope`: `global`, `persona:<line>`, or `project:<path>`
+- `metadata.version`: `x.y` (bump on every change)
+
+Platform-only skills use the same `Skills/<skill-name>/` tree with `metadata.portability: platform`. Use `Skills/_platform/<Platform>/` only when overriding a core skill.
 
 On outputs, attest: `ran with skill <name> v<N> on project <project> (<date>, <platform>)`.

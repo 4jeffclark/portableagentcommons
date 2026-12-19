@@ -2,7 +2,7 @@
 
 Files in this directory are **informative** platform and storage bindings. They are not part of the normative core spec ([`../SPEC.md`](../SPEC.md)).
 
-A platform adapter names the persona and the PAC root, then defers to root `AGENTS.md`. Identities **MUST** be resolved from `roster.csv`. The share root **MUST** be read from `pac.manifest.yaml` `root.folderName`.
+A platform adapter names the persona and the PAC root, then defers to root `AGENTS.md`. Identities **MUST** be resolved from `roster.csv` by `participant_id` (`platform` is not a unique lookup key). The share root **MUST** be read from `pac.manifest.yaml` `root.folderName`. The projects folder **MUST** be read from `pac.manifest.yaml` `projects.root` (default `Projects/`).
 
 | File | Binding |
 | --- | --- |

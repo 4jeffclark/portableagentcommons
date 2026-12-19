@@ -1,6 +1,6 @@
 # Grok Bot adapter (informative)
 
-Not part of the core PASW spec. Copy into `AGENTS.GrokBot.md` and `Setup/SETUP.GrokBot.md` on the workspace. Resolve `<share root>` from `pac.manifest.yaml` `root.folderName` and identities from `roster.csv`.
+Not part of the core PASW spec. Copy into `AGENTS.GrokBot.md` and `Setup/SETUP.GrokBot.md` on the workspace. Resolve `<share root>` from `pac.manifest.yaml` `root.folderName` and identities from `roster.csv` by `participant_id`.
 
 ## Pointer (bot profile description)
 
@@ -28,7 +28,7 @@ Rows for this platform commonly use `type=Agent-Team` and `platform=grokbot`. Il
 Use [`../templates/Setup/SETUP.platform.template.md`](../templates/Setup/SETUP.platform.template.md):
 
 1. Share or mount `<share root>` with this row’s `share_identity`.
-2. Owner adds the `roster.csv` row (`type=Agent-Team`, `platform=grokbot`).
+2. Owner adds the `roster.csv` row keyed by `participant_id` (illustrative `grokbot.001.example`; `type=Agent-Team`, `platform=grokbot`). Do not look up this row by `platform` alone.
 3. Set the profile description to the snippet above. Platform file: `AGENTS.GrokBot.md`.
 4. Verify with the three checks (start chain, persona/project context, reversible write + cleanup).
 
