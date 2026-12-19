@@ -23,7 +23,7 @@ pabs/                  my-product-app/
     examples/
 ```
 
-A **pack instance** (`{packId}.pabs/`) has the same shape in this commons repo’s [`../../examples/`](../../examples/) and in a distribution repo:
+A **pack instance** (`{packId}.pabs/`) has the same shape in this repository’s [`../../examples/`](../../examples/) and in a distribution tree:
 
 ```text
 {packId}.pabs/
@@ -398,7 +398,7 @@ pip install pyyaml jsonschema
 python standard/validate-manifests.py
 ```
 
-Validate specific files by passing paths. With no arguments, validates all manifests under repo-root `examples/` (and any leftover packs under `documentation/examples/`) and checks layout rules (overlay paths under `layer2-overlays/`, playbook index, forbidden legacy artifacts).
+Validate specific files by passing paths. With no arguments, validates all manifests under repo-root `examples/` and checks layout rules (overlay paths under `layer2-overlays/`, playbook index, forbidden generic `playbook.pabs.yaml` filenames).
 
 **Execution agents do not run this validator** before executing a distribution pack. Authoring and CI only, unless a run request or pack README explicitly requires it.
 

@@ -1,6 +1,6 @@
 # PABS Reference Instances
 
-Published packs for this commons repository live under [`../../../examples/`](../../../examples/). This folder is an index only — it does not duplicate pack trees.
+Published packs live under [`../../../examples/`](../../../examples/). This folder is an index only — it does not duplicate pack trees.
 
 **Not execution targets from this path.** To run a pack, use the published tree:
 

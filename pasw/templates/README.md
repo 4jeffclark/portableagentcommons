@@ -45,7 +45,7 @@ For each product that will join this PAC:
 
 Informative platform notes: [`../adapters/`](../adapters/).
 
-## Validate (from a clone of this commons repo)
+## Validate (from this repository)
 
 ```bash
 pip install -r pabs/standard/requirements.txt

@@ -1,10 +1,10 @@
 # Portable Agent Behaviors Stack — PABS Standards Workbench
 
-Entry point for the workbench. Defines the PABS format. **Not** a PABS distribution repo.
+Entry point for the workbench. Defines the PABS format. **Not** a PABS distribution tree.
 
 **PABS** (Portable Agent Behaviors Stack) — portable capability stacks for agent execution.
 
-Standalone **distribution repos** contain only `README.md` and `*.pabs/` at repo root. This commons repository also hosts reference packs under [`../examples/`](../examples/).
+A published pack is `README.md` plus `{packId}.pabs/` at that pack’s root. This repository hosts reference packs under [`../examples/`](../examples/).
 
 ### Versions
 
@@ -22,28 +22,28 @@ Standalone **distribution repos** contain only `README.md` and `*.pabs/` at repo
 pabs/
   README.md           ← this file (workbench map + agent instructions)
   standard/           ← normative PABS standard
-  documentation/      ← product guide and historical material
+  documentation/      ← product guide
     pabs-workbench-guide.md
     examples/         ← index only; published packs live in ../../examples/
 ```
 
 ```text
-Distribution repo (published product)     Pack instance ({packId}.pabs/)
-my-product-app/                           pack.pabs.yaml
-  README.md                               README.md
-  {packId}.pabs/                           layer0-workflows/
-                                          layer1-skills/
-                                          layer2-overlays/
-                                          layer3-playbooks/
-                                          contracts/
+Published pack                                    Pack instance ({packId}.pabs/)
+my-product-app/                                   pack.pabs.yaml
+  README.md                                       README.md
+  {packId}.pabs/                                   layer0-workflows/
+                                                  layer1-skills/
+                                                  layer2-overlays/
+                                                  layer3-playbooks/
+                                                  contracts/
 ```
 
 | Term | Meaning |
 | --- | --- |
 | **Standards Workbench** | This `pabs/` tree inside Portable Agent Commons |
-| **Distribution repo** | `README.md` + `*.pabs/` only; clients pull read-only copies |
+| **Published pack** | `README.md` + `*.pabs/` only; clients pull read-only copies |
 | **Pack instance** | `{packId}.pabs/` — the behavior unit |
-| **`userDatastore`** | User persistent data — bound at execution; never in PABS repos |
+| **`userDatastore`** | User persistent data — bound at execution; never in PABS trees |
 
 ---
 
@@ -62,7 +62,6 @@ my-product-app/                           pack.pabs.yaml
 | [`documentation/examples/`](documentation/examples/) | Pointer to published packs under [`../examples/`](../examples/) |
 | [`documentation/pabs-workbench-guide.md`](documentation/pabs-workbench-guide.md) | Workbench product guide for users, contributors, and authors |
 | [`documentation/README.md`](documentation/README.md) | Documentation folder index |
-| [`documentation/dev-archive/`](documentation/dev-archive/) | Historical session exports and superseded material (not normative; excluded from Cursor indexing via [`pabs/.cursorignore`](.cursorignore)) |
 
 ---
 
@@ -75,7 +74,7 @@ For AI agents working in this `pabs/` tree. Human contributors may also use [`do
 | Role | Context | Purpose |
 | --- | --- | --- |
 | **Workbench agent** | This `pabs/` tree | Learn the standard; study reference instances; author or validate packs |
-| **Execution agent** | A distribution repo | Learn PABS from [`standard/pabs-authoring.md`](standard/pabs-authoring.md), [`standard/pabs-execution.md`](standard/pabs-execution.md), and checklists; refresh workbench and pack before execution; consume `{packId}.pabs/` manifests and referenced layer artifacts |
+| **Execution agent** | A published pack | Learn PABS from [`standard/pabs-authoring.md`](standard/pabs-authoring.md), [`standard/pabs-execution.md`](standard/pabs-execution.md), and checklists; refresh workbench and pack before execution; consume `{packId}.pabs/` manifests and referenced layer artifacts |
 
 Published packs in this repository live under [`../examples/`](../examples/). They are the execution and validation targets. `documentation/examples/` is an index only.
 
@@ -96,14 +95,13 @@ Pack `README.md` files are user welcome only — not execution authority.
 ### Work rules
 
 - Treat `standard/` as normative; when `standard/` and an example disagree, update the example.
-- Validate manifests and layout: `python standard/validate-manifests.py` (schema, overlay paths under `layer2-overlays/`, playbook index, forbidden legacy artifacts). With no arguments this discovers packs under repo-root `examples/`.
+- Validate manifests and layout: `python standard/validate-manifests.py` (schema, overlay paths under `layer2-overlays/`, playbook index, forbidden generic `playbook.pabs.yaml` filenames). With no arguments this discovers packs under repo-root `examples/`.
 - Gate metadata lives on `<playbook-id>.pabs.yaml` only (no `gates/` folder).
 - All overlays live under `layer2-overlays/` (not under `layer3-playbooks/`).
 - Pack shell entry is `pack.pabs.yaml`.
-- Execution agents read [`standard/pabs-execution.md`](standard/pabs-execution.md), [`standard/pre-run-checklist.md`](standard/pre-run-checklist.md), and [`standard/post-run-checklist.md`](standard/post-run-checklist.md) after the authoring standard; refresh workbench standard and distribution pack before running any playbook unless the run request pins a `ref`.
+- Execution agents read [`standard/pabs-execution.md`](standard/pabs-execution.md), [`standard/pre-run-checklist.md`](standard/pre-run-checklist.md), and [`standard/post-run-checklist.md`](standard/post-run-checklist.md) after the authoring standard; refresh workbench standard and published pack before running any playbook unless the run request pins a `ref`.
 - PABS is fire-and-forget: behavioral instructions only; no run manifests or execution tracking.
 - Use Sketch-Then-Materialize: do not create whole example trees unless explicitly requested.
-- Treat `documentation/dev-archive/` as historical only; normative source is `standard/`.
 
 ### Reference instances
 

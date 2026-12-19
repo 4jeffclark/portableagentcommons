@@ -1,6 +1,6 @@
 # Portable Agent Commons (PAC)
 
-Independent open-standards umbrella for **portable agent behavior packs** and **shared workspaces**.
+Open-standards umbrella for **portable agent behavior packs** and **shared workspaces**.
 
 | | |
 | --- | --- |
@@ -13,8 +13,6 @@ PAC defines two subspecs. Subspec names are four letters starting with **PA**, n
 | --- | --- | --- | --- |
 | **PABS** | Portable Agent Behaviors Stack | `.pabs` | Portable behavior packs (workflows, skills, overlays, playbooks, contracts) |
 | **PASW** | Portable Agent Shared Workspace | `.pasw` | Shared workspace for hosted agents, private agents, and humans |
-
-Names, rejected candidates, and archive extensions: [`docs/decisions/0001-naming.md`](docs/decisions/0001-naming.md). Source trees and copy notes: [`PROVENANCE.md`](PROVENANCE.md).
 
 ## How instances travel
 
@@ -39,7 +37,6 @@ Do **not** use a bare `.pac` extension. It clashes with Proxy Auto-Config. Archi
 | [`examples/hello-world/`](examples/hello-world/) | Minimal published PABS pack |
 | [`examples/portfolio-coach/`](examples/portfolio-coach/) | PortfolioCoach published PABS pack |
 | [`SPEC.md`](SPEC.md) | PAC archive / container |
-| [`PROVENANCE.md`](PROVENANCE.md) | Source repositories and commit SHAs |
 | [`AGENTS.md`](AGENTS.md) | Contributor notes for agents working in this repo |
 
 ## Bootstrap a PASW workspace
@@ -70,4 +67,4 @@ python pabs/standard/validate-manifests.py $(find examples -name '*.pabs.yaml' |
 
 `pabsVersion: "0.1"` on pack manifests is the **wire schema** version. Individual standard documents (`pabs-authoring.md`, checklists, and so on) carry their own document revision in the title.
 
-Standalone PABS distribution repos contain only `README.md` and `*.pabs/` at repo root. This commons repository also hosts reference packs under [`examples/`](examples/).
+A published PABS pack is `README.md` plus one or more `{packId}.pabs/` folders. This repository hosts reference packs under [`examples/`](examples/).

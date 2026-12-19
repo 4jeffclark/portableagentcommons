@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://openagentworkbench.org/pac/schema/v0.1/project.schema.json",
+  "$id": "https://portableagentcommons.org/schema/v0.1/project.schema.json",
   "title": "PASW Project Descriptor",
   "description": "Schema for Projects/<id>/project.yaml. On-disk format is YAML; parse to JSON before validation.",
   "type": "object",

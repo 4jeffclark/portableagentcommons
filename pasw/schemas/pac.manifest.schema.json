@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://openagentworkbench.org/pac/schema/v0.1/pac.manifest.schema.json",
+  "$id": "https://portableagentcommons.org/schema/v0.1/pac.manifest.schema.json",
   "title": "PAC Manifest",
   "description": "Schema for pac.manifest.yaml. Covers a PASW workspace index (kind pasw-workspace) and a PAC archive index (kind archive). On-disk format is YAML; parse to JSON before validation. pacVersion is the wire schema version (0.1); it is not a document revision of pasw/SPEC.md.",
   "type": "object",

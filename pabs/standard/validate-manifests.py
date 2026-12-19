@@ -86,7 +86,7 @@ def _validate_file(path: Path, validator, label: str) -> list[str]:
 def _validate_playbook_path(path: Path) -> list[str]:
     errors: list[str] = []
     if path.name == "playbook.pabs.yaml":
-        errors.append(f"{path}: legacy playbook.pabs.yaml; use <playbook-id>.pabs.yaml")
+        errors.append(f"{path}: forbidden generic playbook.pabs.yaml; use <playbook-id>.pabs.yaml")
     if _playbook_id_from_manifest(path) != path.parent.name:
         errors.append(
             f"{path}: playbook manifest filename must match folder "
@@ -190,7 +190,7 @@ def _validate_pack_index(pack_path: Path, data: dict, playbook_paths: list[Path]
             errors.append(f"{pack_path}: playbooks lists '{playbook_id}' but missing {manifest.relative_to(pack_root)}")
         legacy = pack_root / "layer3-playbooks" / playbook_id / "playbook.pabs.yaml"
         if legacy.is_file():
-            errors.append(f"{pack_path}: legacy manifest present: {legacy.relative_to(pack_root)}")
+            errors.append(f"{pack_path}: forbidden generic playbook.pabs.yaml present: {legacy.relative_to(pack_root)}")
 
     for playbook_id in sorted(found_ids - declared_set):
         errors.append(f"{pack_path}: undeclared playbook manifest: layer3-playbooks/{playbook_id}/{playbook_id}.pabs.yaml")
@@ -203,7 +203,7 @@ def _validate_pack_layout(pack_root: Path) -> list[str]:
 
     legacy_playbook = sorted(pack_root.glob("layer3-playbooks/*/playbook.pabs.yaml"))
     for path in legacy_playbook:
-        errors.append(f"{pack_root}: legacy manifest present: {path.relative_to(pack_root)}")
+        errors.append(f"{pack_root}: forbidden generic playbook.pabs.yaml present: {path.relative_to(pack_root)}")
 
     playbook_overlay_dirs = sorted(pack_root.glob("layer3-playbooks/*/overlays"))
     for path in playbook_overlay_dirs:

@@ -20,7 +20,7 @@ Pack `README.md` is lightweight user documentation. It is not authoritative for 
 | 6 | `layer3-playbooks/<id>/<id>.pabs.yaml` | Resolve playbook inputs, composition, gates, outputs |
 | 7 | Manifest-referenced artifacts only | Workflows, skills, overlays, contracts |
 
-Do not crawl the full pack tree. Do not treat workbench documentation as an execution target unless explicitly directed — use a **distribution repo** (in this commons repository: [`../../examples/`](../../examples/)).
+Do not crawl the full pack tree. Do not treat workbench documentation as an execution target unless explicitly directed — use a **distribution repo** (in this repository: [`../../examples/`](../../examples/)).
 
 ---
 

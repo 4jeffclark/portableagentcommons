@@ -14,7 +14,6 @@ PASW_DIR = SCRIPT_DIR.parent
 COMMONS_ROOT = PASW_DIR.parent
 TEMPLATES = PASW_DIR / "templates"
 SCHEMAS = PASW_DIR / "schemas"
-ADAPTERS = PASW_DIR / "adapters"
 
 PACK_SCHEMA = SCHEMAS / "pac.manifest.schema.json"
 PROJECT_SCHEMA = SCHEMAS / "project.schema.json"
@@ -50,27 +49,19 @@ ROSTER_REQUIRED_COLUMNS = [
     "role",
 ]
 
-LEAKAGE_SCAN_PATHS = [
-    PASW_DIR / "SPEC.md",
-    PASW_DIR / "README.md",
-    COMMONS_ROOT / "README.md",
-    COMMONS_ROOT / "SPEC.md",
-    COMMONS_ROOT / "AGENTS.md",
-    TEMPLATES,
-    ADAPTERS,
-]
+LEAKAGE_SCAN_ROOTS = [COMMONS_ROOT]
+LEAKAGE_SKIP_NAMES = {"validate-pasw.py"}
 
 LEAKAGE_NEEDLES = [
     re.compile(r"myfirstprojects\.pac", re.IGNORECASE),
     re.compile(r"AgentsProjectsShare", re.IGNORECASE),
+    re.compile(r"openagentworkbench", re.IGNORECASE),
+    re.compile(r"teamfoundry", re.IGNORECASE),
     re.compile(r"grokbot\.001\.alfred", re.IGNORECASE),
     re.compile(r"alfred\.001", re.IGNORECASE),
     re.compile(r"\bNagsHeader\b"),
     re.compile(r"Dev/homelab"),
     re.compile(r"Dev/SysML"),
-    re.compile(r"Dev/teamfoundry"),
-    re.compile(r"Dev/openagentworkbench"),
-    re.compile(r"4jeffclark/teamfoundry\.ai"),
 ]
 
 # Live-looking emails; RFC 2606 example domains are allowed.
@@ -181,11 +172,13 @@ def validate_required_files() -> list[str]:
 
 def validate_leakage() -> list[str]:
     errors: list[str] = []
-    for root in LEAKAGE_SCAN_PATHS:
+    for root in LEAKAGE_SCAN_ROOTS:
         if not root.exists():
             errors.append(f"leakage scan path missing: {root}")
             continue
         for path in _iter_files(root):
+            if path.name in LEAKAGE_SKIP_NAMES:
+                continue
             try:
                 text = path.read_text(encoding="utf-8", errors="ignore")
             except OSError:

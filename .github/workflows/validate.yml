@@ -1,4 +1,4 @@
-# Validate PABS manifests, example packs, and branding.
+# Validate PABS manifests, example packs, and PASW.
 name: validate
 
 on:
@@ -38,5 +38,3 @@ jobs:
       - name: PortfolioCoach library tests
         working-directory: examples/portfolio-coach/portfolio-coach.pabs/assets/pc-lib
         run: python -m unittest discover -s tests -q
-      - name: Branding scan (predecessor four-letter name only in provenance and naming record)
-        run: python3 scripts/check-predecessor-name.py

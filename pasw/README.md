@@ -25,4 +25,4 @@ pip install -r pabs/standard/requirements.txt
 python pasw/scripts/validate-pasw.py
 ```
 
-This spec omits personal emails, account ids, hostnames, IPs, and secrets. Origin history lives in [`../PROVENANCE.md`](../PROVENANCE.md).
+This spec omits personal emails, account ids, hostnames, IPs, and secrets.

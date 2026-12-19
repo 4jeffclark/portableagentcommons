@@ -9,9 +9,7 @@ Human-facing guide for users, contributors, and pack authors. **Not** the PABS e
 | See working instances | [`../../examples/`](../../examples/) |
 | Workbench map | [`../README.md`](../README.md) |
 
-Execution agents learn PABS from [`../standard/pabs-authoring.md`](../standard/pabs-authoring.md) and [`../standard/pabs-execution.md`](../standard/pabs-execution.md), then consume pack instances from a **distribution repo** (`README.md` + `{packId}.pabs/` at repo root). In this commons repository, published packs live under [`../../examples/`](../../examples/). This document does not define runtime bootstrap or engine integration.
-
-Standalone distribution repos contain only `README.md` and `*.pabs/` at repo root. This commons repo hosts those reference packs under `examples/` in addition to the workbench.
+Execution agents learn PABS from [`../standard/pabs-authoring.md`](../standard/pabs-authoring.md) and [`../standard/pabs-execution.md`](../standard/pabs-execution.md), then consume pack instances from a **published pack** (`README.md` + `{packId}.pabs/` at that pack’s root). Published packs in this repository live under [`../../examples/`](../../examples/). This document does not define runtime bootstrap or engine integration.
 
 ---
 
@@ -34,13 +32,13 @@ PABS is not a replacement for [Agent Skills](https://agentskills.io), MCP, a run
 
 ## Workbench layout
 
-The `pabs/` tree in Portable Agent Commons is the **PABS Standards Workbench** — format definition and reference material. It is **not** a PABS distribution repo.
+The `pabs/` tree in Portable Agent Commons is the **PABS Standards Workbench** — format definition and reference material. It is **not** a published pack.
 
 ```text
 pabs/
   README.md           workbench map
   standard/           normative standard (authoring + JSON Schema)
-  documentation/      product guide and historical material
+  documentation/      product guide
     pabs-workbench-guide.md
     examples/         index pointing at ../../examples/
 ```
@@ -55,9 +53,9 @@ When `standard/` and an example disagree, **update the example** to match the st
 
 ---
 
-## Repository shapes
+## Pack shapes
 
-**Distribution repo** (published product):
+**Published pack**:
 
 ```text
 my-product-app/
@@ -65,7 +63,7 @@ my-product-app/
   {packId}.pabs/
 ```
 
-Only `README.md` and `*.pabs/` folders at repo root.
+Only `README.md` and `*.pabs/` folders at that pack’s root.
 
 **Pack instance** (`{packId}.pabs/`):
 
@@ -80,7 +78,7 @@ Only `README.md` and `*.pabs/` folders at repo root.
   contracts/
 ```
 
-Same shape in [`../../examples/`](../../examples/) and in a distribution repo.
+Same shape in [`../../examples/`](../../examples/) and in any published pack.
 
 ---
 
@@ -184,7 +182,7 @@ pip install -r standard/requirements.txt
 python standard/validate-manifests.py path/to/pack.pabs.yaml path/to/hello-world.pabs.yaml
 ```
 
-7. Publish as a distribution repo (`README.md` + `*.pabs/` only). Example: [`../../examples/hello-world/`](../../examples/hello-world/).
+7. Publish as `README.md` + `*.pabs/` only. Example: [`../../examples/hello-world/`](../../examples/hello-world/).
 
 ---
 
@@ -197,6 +195,6 @@ python standard/validate-manifests.py path/to/pack.pabs.yaml path/to/hello-world
 
 ---
 
-## Distribution (future)
+## Distribution
 
-A Pack Store or registry is not part of the current standard. Distribution today is: a public git repo with `README.md` and one or more `{packId}.pabs/` folders.
+A Pack Store or registry is not part of the current standard. A published pack is a tree with `README.md` and one or more `{packId}.pabs/` folders.

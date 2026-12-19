@@ -1,6 +1,6 @@
 # PortfolioCoach PABS
 
-Published **PABS distribution repo** for PortfolioCoach.
+Published **PABS pack** for PortfolioCoach.
 
 **Status:** The tables below are the **pack catalog**. Playbook manifests and overlays align to this document as of pack `version` **4.1.0** (`portfolio-coach.pabs/pack.pabs.yaml`).
 
@@ -94,10 +94,10 @@ portfolio-coach/
 
 ## PABS standard
 
-Read in order from the [PABS Standards Workbench](https://github.com/4jeffclark/portableagentcommons):
+Read in order from this repository:
 
-1. [Authoring standard](https://github.com/4jeffclark/portableagentcommons/blob/main/pabs/standard/pabs-authoring.md)
-2. [Execution guide](https://github.com/4jeffclark/portableagentcommons/blob/main/pabs/standard/pabs-execution.md)
-3. [Post-run checklist](https://github.com/4jeffclark/portableagentcommons/blob/main/pabs/standard/post-run-checklist.md)
+1. [Authoring standard](../../pabs/standard/pabs-authoring.md)
+2. [Execution guide](../../pabs/standard/pabs-execution.md)
+3. [Post-run checklist](../../pabs/standard/post-run-checklist.md)
 
-Persistent data and reports belong under `{userDatastore}`, not in this behavior repo.
+Persistent data and reports belong under `{userDatastore}`, not in this behavior tree.

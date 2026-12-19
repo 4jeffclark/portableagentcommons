@@ -11,10 +11,4 @@ Human-facing product documentation. **Not** the PABS execution standard.
 
 Normative standard: [`../standard/`](../standard/).
 
-Execution agents: [`../standard/pabs-authoring.md`](../standard/pabs-authoring.md) → [`../standard/pabs-execution.md`](../standard/pabs-execution.md) → [`../standard/pre-run-checklist.md`](../standard/pre-run-checklist.md). Distribution repos for pack execution. In this commons repo, published packs live under [`../../examples/`](../../examples/).
-
-## Other
-
-| Path | Purpose |
-| --- | --- |
-| [`dev-archive/`](dev-archive/) | Historical session exports and superseded material (not normative; excluded from Cursor indexing via [`../.cursorignore`](../.cursorignore)) |
+Execution agents: [`../standard/pabs-authoring.md`](../standard/pabs-authoring.md) → [`../standard/pabs-execution.md`](../standard/pabs-execution.md) → [`../standard/pre-run-checklist.md`](../standard/pre-run-checklist.md). Published packs live under [`../../examples/`](../../examples/).
