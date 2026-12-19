@@ -1,4 +1,4 @@
-# SETUP.\<Platform\>
+# SETUP.`<Platform>`
 
 Human setup for joining this PAC from one product. Copy to `Setup/SETUP.<Platform>.md`.
 

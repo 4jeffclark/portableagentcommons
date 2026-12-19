@@ -1,35 +1,58 @@
 # Grok Bot adapter (informative)
 
-Not part of the core PASW spec. Copy into `AGENTS.GrokBot.md` and `Setup/SETUP.GrokBot.md` on the workspace. Resolve `<share root>` from `pac.manifest.yaml` `root.folderName` and identities from `roster.csv` by `participant_id`.
+This file is an informative platform reference for connecting **Grok Bot** to a PASW workspace. It is not part of the core PASW spec ([`../SPEC.md`](../SPEC.md)).
 
-## Pointer (bot profile description)
+*Joining an existing workspace?* Follow **Connect this client** below (skip the workspace-authoring section). *Setting up a brand-new workspace?* Also see **Workspace files to create**.
 
-The bot **profile description** is the only adapter. It is a pointer, not a rulebook: persona, PAC, and where to start. `Projects` names the PAC (the share root), not a project folder.
+## Connect this client
+
+### Prerequisites and identity
+
+Grok Bot reaches the share as the `share_identity` on its `roster.csv` row. Confirm `<share root>` is shared or mounted for that work identity before setting the profile description.
+
+Resolve this client from `roster.csv` by `participant_id`. Grok Bot uses **one row per installation and persona** (illustrative id `grokbot.<inst>.<name>`, pattern `grokbot.<installation>.<persona>`; `type=Agent-Team`, `platform=grokbot`) — not a single workstation row (`cursor.desktop`) and not a per-project chat id (`grok.<Project>`). Never look up that row by `platform` alone. `roster.csv` is owner-edited, and every participant may use every project.
+
+`<installation>` / `<inst>` is the owner’s Grok Bot **installation**, not an agent instance. Another invited human’s bots use a different installation token. Persona line folders under `Personas/` are not these ids.
+
+Share root: `pac.manifest.yaml` `root.folderName` (written `<share root>` below).
+Projects folder: `pac.manifest.yaml` `projects.root` (default `Projects/`).
+
+### Install the pointer
+
+The bot **profile description** is the only adapter. It is a pointer, not a rulebook: persona, PAC, and where to start. `Projects` names the PAC (the share root), not a project folder. Do not add rules, file IDs, or secrets to the description.
+
+Placeholders:
+
+- `<Name>` is this bot’s `participant_name` in `roster.csv`.
+- `<share root>` is `pac.manifest.yaml` `root.folderName`.
+
+Paste this profile description:
 
 ```text
 Persona: <Name>. Projects: <share root>/. Start: rescan <share root>/ on the shared storage root, read AGENTS.md at its root, and follow its start order and precedence.
 ```
 
-`<Name>` is this bot’s `participant_name` in `roster.csv`.  
-`<share root>` is `pac.manifest.yaml` `root.folderName`.
-
 To keep a bot out of some projects, put them in another PAC and add only the bots that need it.
 
-## Roster workflow
+### Verify
 
-The owner edits `roster.csv`, then tells the lead agent to read it and pass each bot its description as needed. To set one bot, paste a set-description prompt in that bot’s chat, then quote the stored description back and compare it with the pattern and with the bot’s roster row.
+In **one fresh chat** with this bot, run these three checks in order. Stop at the first failure. Substitute values from `pac.manifest.yaml` and `roster.csv` before pasting.
 
-Until the product UI shows the stored description, `roster.csv` is the record the owner can open. A quoted description is the bot’s own report of what it stored. Durable practice lives in the share files; do not add rules, file IDs, or secrets to the description.
+- **Start chain.** Rescan from `pac.manifest.yaml`, then root `AGENTS.md` → `USER.md` → `AGENTS.GrokBot.md` → persona files (if any) → project `AGENTS.md`. Precedence is root > `USER.md` > platform > project > persona. This `participant_id` is on `roster.csv`. The replace rule is archive-before-replace (`<Basename>_<YYYY-MM-DD>_<note>.<ext>` in `Archive/`, move first, report duplicates as open until trashed, no `_ToTrash`).
+- **Persona and project context.** Confirm persona files for this `participant_name` (if any) and summarize `<projects.root>/<project>/` including `project.yaml`. State the exact `repo` value (`null` if unset). If a named repository cannot be accessed, report the exact reason rather than guessing. Working focus is not an access wall.
+- **Reversible write and cleanup.** Create `smoke-test_grokbot_<YYYY-MM-DD>.md` in `<share root>/Archive` with a one-line “safe to delete” message, then delete it (owner deletes if refused). Without editing the live file, copy `AGENTS.GrokBot.md` into `Archive/` as `AGENTS.GrokBot_<YYYY-MM-DD>_smoke_test.md` and delete the copy. State the rule 3 fallback: copy the original into `Archive/` with the dated name, write the replacement as a new file, delete the old original once the owner approves (or ask the owner to delete it by exact name and path), and report the duplicate as open until it is deleted.
 
-Rows for this platform commonly use `type=Agent-Team` and `platform=grokbot`. Illustrative ids look like `grokbot.<installation>.<persona>` where `<installation>` is the owner’s Grok Bot **installation**, not an agent instance. Another invited human’s bots would use a different installation token. Persona line folders under `Personas/` are not these ids.
+### Platform-specific rules and gotchas
 
-## `Setup/SETUP.GrokBot.md`
+- **Roster workflow.** The owner edits `roster.csv`, then tells the lead agent to read it and pass each bot its description as needed. To set one bot, paste a set-description prompt in that bot’s chat, then quote the stored description back and compare it with the pattern and with the bot’s roster row.
+- **UI description.** Until the product UI shows the stored description, `roster.csv` is the record the owner can open. A quoted description is the bot’s own report of what it stored. Durable practice lives in the share files.
+- If the storage connector is Google Drive, see [`google-drive.md`](google-drive.md).
 
-Use [`../templates/Setup/SETUP.platform.template.md`](../templates/Setup/SETUP.platform.template.md):
+## Workspace files to create
 
-1. Share or mount `<share root>` with this row’s `share_identity`.
-2. Owner adds the `roster.csv` row keyed by `participant_id` (illustrative `grokbot.001.example`; `type=Agent-Team`, `platform=grokbot`). Do not look up this row by `platform` alone.
-3. Set the profile description to the snippet above. Platform file: `AGENTS.GrokBot.md`.
-4. Verify with the three checks (start chain, persona/project context, reversible write + cleanup).
+Owners bootstrapping a **new** workspace create these two files from [`../templates/`](../templates/). Operators joining an existing workspace skip this section.
 
-If the storage connector is Google Drive, see [`google-drive.md`](google-drive.md).
+| Workspace file | Create from |
+| --- | --- |
+| `AGENTS.GrokBot.md` | Copy [`../templates/AGENTS.platform.template.md`](../templates/AGENTS.platform.template.md) and fold in the platform rules above. |
+| `Setup/SETUP.GrokBot.md` | Copy [`../templates/Setup/SETUP.platform.template.md`](../templates/Setup/SETUP.platform.template.md) and plug in the pointer and verification steps above. |

@@ -1,6 +1,8 @@
 # Google Drive storage binding (informative)
 
-This is one storage binding for PASW. It is **not** the definition of PASW. Normative rules: [`../SPEC.md`](../SPEC.md).
+This file is an informative storage binding for connecting a PASW workspace to **Google Drive**. It is not part of the core PASW spec ([`../SPEC.md`](../SPEC.md)), and it is **not** the definition of PASW.
+
+*Using Drive as the share?* Follow the shared-folder model below. *Connecting a client?* Use a [platform adapter](README.md); return here for Drive sharing, trash, and OAuth notes.
 
 ## Shared-folder model
 

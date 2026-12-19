@@ -1,19 +1,32 @@
 # Cursor adapter (informative)
 
-Not part of the core PASW spec. Copy into `AGENTS.Cursor.md` and `Setup/SETUP.Cursor.md` on the workspace. Resolve `<share root>` from `pac.manifest.yaml` `root.folderName`, the projects folder from `projects.root` (default `Projects/`), and identities from `roster.csv` by `participant_id`.
+This file is an informative platform reference for connecting **Cursor** to a PASW workspace. It is not part of the core PASW spec ([`../SPEC.md`](../SPEC.md)).
 
-## Pointer (`/join-pac`)
+*Joining an existing workspace?* Follow **Connect this client** below (skip the workspace-authoring section). *Setting up a brand-new workspace?* Also see **Workspace files to create**.
+
+## Connect this client
+
+### Prerequisites and identity
+
+Cursor desktop reaches the share through the **currently signed-in storage connector** as the `share_identity` on its `roster.csv` row. Install the matching storage connector or plugin **on each workstation** that will join (for Google Drive, the Google Drive plugin). Confirm `<share root>` is visible as that work identity before running `/join-pac`.
+
+Resolve this client from `roster.csv` by `participant_id`. Cursor uses a **single workstation row** (illustrative id `cursor.desktop`; `type=Agent`, `platform=cursor`) — not a per-project id (`grok.<Project>`) and not a bot-installation id (`grokbot.<inst>.<name>`). Never look up that row by `platform` alone. `roster.csv` is owner-edited, and every participant may use every project.
+
+Share root: `pac.manifest.yaml` `root.folderName` (written `<share root>` below).
+Projects folder: `pac.manifest.yaml` `projects.root` (default `Projects/`).
+
+### Install the pointer
 
 Cursor desktop joins a PASW workspace **only** when the user runs a user-level `/join-pac <pac-location> [project]` command, once per chat. A fresh chat starts clean with no PASW context.
 
-Store the command at `~/.cursor/commands/join-pac.md` (Windows: `%USERPROFILE%\.cursor\commands\join-pac.md`). It is a command, not a Skill, so it is not eligible for “Sync Skills for Cloud Agents”. Drive or other storage files hold the rules; the command is a pointer.
+Store this command at `~/.cursor/commands/join-pac.md` (Windows: `%USERPROFILE%\.cursor\commands\join-pac.md`). It is a command, not a Skill, so it is not eligible for “Sync Skills for Cloud Agents”. Drive or other storage files hold the rules; the command is a pointer.
 
-Arguments:
+Placeholders:
 
 - `<pac-location>`: where the PAC root lives, for example `gdrive:<folder-name>`, `local:<path>`, a folder URL, or a bare PAC folder name. If it is bare, check the active storage connector’s shared folders first, or ask if ambiguous. If it is omitted, ask which PAC location to join before reading any files.
 - `[project]` (optional): the working project’s path under `projects.root`, or its id from `pac.manifest.yaml` `projects.items`. It sets the working project only and is not an access limit. If it is omitted, the request decides the project.
 
-Command text (placeholders only):
+Paste this file contents:
 
 ```markdown
 Join a PASW (Portable Agent Commons) workspace for this chat.
@@ -27,17 +40,24 @@ Open `<pac-location>` using the matching connector or filesystem tool under the 
 
 Examples: `/join-pac gdrive:<share root> example-project`, `/join-pac local:<path>`.
 
-Desktop reaches the share through the signed-in storage connector as the `share_identity` on the roster row whose `participant_id` is this Cursor surface (illustrative id `cursor.desktop`). `roster.csv` is owner-edited, and every participant may use every project. Do not look up that row by `platform` alone.
+### Verify
 
-**Cursor cloud agents must not get shared-drive credentials** unless the owner explicitly provisions a roster work identity for that cloud agent. Project practice reaches cloud agents through the launch brief.
+In **one fresh chat**, run `/join-pac gdrive:<share root> <project>` (or `local:<path>`), then these three checks in order. Stop at the first failure. Substitute values from `pac.manifest.yaml` and `roster.csv` before pasting.
 
-## `Setup/SETUP.Cursor.md`
+- **Start chain.** Rescan from `pac.manifest.yaml`, then root `AGENTS.md` → `USER.md` → `AGENTS.Cursor.md` → persona files (if any) → project `AGENTS.md`. Precedence is root > `USER.md` > platform > project > persona. This `participant_id` is on `roster.csv`. The replace rule is archive-before-replace (`<Basename>_<YYYY-MM-DD>_<note>.<ext>` in `Archive/`, move first, report duplicates as open until trashed, no `_ToTrash`).
+- **Persona and project context.** Confirm persona files for this `participant_name` (if any) and summarize `<projects.root>/<project>/` including `project.yaml`. State the exact `repo` value (`null` if unset). If a named repository cannot be accessed, report the exact reason rather than guessing. Working focus is not an access wall.
+- **Reversible write and cleanup.** Create `smoke-test_cursor_<YYYY-MM-DD>.md` in `<share root>/Archive` with a one-line “safe to delete” message, then delete it (owner deletes if refused). Without editing the live file, copy `AGENTS.Cursor.md` into `Archive/` as `AGENTS.Cursor_<YYYY-MM-DD>_smoke_test.md` and delete the copy. State the rule 3 fallback: copy the original into `Archive/` with the dated name, write the replacement as a new file, delete the old original once the owner approves (or ask the owner to delete it by exact name and path), and report the duplicate as open until it is deleted.
 
-Use [`../templates/Setup/SETUP.platform.template.md`](../templates/Setup/SETUP.platform.template.md):
+### Platform-specific rules and gotchas
 
-1. Share or mount `<share root>` with the cursor row’s `share_identity`.
-2. Owner adds a `roster.csv` row keyed by `participant_id` (illustrative id `cursor.desktop`; `type=Agent`, `platform=cursor`).
-3. Install `~/.cursor/commands/join-pac.md` with the command text above. Platform file: `AGENTS.Cursor.md`.
-4. Verify in one fresh chat: `/join-pac gdrive:<share root> <project>` (or `local:<path>`), then the three checks (start chain, persona/project context including `repo`, reversible write + cleanup).
+- **Cursor cloud agents must not get shared-drive credentials** unless the owner explicitly provisions a roster work identity for that cloud agent. Project practice reaches cloud agents through the launch brief.
+- If the storage connector is Google Drive, see [`google-drive.md`](google-drive.md) for owner-only trash and the `drive.file` scope troubleshooting note (signing in to Drive from Cursor desktop can overwrite a shared grant).
 
-If the storage connector is Google Drive, see [`google-drive.md`](google-drive.md) for owner-only trash and the `drive.file` scope troubleshooting note (signing in to Drive from Cursor desktop can overwrite a shared grant).
+## Workspace files to create
+
+Owners bootstrapping a **new** workspace create these two files from [`../templates/`](../templates/). Operators joining an existing workspace skip this section.
+
+| Workspace file | Create from |
+| --- | --- |
+| `AGENTS.Cursor.md` | Copy [`../templates/AGENTS.platform.template.md`](../templates/AGENTS.platform.template.md) and fold in the platform rules above. |
+| `Setup/SETUP.Cursor.md` | Copy [`../templates/Setup/SETUP.platform.template.md`](../templates/Setup/SETUP.platform.template.md) and plug in the pointer and verification steps above. |

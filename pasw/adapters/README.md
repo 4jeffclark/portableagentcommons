@@ -4,11 +4,22 @@ Files in this directory are **informative** platform and storage bindings. They 
 
 A platform adapter names the persona and the PAC root, then defers to root `AGENTS.md`. Identities **MUST** be resolved from `roster.csv` by `participant_id` (`platform` is not a unique lookup key). The share root **MUST** be read from `pac.manifest.yaml` `root.folderName`. The projects folder **MUST** be read from `pac.manifest.yaml` `projects.root` (default `Projects/`).
 
+## Platform adapters
+
+Read a **platform adapter** to connect a client to a PASW workspace, or to author that product’s workspace files. Each file is self-contained for operators joining an existing share; skip **Workspace files to create** unless you are bootstrapping a new workspace.
+
+| File | Product | Pointer | `participant_id` shape |
+| --- | --- | --- | --- |
+| [`cursor.md`](cursor.md) | Cursor | `/join-pac` command | single-row `cursor.desktop` |
+| [`grok-bot.md`](grok-bot.md) | Grok Bot | Bot profile description | `grokbot.<inst>.<name>` |
+| [`grok-web.md`](grok-web.md) | Grok web | Project Instructions | per-project `grok.<Project>` |
+
+## Storage bindings
+
+Read a **storage binding** when the PAC root lives on that provider. Storage is independent of which client you connect: sharing, work identity, and provider-specific trash or OAuth notes live here.
+
 | File | Binding |
 | --- | --- |
 | [`google-drive.md`](google-drive.md) | Shared-folder storage on Google Drive |
-| [`grok-web.md`](grok-web.md) | Grok web project Instructions |
-| [`grok-bot.md`](grok-bot.md) | Grok Bot profile description |
-| [`cursor.md`](cursor.md) | Cursor `/join-pac` command |
 
-Copy the matching snippets into `AGENTS.<Platform>.md` and `Setup/SETUP.<Platform>.md` on the workspace. Start from [`../templates/`](../templates/) so accounts are never hardcoded.
+Start from [`../templates/`](../templates/) so accounts are never hardcoded.
