@@ -91,7 +91,7 @@ The storage root **MUST** contain:
 ├── AGENTS.md                   ← common contract (all agents, all projects)
 ├── USER.md                     ← one shared human profile (owner approves changes)
 ├── AGENTS.<Platform>.md        ← optional platform adapters (not a platform/ folder)
-├── Setup/                      ← SETUP.<Platform>.md, SYNC-LOG.md, CHANGELOG.md
+├── Setup/                      ← SETUP.<Platform>.md, SYNC-LOG.md
 ├── Archive/                    ← history of replaced global files
 ├── Personas/                   ← Personas/AGENTS.md + line/instance folders
 ├── Skills/                     ← single behavior library (skills and PABS packs)
