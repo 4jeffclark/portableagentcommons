@@ -6,10 +6,12 @@ Human-facing guide for users, contributors, and pack authors. **Not** the PABS e
 | --- | --- |
 | Author or validate pack structure | [`../standard/pabs-authoring.md`](../standard/pabs-authoring.md) and JSON Schemas in [`../standard/`](../standard/) |
 | Execute a pack | [`../standard/pabs-execution.md`](../standard/pabs-execution.md), [`../standard/pre-run-checklist.md`](../standard/pre-run-checklist.md), and [`../standard/post-run-checklist.md`](../standard/post-run-checklist.md) |
-| See working instances | [`examples/`](examples/) |
+| See working instances | [`../../examples/`](../../examples/) |
 | Workbench map | [`../README.md`](../README.md) |
 
-Execution agents learn PABS from [`../standard/pabs-authoring.md`](../standard/pabs-authoring.md) and [`../standard/pabs-execution.md`](../standard/pabs-execution.md), then consume pack instances from a **distribution repo** (`README.md` + `{packId}.pabs/` at repo root). Reference instances under [`examples/`](examples/) illustrate the format only — they are not execution targets. This document does not define runtime bootstrap or engine integration.
+Execution agents learn PABS from [`../standard/pabs-authoring.md`](../standard/pabs-authoring.md) and [`../standard/pabs-execution.md`](../standard/pabs-execution.md), then consume pack instances from a **distribution repo** (`README.md` + `{packId}.pabs/` at repo root). In this commons repository, published packs live under [`../../examples/`](../../examples/). This document does not define runtime bootstrap or engine integration.
+
+Standalone distribution repos contain only `README.md` and `*.pabs/` at repo root. This commons repo hosts those reference packs under `examples/` in addition to the workbench.
 
 ---
 
@@ -38,16 +40,16 @@ The `pabs/` tree in Portable Agent Commons is the **PABS Standards Workbench** �
 pabs/
   README.md           workbench map
   standard/           normative standard (authoring + JSON Schema)
-  documentation/      product guide and reference pack instances
+  documentation/      product guide and historical material
     pabs-workbench-guide.md
-    examples/
+    examples/         index pointing at ../../examples/
 ```
 
 | Folder | Role |
 | --- | --- |
 | [`standard/`](../standard/) | Authoritative standard. Manifests are YAML; validity is defined by JSON Schema. Includes `pabs-authoring.md`, `pabs-execution.md`, `pre-run-checklist.md`, and `post-run-checklist.md`. |
 | [`documentation/`](../documentation/) | Product context for humans and format reference instances. |
-| [`documentation/examples/`](examples/) | Side-by-side reference instances (format study only; not execution targets). Must conform to `standard/`. |
+| [`documentation/examples/`](examples/) | Index only. Published packs: [`../../examples/`](../../examples/). Must conform to `standard/`. |
 
 When `standard/` and an example disagree, **update the example** to match the standard.
 
@@ -78,7 +80,7 @@ Only `README.md` and `*.pabs/` folders at repo root.
   contracts/
 ```
 
-Same shape in `documentation/examples/` and in a distribution repo.
+Same shape in [`../../examples/`](../../examples/) and in a distribution repo.
 
 ---
 
@@ -171,7 +173,7 @@ Every playbook defines **core output** that runs without optional overlays. Over
 ## Authoring a pack
 
 1. Read [`../standard/pabs-authoring.md`](../standard/pabs-authoring.md).
-2. Study [`examples/hello-world.pabs/`](examples/hello-world.pabs/) for minimal layer coverage.
+2. Study [`../../examples/hello-world/hello-world.pabs/`](../../examples/hello-world/hello-world.pabs/) for minimal layer coverage.
 3. Create `{packId}.pabs/` with `pack.pabs.yaml` as entry.
 4. Add layer 0–3 artifacts and `contracts/`; reference them from manifests.
 5. Write pack `README.md` as user welcome content — examples and narrative, not a manifest duplicate.
@@ -182,15 +184,15 @@ pip install -r standard/requirements.txt
 python standard/validate-manifests.py path/to/pack.pabs.yaml path/to/hello-world.pabs.yaml
 ```
 
-7. Publish as a distribution repo (`README.md` + `*.pabs/` only). Example: [hello-world](https://github.com/4jeffclark/portableagentcommons/tree/main/examples/hello-world) from [`hello-world.pabs`](examples/hello-world.pabs/).
+7. Publish as a distribution repo (`README.md` + `*.pabs/` only). Example: [`../../examples/hello-world/`](../../examples/hello-world/).
 
 ---
 
 ## Contributing to the workbench
 
 - Propose standard changes in [`../standard/pabs-authoring.md`](../standard/pabs-authoring.md) and JSON Schemas together.
-- Add or update reference instances under [`examples/`](examples/) to exercise standard features.
-- Run `python standard/validate-manifests.py` with no arguments to validate all example manifests and layout rules.
+- Add or update published packs under [`../../examples/`](../../examples/) to exercise standard features.
+- Run `python standard/validate-manifests.py` with no arguments to validate all example manifests and layout rules (discovers repo-root `examples/`).
 - Do not duplicate normative rules in this folder — keep product prose here, standard prose in `standard/`.
 
 ---

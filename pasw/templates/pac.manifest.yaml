@@ -1,0 +1,20 @@
+# PASW workspace index. Validate against pasw/schemas/pac.manifest.schema.json
+pacVersion: "0.1"
+kind: pasw-workspace
+root:
+  folderName: example-workspace.pac
+projects:
+  - id: example-project
+    name: Example Project
+    path: Projects/example-project
+personas:
+  - id: example-persona
+    name: Example Persona
+    path: Personas/example-persona
+    role: assistant
+    binding: Personas/example-persona/example-persona.001/BINDING.md
+skills: []
+access:
+  method: native-share
+  roster: roster.csv
+  scope: whole-pac

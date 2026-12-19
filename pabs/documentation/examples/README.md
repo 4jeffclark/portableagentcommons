@@ -1,11 +1,12 @@
 # PABS Reference Instances
 
-Reference `{packId}.pabs/` folders — side-by-side helpers for understanding [`../../standard/pabs-authoring.md`](../../standard/pabs-authoring.md).
+Published packs for this commons repository live under [`../../../examples/`](../../../examples/). This folder is an index only — it does not duplicate pack trees.
 
-**Not execution targets.** To run a pack, use its published distribution repo.
+**Not execution targets from this path.** To run a pack, use the published tree:
 
-| Instance | Scope | Published distribution |
+| Instance | Scope | Path |
 | --- | --- | --- |
-| [hello-world.pabs/](hello-world.pabs/) | Minimal instance exercising standard layer shapes | [hello-world](https://github.com/4jeffclark/portableagentcommons/tree/main/examples/hello-world) |
+| Hello World | Minimal instance exercising standard layer shapes | [`../../../examples/hello-world/`](../../../examples/hello-world/) |
+| PortfolioCoach | Domain pack | [`../../../examples/portfolio-coach/`](../../../examples/portfolio-coach/) |
 
-Instance entry: `pack.pabs.yaml`.
+Instance entry: `pack.pabs.yaml` inside `{packId}.pabs/`.

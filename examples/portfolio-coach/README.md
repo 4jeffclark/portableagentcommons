@@ -2,7 +2,7 @@
 
 Published **PABS distribution repo** for PortfolioCoach.
 
-**Status:** The tables below are the **pack catalog**. Playbook manifests and overlays align to this document as of v4.0.5.
+**Status:** The tables below are the **pack catalog**. Playbook manifests and overlays align to this document as of pack `version` **4.1.0** (`portfolio-coach.pabs/pack.pabs.yaml`).
 
 ### Conventions
 

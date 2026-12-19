@@ -94,7 +94,7 @@ When `exposureQualityValid` is **false** in `Metrics.csv` (typically `exposureNu
 - **Do not** embed period-end exposure weight tables or exposure-based portfolio linkage narrative
 - **Do not** apply `market-regime-evaluation` coaching on exposure, concentration, or MV totals
 - Activity tables (gross notional) may still be embedded when order data is valid
-- Attest **`Post-run checklist: failed`** with failed item **`D3`** — do not claim pass
+- Attest **`Post-run checklist: failed`** with failed item **`D3`** — do not claim pass. `D3` and the `exposureQualityValid` half of `S5` are **pack-specific** checks: [`post-run-checks.md`](post-run-checks.md). They are not part of the generic PABS post-run checklist.
 
 When `snapshotLagWarn` is **true** (`periodEndSnapshotLagDays` **≥ 14**):
 

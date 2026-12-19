@@ -1,0 +1,7 @@
+# Validate against pasw/schemas/project.schema.json
+id: example-project
+name: Example Project
+status: active
+description: Starter project for a new PASW workspace.
+repo: null
+personas: []

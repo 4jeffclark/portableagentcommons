@@ -1,0 +1,7 @@
+# Copy into a new Projects/<id>/ folder. Validate against pasw/schemas/project.schema.json
+id: new-project
+name: New Project
+status: active
+description: Replace this description.
+repo: null
+personas: []

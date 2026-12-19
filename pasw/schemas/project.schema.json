@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openagentworkbench.org/pac/schema/v0.1/project.schema.json",
+  "title": "PASW Project Descriptor",
+  "description": "Schema for Projects/<id>/project.yaml. On-disk format is YAML; parse to JSON before validation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "status", "repo"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "repo": {
+      "description": "Git repository URL for this project, or null when the project has none.",
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "personas": {
+      "description": "Persona instances that usually work here (not an access limit).",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

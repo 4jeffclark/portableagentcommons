@@ -8,8 +8,10 @@ import sys
 from pathlib import Path
 
 STANDARD_DIR = Path(__file__).resolve().parent
-REPO_ROOT = STANDARD_DIR.parent
-EXAMPLES_DIR = REPO_ROOT / "documentation" / "examples"
+PABS_ROOT = STANDARD_DIR.parent
+COMMONS_ROOT = PABS_ROOT.parent
+PUBLISHED_EXAMPLES = COMMONS_ROOT / "examples"
+STUDY_EXAMPLES = PABS_ROOT / "documentation" / "examples"
 
 PACK_SCHEMA = STANDARD_DIR / "pack.manifest.schema.json"
 PLAYBOOK_SCHEMA = STANDARD_DIR / "playbook.manifest.schema.json"
@@ -232,8 +234,17 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         pack_roots = {_pack_root(p) for p in pack_paths if _pack_root(p)}
     else:
-        pack_paths, playbook_paths = _discover_manifests(EXAMPLES_DIR)
+        pack_paths = []
+        playbook_paths = []
+        for root in (PUBLISHED_EXAMPLES, STUDY_EXAMPLES):
+            if root.is_dir():
+                packs, playbooks = _discover_manifests(root)
+                pack_paths.extend(packs)
+                playbook_paths.extend(playbooks)
         pack_roots = {p.parent for p in pack_paths}
+        if not pack_paths:
+            print("No pack manifests discovered under examples/ or pabs/documentation/examples/")
+            return 1
 
     all_errors: list[str] = []
     for pack_root in sorted(pack_roots, key=lambda p: str(p)):

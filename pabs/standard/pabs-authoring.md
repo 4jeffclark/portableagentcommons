@@ -23,7 +23,7 @@ pabs/                  my-product-app/
     examples/
 ```
 
-A **pack instance** (`{packId}.pabs/`) has the same shape in `documentation/examples/` and in a distribution repo:
+A **pack instance** (`{packId}.pabs/`) has the same shape in this commons repo’s [`../../examples/`](../../examples/) and in a distribution repo:
 
 ```text
 {packId}.pabs/
@@ -398,7 +398,7 @@ pip install pyyaml jsonschema
 python standard/validate-manifests.py
 ```
 
-Validate specific files by passing paths. With no arguments, validates all manifests under `documentation/examples/` and checks layout rules (overlay paths under `layer2-overlays/`, playbook index, forbidden legacy artifacts).
+Validate specific files by passing paths. With no arguments, validates all manifests under repo-root `examples/` (and any leftover packs under `documentation/examples/`) and checks layout rules (overlay paths under `layer2-overlays/`, playbook index, forbidden legacy artifacts).
 
 **Execution agents do not run this validator** before executing a distribution pack. Authoring and CI only, unless a run request or pack README explicitly requires it.
 
@@ -408,4 +408,6 @@ JSON may be used at tool or API boundaries later; YAML remains the canonical for
 
 ## Version
 
-PABS authoring standard v0.2.
+PABS authoring standard **document revision** v0.2.
+
+Pack and playbook manifests declare `pabsVersion: "0.1"` — that is the **wire schema** version (`pack.manifest.schema.json` / `playbook.manifest.schema.json`), not this document’s revision. Do not change `pabsVersion` without a matching schema change. Pack `version` is the pack’s own semver.

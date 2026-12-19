@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openagentworkbench.org/pac/schema/v0.1/pac.manifest.schema.json",
+  "title": "PAC Manifest",
+  "description": "Schema for pac.manifest.yaml. Covers a PASW workspace index (kind pasw-workspace) and a PAC archive index (kind archive). On-disk format is YAML; parse to JSON before validation. pacVersion is the wire schema version (0.1); it is not a document revision of pasw/SPEC.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["pacVersion", "kind"],
+  "properties": {
+    "pacVersion": {
+      "type": "string",
+      "const": "0.1"
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["pasw-workspace", "archive"]
+    },
+    "root": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["folderName"],
+      "properties": {
+        "folderName": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Storage-root display name. A folder name, not a bare .pac archive file."
+        }
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/projectIndexEntry"
+      }
+    },
+    "personas": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/personaIndexEntry"
+      }
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/skillIndexEntry"
+      }
+    },
+    "access": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Storage provider native share or ACL (for example native-share)."
+        },
+        "roster": {
+          "type": "string",
+          "const": "roster.csv"
+        },
+        "scope": {
+          "type": "string",
+          "const": "whole-pac"
+        },
+        "accounts": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional pointer to where owner/work-account names are recorded (for example USER.md). Not the roster."
+        }
+      }
+    },
+    "instances": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional archive bundle index when kind is archive.",
+      "properties": {
+        "pabs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "pasw": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "pasw-workspace"
+          }
+        },
+        "required": ["kind"]
+      },
+      "then": {
+        "required": ["root"]
+      }
+    }
+  ],
+  "$defs": {
+    "projectIndexEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "path"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "personaIndexEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "path"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "binding": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "skillIndexEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "path"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["skill", "pabs"]
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

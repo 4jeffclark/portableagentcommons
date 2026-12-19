@@ -40,7 +40,7 @@ Operational context: [`pabs-execution.md`](pabs-execution.md).
 | S2 | Bundled scripts invoked with `--datastore` / `--workspace` (or documented equivalent) when Scripts section requires | Skill `SKILL.md` |
 | S3 | `scaffold` skills: agent filled narrative sections the script did not produce | Skill `outputCompleteness` |
 | S4 | Quantitative tables in the delivered report trace to skill `Metrics.csv`, assembly CSVs, or contract-permitted narrative synthesis — not agent-invented figures | Skill outputs, output contract |
-| S5 | When a skill returned `status: warn` or `exposureQualityValid: false`, attestation reflects failure or documents the gap — not silent pass | Skill `skill-result.json`, output contract |
+| S5 | When a skill returned `status: warn` or a **contract-defined quality flag** indicating invalid output, attestation reflects failure or documents the gap — not silent pass | Skill `skill-result.json`, output contract |
 | O1 | Overlays with matching `when:` applied; others omitted | Playbook manifest `overlays:` |
 
 ### Primary output
@@ -60,7 +60,7 @@ Operational context: [`pabs-execution.md`](pabs-execution.md).
 | --- | --- | --- |
 | D1 | Writes under `{userDatastore}` conform to layout contract when `pack.pabs.yaml` references one | `contracts/user-datastore-layout.md` or pack equivalent |
 | D2 | Mismatches between contract paths and on-disk layout documented in the report | [`pabs-execution.md`](pabs-execution.md) |
-| D3 | Portfolio linkage exposure symbols pass sanity check — no numeric-only tickers in weight tables; when `exposureQualityValid: false`, exposure tables omitted and attestation failed | Skill `Metrics.csv`, output contract |
+| D3 | Pack-defined datastore quality checks in the output or layout contract are attested; invalid data is not silently passed | Pack contracts |
 
 ### Workspace
 

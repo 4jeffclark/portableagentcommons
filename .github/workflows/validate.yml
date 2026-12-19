@@ -23,6 +23,8 @@ jobs:
           set -euo pipefail
           mapfile -t files < <(find examples -name '*.pabs.yaml' | sort)
           python pabs/standard/validate-manifests.py "${files[@]}"
+      - name: Validate PASW templates, schemas, and leakage guardrails
+        run: python pasw/scripts/validate-pasw.py
       - name: Hello World skill smoke
         run: |
           set -euo pipefail

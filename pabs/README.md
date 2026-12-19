@@ -4,6 +4,16 @@ Entry point for the workbench. Defines the PABS format. **Not** a PABS distribut
 
 **PABS** (Portable Agent Behaviors Stack) — portable capability stacks for agent execution.
 
+Standalone **distribution repos** contain only `README.md` and `*.pabs/` at repo root. This commons repository also hosts reference packs under [`../examples/`](../examples/).
+
+### Versions
+
+| Label | What it is |
+| --- | --- |
+| `pabsVersion: "0.1"` | **Wire schema** version on `pack.pabs.yaml` and `<id>.pabs.yaml`. Required by [`standard/pack.manifest.schema.json`](standard/pack.manifest.schema.json) and [`standard/playbook.manifest.schema.json`](standard/playbook.manifest.schema.json). Do not change it without a schema revision. |
+| Document title (`v0.2`, `v0.3`, …) | **Document revision** of an individual standard file (`pabs-authoring.md`, `pabs-execution.md`, checklists). Independent of `pabsVersion`. |
+| Pack `version` | Semver of that pack instance (for example Hello World `1.0.0`, PortfolioCoach `4.1.0`). |
+
 ---
 
 ## Workbench layout
@@ -12,9 +22,9 @@ Entry point for the workbench. Defines the PABS format. **Not** a PABS distribut
 pabs/
   README.md           ← this file (workbench map + agent instructions)
   standard/           ← normative PABS standard
-  documentation/      ← product guide and reference pack instances
+  documentation/      ← product guide and historical material
     pabs-workbench-guide.md
-    examples/
+    examples/         ← index only; published packs live in ../../examples/
 ```
 
 ```text
@@ -49,11 +59,10 @@ my-product-app/                           pack.pabs.yaml
 | [`standard/pack.manifest.schema.json`](standard/pack.manifest.schema.json) | JSON Schema for `pack.pabs.yaml` |
 | [`standard/playbook.manifest.schema.json`](standard/playbook.manifest.schema.json) | JSON Schema for `<playbook-id>.pabs.yaml` |
 | [`standard/README.md`](standard/README.md) | Standard folder label |
-| [`documentation/examples/`](documentation/examples/) | Reference pack instances |
+| [`documentation/examples/`](documentation/examples/) | Pointer to published packs under [`../examples/`](../examples/) |
 | [`documentation/pabs-workbench-guide.md`](documentation/pabs-workbench-guide.md) | Workbench product guide for users, contributors, and authors |
 | [`documentation/README.md`](documentation/README.md) | Documentation folder index |
-| [`documentation/session-transcripts/README.md`](documentation/session-transcripts/README.md) | Session handover catalog (task index only; not in read order) |
-| [`documentation/dev-archive/`](documentation/dev-archive/) | Historical session exports and superseded material (not normative; excluded from Cursor indexing) |
+| [`documentation/dev-archive/`](documentation/dev-archive/) | Historical session exports and superseded material (not normative; excluded from Cursor indexing via [`pabs/.cursorignore`](.cursorignore)) |
 
 ---
 
@@ -68,7 +77,7 @@ For AI agents working in this `pabs/` tree. Human contributors may also use [`do
 | **Workbench agent** | This `pabs/` tree | Learn the standard; study reference instances; author or validate packs |
 | **Execution agent** | A distribution repo | Learn PABS from [`standard/pabs-authoring.md`](standard/pabs-authoring.md), [`standard/pabs-execution.md`](standard/pabs-execution.md), and checklists; refresh workbench and pack before execution; consume `{packId}.pabs/` manifests and referenced layer artifacts |
 
-`documentation/examples/` is format reference only — **not** an execution target. Published packs in this repository live under [`../examples/`](../examples/).
+Published packs in this repository live under [`../examples/`](../examples/). They are the execution and validation targets. `documentation/examples/` is an index only.
 
 ### Read order (workbench agents)
 
@@ -80,14 +89,14 @@ For AI agents working in this `pabs/` tree. Human contributors may also use [`do
 | Post-run checklist | [`standard/post-run-checklist.md`](standard/post-run-checklist.md) |
 | JSON Schemas and validator | [`standard/`](standard/) |
 | Human product guide | [`documentation/pabs-workbench-guide.md`](documentation/pabs-workbench-guide.md) |
-| Reference pack instances (study) | [`documentation/examples/`](documentation/examples/) |
+| Reference pack instances | [`../examples/`](../examples/) |
 
-Pack `README.md` files in `documentation/examples/` are user welcome only — not execution authority.
+Pack `README.md` files are user welcome only — not execution authority.
 
 ### Work rules
 
 - Treat `standard/` as normative; when `standard/` and an example disagree, update the example.
-- Validate manifests and layout: `python standard/validate-manifests.py` (schema, overlay paths under `layer2-overlays/`, playbook index, forbidden legacy artifacts).
+- Validate manifests and layout: `python standard/validate-manifests.py` (schema, overlay paths under `layer2-overlays/`, playbook index, forbidden legacy artifacts). With no arguments this discovers packs under repo-root `examples/`.
 - Gate metadata lives on `<playbook-id>.pabs.yaml` only (no `gates/` folder).
 - All overlays live under `layer2-overlays/` (not under `layer3-playbooks/`).
 - Pack shell entry is `pack.pabs.yaml`.
@@ -95,10 +104,10 @@ Pack `README.md` files in `documentation/examples/` are user welcome only — no
 - PABS is fire-and-forget: behavioral instructions only; no run manifests or execution tracking.
 - Use Sketch-Then-Materialize: do not create whole example trees unless explicitly requested.
 - Treat `documentation/dev-archive/` as historical only; normative source is `standard/`.
-- `documentation/session-transcripts/` is handover only. Read a specific file only when the user cites it; never treat as normative or browse for background.
 
 ### Reference instances
 
-| Instance | Workbench role | Published distribution |
+| Instance | Workbench role | Path in this repo |
 | --- | --- | --- |
-| [`documentation/examples/hello-world.pabs/`](documentation/examples/hello-world.pabs/) | Minimal layer coverage | [hello-world](https://github.com/4jeffclark/portableagentcommons/tree/main/examples/hello-world) |
+| Hello World | Minimal layer coverage | [`../examples/hello-world/`](../examples/hello-world/) |
+| PortfolioCoach | Domain pack | [`../examples/portfolio-coach/`](../examples/portfolio-coach/) |

@@ -1,0 +1,4 @@
+participant_id,participant_name,type,platform,share_identity,owner,role
+owner.example,Owner,Human,human,owner@example.com,,PAC Owner
+assistant.001,Assistant,Agent-Team,example-bot,assistant@example.com,owner.example,Lead
+cursor.desktop,Cursor,Agent,cursor,owner@example.com,owner.example,Desktop agent on the owner's workstation

@@ -20,7 +20,7 @@ Pack `README.md` is lightweight user documentation. It is not authoritative for 
 | 6 | `layer3-playbooks/<id>/<id>.pabs.yaml` | Resolve playbook inputs, composition, gates, outputs |
 | 7 | Manifest-referenced artifacts only | Workflows, skills, overlays, contracts |
 
-Do not crawl the full pack tree. Do not treat workbench `documentation/examples/` as an execution target unless explicitly directed — use a **distribution repo**.
+Do not crawl the full pack tree. Do not treat workbench documentation as an execution target unless explicitly directed — use a **distribution repo** (in this commons repository: [`../../examples/`](../../examples/)).
 
 ---
 
@@ -312,4 +312,4 @@ Gate clearance remains self-attested unless a pack contract defines machine-chec
 
 ## Version
 
-PABS execution guide v0.2. Pairs with PABS authoring standard v0.2.
+PABS execution guide **document revision** v0.2. Pairs with PABS authoring standard v0.2. Manifest `pabsVersion: "0.1"` remains the wire schema version.

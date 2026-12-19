@@ -1,6 +1,6 @@
 # D3 exposure quality gate — test fixture
 
-Exercise post-run checklist **D3** and `market-regime-review` exposure data-quality gate when `exposureNumericSymbolCount > 0`.
+Exercise pack-specific post-run check **D3** ([`../../contracts/post-run-checks.md`](../../contracts/post-run-checks.md)) and `market-regime-review` exposure data-quality gate when `exposureNumericSymbolCount > 0`.
 
 ## Expected behavior
 

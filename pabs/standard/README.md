@@ -15,4 +15,6 @@ Normative PABS standard files.
 
 Manifests are **YAML on disk**; schemas are **JSON** for validation tooling.
 
-Reference instances (format study only): [`../documentation/examples/`](../documentation/examples/). Product guide: [`../documentation/pabs-workbench-guide.md`](../documentation/pabs-workbench-guide.md).
+Published packs in this commons repo: [`../../examples/`](../../examples/). Product guide: [`../documentation/pabs-workbench-guide.md`](../documentation/pabs-workbench-guide.md).
+
+`pabsVersion: "0.1"` on manifests is the wire schema version. Document titles (`v0.2`, `v0.3`, `v0.4`) are independent document revisions.

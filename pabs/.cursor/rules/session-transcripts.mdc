@@ -1,12 +1,10 @@
 ---
-description: Session handovers are opt-in task context only
+description: No session-transcripts tree is maintained in this repository
 alwaysApply: true
 ---
 
 # Session transcripts
 
-Do not read `documentation/session-transcripts/` unless the user names a specific file (path or @-mention).
+This commons repository does not keep a `documentation/session-transcripts/` tree. Do not look for one, and do not treat historical handover notes as PABS authority.
 
-Transcripts are task handover material, not PABS authority. Normative source is `standard/`. When a handover conflicts with `standard/` or the working tree, follow `standard/` and the tree.
-
-Do not browse, grep, or search this folder for background context.
+Normative source is `standard/`. When informal notes conflict with `standard/` or the working tree, follow `standard/` and the tree.
