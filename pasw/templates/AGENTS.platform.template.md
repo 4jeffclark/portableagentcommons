@@ -28,7 +28,9 @@ Projects folder: `pac.manifest.yaml` `projects.root` (default `Projects/`).
 4. Read root `AGENTS.md` and follow its start order and precedence.
 5. Usual project, if any, is working focus only — not an access limit.
 
-This adapter names `participant_name` and the PAC, then defers. It names a persona only when this participant has one. It stores no rules, file ids, or secrets.
+This adapter names `participant_id` and `participant_name` and the PAC, then defers. It names a persona only when this participant has one. It stores no rules, file ids, or secrets.
+
+The product pointer field **MUST** state `participant_id` alongside `participant_name`. Include `Persona:` only when this participant has a persona.
 
 ## Limits
 

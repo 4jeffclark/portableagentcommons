@@ -1,6 +1,6 @@
 # Example PASW workspace
 
-Filled Portable Agent Shared Workspace instance. This tree is a copy of [`../../pasw/templates/`](../../pasw/templates/) with placeholder identities already filled (`owner.example`, `example-bot.001.example`, `cursor.desktop`).
+Filled Portable Agent Shared Workspace instance. This tree is a copy of [`../../pasw/templates/`](../../pasw/templates/) with placeholder identities already filled (`owner-example`, `owner-example.example-bot`, `owner-example.grokbuild`).
 
 Storage-root display name: `example-workspace.pac` (`pac.manifest.yaml` `root.folderName`). That name is a folder, not a PAC archive file.
 

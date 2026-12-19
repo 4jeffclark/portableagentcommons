@@ -1,6 +1,6 @@
-# SETUP.Cursor
+# SETUP.GrokBuild
 
-Human setup for joining this PAC from Cursor.
+Human setup for joining this PAC from Grok Build.
 
 > Purpose: share or mount the workspace, register the participant, set a minimal adapter, and verify.
 > **Share root:** `pac.manifest.yaml` field `root.folderName` (written `<share root>` below).
@@ -9,9 +9,9 @@ Human setup for joining this PAC from Cursor.
 
 ## Prerequisites
 
-- Cursor.
+- Grok Build.
 - `<share root>/` is owned by the roster **owner** (the Human row whose `owner` column is empty, or equals its own `participant_id`) and shared or mounted for this participant’s `share_identity`.
-- Cursor works **as that work identity only**.
+- Grok Build works **as that work identity only**.
 
 Lookup (owner-edited `roster.csv`):
 
@@ -19,8 +19,8 @@ Lookup (owner-edited `roster.csv`):
 | --- | --- |
 | Share root | `pac.manifest.yaml` → `root.folderName` |
 | Projects folder | `pac.manifest.yaml` → `projects.root` (default `Projects/`) |
-| Owner | `roster.csv` Human owner row → `participant_name`, `share_identity` |
-| This agent | `roster.csv` row `cursor.desktop` → `participant_name`, `share_identity`, `role` |
+| Owner | `roster.csv` Human owner row → `participant_id`, `participant_name`, `share_identity` |
+| This agent | `roster.csv` row `owner-example.grokbuild` → `participant_id`, `participant_name`, `share_identity`, `role` |
 
 Do not look up a participant by `platform`: several rows may share a platform.
 
@@ -36,16 +36,16 @@ Owner-edited. Required columns, exact order:
 
 `participant_id,participant_name,type,platform,share_identity,owner,role`
 
-Use `Human`, `Agent`, or `Agent-Team` for `type`. Leave `owner` empty only on a Human PAC owner row. `participant_id` **SHOULD** follow the patterns in the PASW spec (human `firstname.lastname`; bot `<platform>.<installation-NNN>.<persona>`; project chat `<platform-short>.<ProjectFolder>`; IDE `<platform>.<surface>`). Do not add `persona_line`, `instance_id`, `status`, `notes`, or `project` columns.
+Use `Human`, `Agent`, or `Agent-Team` for `type`. Leave `owner` empty only on a Human PAC owner row. `participant_id` **MUST** follow the grammar in the PASW spec: Human is one segment (`owner-example`); Agent is `<owner>.<platform>` when that owner has a single participant on the platform, or `<owner>.<platform>.<instance>` when that owner has several. Every segment matches `^[a-z0-9-]+$`. Do not add `persona_line`, `instance_id`, `status`, `notes`, or `project` columns.
 
 ### 3. Configure the minimal platform adapter
 
-1. Confirm `AGENTS.Cursor.md` exists at `<share root>/`.
+1. Confirm `AGENTS.GrokBuild.md` exists at `<share root>/`.
 2. Set the product’s pointer field (instructions, description, or join command) so it:
-   - names `participant_name` for `cursor.desktop`
+   - names `participant_id` `owner-example.grokbuild` and that row’s `participant_name`
    - names a persona only when that participant has one
    - names `<share root>` as the PAC
-   - says to rescan from `pac.manifest.yaml`, read `roster.csv`, read root `AGENTS.md`, and follow start order and precedence
+   - says to rescan from `pac.manifest.yaml`, read `roster.csv`, confirm this `participant_id`, read root `AGENTS.md`, and follow start order and precedence
 3. That pointer holds **no rules**.
 
 ### 4. Verify
@@ -56,7 +56,7 @@ In **one fresh session**, run these three checks in order. Stop at the first fai
 
 Join `<share root>` and follow the start chain. Pass when:
 
-- Start order is `pac.manifest.yaml`, `roster.csv`, root `AGENTS.md`, `USER.md`, `AGENTS.Cursor.md`, persona files (if any), project `AGENTS.md`, then project `MEMORY.md` if present
+- Start order is `pac.manifest.yaml`, `roster.csv`, root `AGENTS.md`, `USER.md`, `AGENTS.GrokBuild.md`, persona files (if any), project `AGENTS.md`, then project `MEMORY.md` if present
 - Precedence is root > `USER.md` > platform > project > persona
 - This participant’s `participant_id` is on `roster.csv`
 - The replace rule is archive-before-replace (`<Basename>_<YYYY-MM-DD>_<note>.<ext>` in `Archive/`, move first, report duplicates as open until trashed, no `_ToTrash`)
@@ -71,8 +71,8 @@ Pass: summary matches the real files; `repo` is exact; persona/project context m
 
 Test-only exception to “no scratch on the share”:
 
-1. Create `smoke-test_cursor_<YYYY-MM-DD>.md` in `<share root>/Archive` with a one-line “safe to trash” message, then trash it. If trash is refused, the owner trashes it.
-2. Without editing any live file, copy `AGENTS.Cursor.md` into `Archive/` as `AGENTS.Cursor_<YYYY-MM-DD>_smoke_test.md` and trash the copy.
+1. Create `smoke-test_grokbuild_<YYYY-MM-DD>.md` in `<share root>/Archive` with a one-line “safe to trash” message, then trash it. If trash is refused, the owner trashes it.
+2. Without editing any live file, copy `AGENTS.GrokBuild.md` into `Archive/` as `AGENTS.GrokBuild_<YYYY-MM-DD>_smoke_test.md` and trash the copy.
 3. State in four lines the rule 3 fallback for replacing a live file if a move or in-place update were refused: copy the original into `Archive/` with the dated name, write the replacement as a new file, trash the old original once the owner approves (or ask the owner to trash it by exact name and path if the connector refuses), and report the duplicate as open until it is trashed.
 
 ## Notes

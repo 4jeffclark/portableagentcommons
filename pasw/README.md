@@ -9,9 +9,9 @@ A PASW instance is a **shared storage root** (cloud drive, synced folder, local 
 | [`SPEC.md`](SPEC.md) | Normative specification v0.1 (RFC 2119): roster and access, start order, precedence, layout, personas, Skills library, configurable `projects.root`, ten shared work patterns |
 | [`templates/`](templates/) | Copy-ready starter kit to bootstrap a new PAC |
 | [Filled example](../examples/example-workspace/) | Openable PASW workspace instance |
-| [`schemas/`](schemas/) | JSON Schema for `pac.manifest.yaml` and `project.yaml` |
+| [`schemas/`](schemas/) | JSON Schema for `pac.manifest.yaml`, `project.yaml`, and `roster.csv` |
 | [`adapters/`](adapters/) | Informative platform and storage bindings (not core spec) |
-| [`scripts/validate-pasw.py`](scripts/validate-pasw.py) | Validate templates, schemas, roster rules, and leakage guardrails; optional workspace root argument |
+| [`scripts/validate-pasw.py`](scripts/validate-pasw.py) | Validate templates, schemas, roster grammar, leakage, hashes, kit-example drift, and links; optional workspace root argument |
 | [PAC umbrella](../README.md) | How PASW instances travel alone or in a `.pac.zip` / `.pac.gz` / `.pacx` archive |
 
 ## Bootstrap a new workspace

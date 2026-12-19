@@ -338,7 +338,8 @@
       "properties": {
         "id": {
           "type": "string",
-          "minLength": 1
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Platform token. Recommended: human, grokbot, grokbuild, grokweb, teamfoundry. Must match participant_id segment 2 on Agent rows."
         },
         "adapter": {
           "type": "string",

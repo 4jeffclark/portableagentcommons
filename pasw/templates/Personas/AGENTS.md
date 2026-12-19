@@ -25,4 +25,4 @@ See the `example-persona/` starter line (`SOUL.md`, `IDENTITY.md`, `Archive/`, a
 
 `BINDING.md` uses the whole-PAC model (`Projects: any under projects.root`). It is start notes, not an access-control list.
 
-At most one agent per persona per deployment. All agents on this storage root form one deployment.
+Any number of agent instances may use the same persona line. They share `Personas/<line>/` for the line definition and use distinct `Personas/<line>/<line>.<NNN>/` folders for individual instances.

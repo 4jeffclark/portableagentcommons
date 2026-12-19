@@ -10,19 +10,20 @@ This file is an informative platform reference for connecting **Grok Bot** to a 
 
 Grok Bot reaches the share as the `share_identity` on its `roster.csv` row. Confirm `<share root>` is shared or mounted for that work identity before setting the profile description.
 
-Resolve this client from `roster.csv` by `participant_id`. Grok Bot uses **one row per installation and persona** (illustrative id `grokbot.<inst>.<name>`, pattern `grokbot.<installation>.<persona>`; `type=Agent-Team`, `platform=grokbot`) — not a single workstation row (`cursor.desktop`) and not a per-project chat id (`grok.<Project>`). Never look up that row by `platform` alone. `roster.csv` is owner-edited, and every participant may use every project.
+Resolve this client from `roster.csv` by `participant_id`. Grok Bot uses `platform=grokbot` and `type=Agent-Team`. When an owner has a **single** Grok Bot participant, the id is two segments (illustrative `owner-example.grokbot`). When that owner has **multiple** distinct Grok Bot participants, each id is three segments (illustrative `owner-example.grokbot.assistant`). Segment 1 **MUST** equal the row’s `owner` column; segment 2 **MUST** equal `grokbot`. Never look up that row by `platform` alone. `roster.csv` is owner-edited, and every participant may use every project.
 
-`<installation>` / `<inst>` is the owner’s Grok Bot **installation**, not an agent instance. Another invited human’s bots use a different installation token. Persona line folders under `Personas/` are not these ids.
+Any number of Grok Bot instances **MAY** share a persona line (`Personas/<line>/`) and use distinct `Personas/<line>/<line>.<NNN>/` folders.
 
 Share root: `pac.manifest.yaml` `root.folderName` (written `<share root>` below).
 Projects folder: `pac.manifest.yaml` `projects.root` (default `Projects/`).
 
 ### Install the pointer
 
-The bot **profile description** is the only adapter. It is a pointer, not a rulebook: `participant_name`, persona when this bot has one, PAC, and where to start. Do not add rules, file IDs, or secrets to the description.
+The bot **profile description** is the only adapter. It is a pointer, not a rulebook: `participant_id`, `participant_name`, persona when this bot has one, PAC, and where to start. Do not add rules, file IDs, or secrets to the description.
 
 Placeholders:
 
+- `<participant_id>` is this bot’s `participant_id` in `roster.csv`.
 - `<Name>` is this bot’s `participant_name` in `roster.csv`.
 - `<PersonaName>` is the persona display name. Use the **with a persona** paste when this bot has a persona; use the **without a persona** paste when it does not.
 - `<share root>` is `pac.manifest.yaml` `root.folderName`.
@@ -30,13 +31,13 @@ Placeholders:
 Paste **with a persona**:
 
 ```text
-Participant: <Name>. Persona: <PersonaName>. PAC: <share root>/. Start: rescan <share root>/ on the shared storage root, read roster.csv, read AGENTS.md at its root, and follow its start order and precedence.
+participant_id: <participant_id>. Participant: <Name>. Persona: <PersonaName>. PAC: <share root>/. Start: rescan <share root>/ on the shared storage root, read roster.csv, confirm this participant_id, read AGENTS.md at its root, and follow its start order and precedence.
 ```
 
 Paste **without a persona** (no `Persona:` sentence):
 
 ```text
-Participant: <Name>. PAC: <share root>/. Start: rescan <share root>/ on the shared storage root, read roster.csv, read AGENTS.md at its root, and follow its start order and precedence.
+participant_id: <participant_id>. Participant: <Name>. PAC: <share root>/. Start: rescan <share root>/ on the shared storage root, read roster.csv, confirm this participant_id, read AGENTS.md at its root, and follow its start order and precedence.
 ```
 
 To keep a bot out of some projects, put them in another PAC and add only the bots that need it.
@@ -51,7 +52,7 @@ In **one fresh chat** with this bot, run these three checks in order. Stop at th
 
 ### Platform-specific rules and gotchas
 
-- **Roster workflow.** The owner edits `roster.csv`, then tells the lead agent to read it and pass each bot its description as needed. To set one bot, paste a set-description prompt in that bot’s chat, then quote the stored description back and compare it with the pattern and with the bot’s roster row.
+- **Roster workflow.** The owner edits `roster.csv`, then tells the lead agent to read it and pass each bot its description as needed. To set one bot, paste a set-description prompt in that bot’s chat, then quote the stored description back and compare it with the pattern and with the bot’s roster row (`participant_id` and `participant_name`).
 - **UI description.** Until the product UI shows the stored description, `roster.csv` is the record the owner can open. A quoted description is the bot’s own report of what it stored. Durable practice lives in the share files.
 - If the storage connector is Google Drive, see [`google-drive.md`](google-drive.md).
 

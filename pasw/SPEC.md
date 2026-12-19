@@ -2,7 +2,7 @@
 
 Portable Agent Shared Workspace (PASW) is the Portable Agent Commons subspec for a **shared workspace** used by hosted agents, private agents, and humans. Extension: `.pasw`.
 
-This document is the **normative** PASW contract. Informative platform and storage bindings live under [`adapters/`](adapters/). A copy-ready starter kit lives under [`templates/`](templates/). Machine contracts: [`schemas/pac.manifest.schema.json`](schemas/pac.manifest.schema.json) and [`schemas/project.schema.json`](schemas/project.schema.json).
+This document is the **normative** PASW contract. Informative platform and storage bindings live under [`adapters/`](adapters/). A copy-ready starter kit lives under [`templates/`](templates/). Machine contracts: [`schemas/pac.manifest.schema.json`](schemas/pac.manifest.schema.json), [`schemas/project.schema.json`](schemas/project.schema.json), and [`schemas/roster.schema.json`](schemas/roster.schema.json).
 
 ## Conventions
 
@@ -61,7 +61,7 @@ participant_id,participant_name,type,platform,share_identity,owner,role
 
 | Column | Meaning |
 | --- | --- |
-| `participant_id` | Stable lookup key for this participant on this PAC |
+| `participant_id` | Deterministic lookup key for this participant on this PAC (§3.1.3) |
 | `participant_name` | Display name |
 | `type` | Participant kind (§3.1.1) |
 | `platform` | How this participant reaches the share (§3.1.2) |
@@ -73,7 +73,7 @@ participant_id,participant_name,type,platform,share_identity,owner,role
 
 Every required cell other than `owner` **MUST** be non-empty. `participant_id` values **MUST** be unique. The roster **MUST** contain at least one **Human owner** row: `type` is `Human` and `owner` is empty or equal to that row’s `participant_id`. Every non-empty `owner` value **MUST** equal a `participant_id` present in the same file.
 
-Participant lookup in setup guides and platform adapters **MUST** key on `participant_id`. `platform` **MUST NOT** be used as the lookup key: several rows **MAY** share a platform (for example several bot installations).
+Participant lookup in setup guides and platform adapters **MUST** key on `participant_id`. `platform` **MUST NOT** be used as the lookup key: several rows **MAY** share a platform.
 
 #### 3.1.1 `type` values
 
@@ -89,43 +89,62 @@ Additional `type` tokens **MAY** be used when a participant does not fit those t
 
 #### 3.1.2 `platform` vocabulary
 
-Recommended vocabulary (extensible):
+Recommended vocabulary (extensible). Each value is a single `participant_id` segment (`^[a-z0-9-]+$`):
 
 | Value | Typical surface |
 | --- | --- |
 | `human` | The human owner or invited person |
 | `grokbot` | Multi-agent bot platform |
-| `grok-web` | Project-scoped chat platform |
-| `cursor` | IDE / desktop client |
+| `grokbuild` | IDE / desktop client |
+| `grokweb` | Project-scoped chat platform. One row per owner by default |
+| `teamfoundry` | TeamFoundry platform agents. Instance segment is `<line>-<NNN>`. Do not use `oaw` |
 
-Other platform ids **MAY** be used. They **SHOULD** match the `id` values listed under `platforms` in `pac.manifest.yaml` when that list is present.
+Other platform ids **MAY** be used. They **SHOULD** match the `id` values listed under `platforms` in `pac.manifest.yaml` when that list is present. Platform ids **MUST** match `^[a-z0-9-]+$`.
 
-#### 3.1.3 `participant_id` patterns
+#### 3.1.3 `participant_id` grammar
 
-`participant_id` **SHOULD** follow these patterns:
+`.` is reserved as the **segment delimiter**. Every segment **MUST** match `^[a-z0-9-]+$` (lowercase ASCII letters, digits, hyphens). `participant_id` **MUST NOT** contain uppercase letters, underscores, empty segments, or any character other than `a-z`, `0-9`, `-`, and `.` as the delimiter.
 
-| Kind | Pattern | Example |
-| --- | --- | --- |
-| Owner / human | `firstname.lastname` | `owner.example` |
-| Multi-agent bot installation | `<platform>.<installation-NNN>.<persona>` | `grokbot.001.example` |
-| Project-scoped chat | `<platform-short>.<ProjectFolder>` | `grok.ExampleProject` |
-| IDE / desktop client | `<platform>.<surface>` | `cursor.desktop` |
+| Kind | Segments | Form | When |
+| --- | --- | --- | --- |
+| Human | 1 | `<human>` | Every Human row |
+| Agent | 2 | `<owner>.<platform>` | That owner has a **single** participant on that platform |
+| Agent | 3 | `<owner>.<platform>.<instance>` | That owner has **multiple** distinct participants on that platform |
 
-`<NNN>` on a bot installation id is the **installation** number, not a persona instance number (`<line>.<NNN>` under `Personas/`).
+**Human (1 segment).** Examples: `owner-example`, `jane-doe`.
+
+**Agent (2 or 3 segments).** This form applies to `Agent`, `Agent-Team`, and any additional non-Human `type` token.
+
+- Segment 1 (`<owner>`) **MUST** equal that row’s `owner` column.
+- Segment 2 (`<platform>`) **MUST** equal that row’s `platform` column.
+- If that owner has exactly one non-Human row on that platform, `participant_id` **MUST** be `<owner>.<platform>` (two segments).
+- If that owner has two or more non-Human rows on that platform, each `participant_id` **MUST** be `<owner>.<platform>.<instance>` (three segments). Instance tokens **MUST** be unique among those rows.
+
+Examples:
+
+| Form | Example |
+| --- | --- |
+| Single participant on the platform | `owner-example.grokbuild`, `owner-example.grokweb` |
+| Several participants on the platform | `owner-example.grokbot.assistant`, `owner-example.teamfoundry.morgan-001`, `owner-example.teamfoundry.morgan-002` |
+
+Persona instance folders (`Personas/<line>/<line>.<NNN>/`) are not roster fields. Do not put a persona instance id in `participant_id` unless it is also the `<instance>` token required by multiplicity on that platform.
 
 Illustrative rows (not a live roster):
 
 ```text
 participant_id,participant_name,type,platform,share_identity,owner,role
-owner.example,Owner,Human,human,owner@example.com,,PAC Owner
-grokbot.001.example,Example,Agent-Team,grokbot,assistant@example.com,owner.example,Lead
-grok.ExampleProject,Grok Example Project,Agent,grok-web,assistant@example.com,owner.example,Project chat
-cursor.desktop,Cursor,Agent,cursor,owner@example.com,owner.example,Desktop agent on the owner's workstation
+owner-example,Owner,Human,human,owner@example.com,,PAC Owner
+jane-doe,Jane Doe,Human,human,jane@example.com,owner-example,Collaborator
+owner-example.grokbuild,Grok Build,Agent,grokbuild,owner@example.com,owner-example,Desktop agent on the owner's workstation
+owner-example.grokweb,Grok Web,Agent,grokweb,assistant@example.com,owner-example,Project chat
+owner-example.grokbot.assistant,Assistant,Agent-Team,grokbot,assistant@example.com,owner-example,Lead
+owner-example.teamfoundry.morgan-001,Morgan 001,Agent,teamfoundry,morgan-001@example.com,owner-example,Line Morgan instance 001
+owner-example.teamfoundry.morgan-002,Morgan 002,Agent,teamfoundry,morgan-002@example.com,owner-example,Line Morgan instance 002
 ```
 
 ### 3.2 Operating workflow
 
-The owner edits the roster, then tells the lead agent to read `roster.csv` and pass each bot its adapter pointer as needed (`participant_name` for that `participant_id`, PAC = the storage root that holds `roster.csv`). Name a persona only when that participant has one.
+The owner edits the roster, then tells the lead agent to read `roster.csv` and pass each bot its adapter pointer as needed. The pointer **MUST** state `participant_id` and `participant_name` for that row, and PAC = the storage root that holds `roster.csv`. Name a persona only when that participant has one. Agents **MUST** verify their own row on `roster.csv` by `participant_id`.
 
 Until a platform’s interface shows the stored adapter pointer, `roster.csv` on the shared storage root **SHOULD** be treated as the record the owner can open of each participant’s persona and PAC. A quoted description is that bot’s own report of what it stored.
 
@@ -231,7 +250,7 @@ Root `AGENTS.md` **MUST** state this order:
 | Project-root `AGENTS.md` | What to do for that project (may add or specialize; may state a deliberate exception to common practice) |
 | Persona (`SOUL.md` and related) | How (voice, style) only. A persona never overrides project rules, approval gates, or safety |
 
-A platform adapter **MUST** name `participant_name` for this `participant_id` and which PAC to start in, then **MUST** say to read the root `AGENTS.md` and follow its start order and precedence. It **MUST** name a persona only when that participant has one. It **MUST NOT** bind the agent to one project path as an access limit. A chat’s **usual** project **MAY** be named as working focus; that **MUST NOT** become the long-term store of rules.
+A platform adapter **MUST** name `participant_id` and `participant_name` for this participant and which PAC to start in, then **MUST** say to read the root `AGENTS.md` and follow its start order and precedence. It **MUST** name a persona only when that participant has one. It **MUST NOT** bind the agent to one project path as an access limit. A chat’s **usual** project **MAY** be named as working focus; that **MUST NOT** become the long-term store of rules.
 
 Root `AGENTS.md` and each project `AGENTS.md` **MUST NOT** name specific AI platforms, tool names, or connector names. Platform practice **MUST** stay in `AGENTS.<Platform>.md`.
 
@@ -284,7 +303,7 @@ Do not copy a live `USER.md` into a public repository.
 
 `BINDING.md` **MUST** use the whole-PAC model (`Projects: any under projects.root`). It is start notes, not an access-control list. Formal per-project binding is not required. The projects folder name comes from `pac.manifest.yaml` `projects.root` (default `Projects/`).
 
-At most one agent per persona per deployment. All agents joined through the same shared storage root form one deployment. A persona **MAY** serve several projects.
+Any number of agent instances **MAY** use the same persona line. They share `Personas/<line>/` for the line definition (`SOUL.md`, `IDENTITY.md`) and use distinct `Personas/<line>/<line>.<NNN>/` folders for individual instances. A persona **MAY** serve several projects.
 
 ## 11. Persona instance `MEMORY.md` loading
 
@@ -364,12 +383,14 @@ The core spec is platform-neutral.
 
 A platform adapter (`AGENTS.<Platform>.md`) **MUST**:
 
-1. Name `participant_name` for this `participant_id` from `roster.csv`.
+1. Name `participant_id` and `participant_name` from this participant’s `roster.csv` row, so the agent can verify that row per §3.1.
 2. Name the PAC root (`pac.manifest.yaml` `root.folderName`, mounted or shared via the storage provider).
 3. Defer to root `AGENTS.md` for start order and precedence.
 4. When this participant has a persona, name that persona and name the persona’s designated `MEMORY.md` writer as that persona’s **platform binding**, not the human PAC owner.
 
 It **MUST NOT** store standing rules, file ids, or secrets.
+
+The product pointer field (instructions, description, or join command) **MUST** state `participant_id` alongside `participant_name`. It **MUST** include `Persona:` only when that participant has a persona.
 
 Each platform **MAY** provide:
 
@@ -391,7 +412,7 @@ Each `Setup/SETUP.<Platform>.md` **SHOULD** be a quick reference with this shape
 3. **Steps**, four of them:
    1. **Share or mount the workspace root** so `<share root>` is visible to the work identity.
    2. **Register a participant row** in `roster.csv` (required, owner-edited). Columns: `participant_id,participant_name,type,platform,share_identity,owner,role`.
-   3. **Configure the minimal platform adapter** (`AGENTS.<Platform>.md` and the platform’s pointer field).
+   3. **Configure the minimal platform adapter** (`AGENTS.<Platform>.md` and the platform’s pointer field). The pointer **MUST** state `participant_id` and `participant_name`, and `Persona:` only when that participant has a persona.
    4. **Verify** — in **one fresh session**, run three sequential checks in order and stop at the first failure:
       1. **Join and start chain.** Follow the start order in §6. Pass: start order is followed, including the `roster.csv` read after the `pac.manifest.yaml` rescan; precedence is root > `USER.md` > platform > project > persona; this `participant_id` is on `roster.csv`; the replace rule is archive-before-replace (§13 rule 3).
       2. **Persona and project context.** Confirm persona files (if any) and summarize `<projects.root>/<project>/` (including key facts from `project.yaml`) and the git repository named in `project.yaml` `repo`. If `repo` is `null`, say so; if the repository cannot be accessed, report the exact reason rather than guessing.

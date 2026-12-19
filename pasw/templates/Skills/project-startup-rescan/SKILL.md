@@ -4,9 +4,9 @@ description: "Load the shared workspace context chain at the start of a session 
 license: Apache-2.0
 metadata:
   portability: core
-  platforms: example-bot, cursor
+  platforms: example-bot, grokbuild
   scope: global
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Project startup rescan

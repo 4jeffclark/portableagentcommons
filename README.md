@@ -98,7 +98,7 @@ Copy [`pasw/templates/`](pasw/templates/) to a new shared storage root (cloud dr
 
 1. Set `pac.manifest.yaml` `root.folderName` to the storage-root display name. Set `projects.root` if the projects folder is not `Projects/`.
 2. Fill `roster.csv` (owner + agent participants). Look up identities by `participant_id`, never by hardcoded accounts.
-3. Copy `AGENTS.platform.template.md` and `Setup/SETUP.platform.template.md` for each product that will join, or keep the starter `AGENTS.Cursor.md` / `AGENTS.example-bot.md` files and rename them.
+3. Copy `AGENTS.platform.template.md` and `Setup/SETUP.platform.template.md` for each product that will join, or keep the starter `AGENTS.GrokBuild.md` / `AGENTS.example-bot.md` files and rename them.
 4. Name the skill sync owner in `Setup/SYNC-LOG.md`.
 5. Validate:
 

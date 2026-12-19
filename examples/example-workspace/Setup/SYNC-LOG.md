@@ -1,6 +1,6 @@
 # Sync log
 
-Designated skill sync owner (`participant_id`): `example-bot.001.example`
+Designated skill sync owner (`participant_id`): `owner-example.example-bot`
 
 Only that participant syncs skills and writes this file. Other agents propose changes; they do not apply them.
 

@@ -11,14 +11,18 @@ from __future__ import annotations
 
 import argparse
 import copy
-import csv
 import hashlib
 import json
 import os
 import re
+import sys
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+from roster import validate_roster_file  # noqa: E402
+
 PASW_DIR = SCRIPT_DIR.parent
 COMMONS_ROOT = PASW_DIR.parent
 TEMPLATES = PASW_DIR / "templates"
@@ -26,6 +30,7 @@ SCHEMAS = PASW_DIR / "schemas"
 
 PACK_SCHEMA = SCHEMAS / "pac.manifest.schema.json"
 PROJECT_SCHEMA = SCHEMAS / "project.schema.json"
+ROSTER_SCHEMA = SCHEMAS / "roster.schema.json"
 
 DEFAULT_PROJECTS_ROOT = "Projects"
 
@@ -37,12 +42,12 @@ REQUIRED_TEMPLATE_FILES = [
     TEMPLATES / "USER.md",
     TEMPLATES / "AGENTS.platform.template.md",
     TEMPLATES / "AGENTS.example-bot.md",
-    TEMPLATES / "AGENTS.Cursor.md",
+    TEMPLATES / "AGENTS.GrokBuild.md",
     TEMPLATES / "Archive" / "README.md",
     TEMPLATES / "Skills" / "README.md",
     TEMPLATES / "Skills" / "Archive" / ".gitkeep",
     TEMPLATES / "Skills" / "project-startup-rescan" / "SKILL.md",
-    TEMPLATES / "Skills" / "project-startup-rescan" / "references" / "platform-cursor.md",
+    TEMPLATES / "Skills" / "project-startup-rescan" / "references" / "platform-grokbuild.md",
     TEMPLATES / "Skills" / "project-startup-rescan" / "references" / "platform-example-bot.md",
     TEMPLATES / "Projects" / "example-project" / "project.yaml",
     TEMPLATES / "Projects" / "example-project" / "AGENTS.md",
@@ -64,31 +69,12 @@ REQUIRED_TEMPLATE_FILES = [
     TEMPLATES / "Templates" / "project.yaml",
     TEMPLATES / "Setup" / "SETUP.platform.template.md",
     TEMPLATES / "Setup" / "SETUP.example-bot.md",
-    TEMPLATES / "Setup" / "SETUP.Cursor.md",
+    TEMPLATES / "Setup" / "SETUP.GrokBuild.md",
     TEMPLATES / "Setup" / "SYNC-LOG.md",
 ]
 
 FORBIDDEN_TEMPLATE_FILES = [
     TEMPLATES / "Personas" / "example-persona" / "AGENTS.md",
-]
-
-ROSTER_REQUIRED_COLUMNS = [
-    "participant_id",
-    "participant_name",
-    "type",
-    "platform",
-    "share_identity",
-    "owner",
-    "role",
-]
-
-ROSTER_REQUIRED_NONEMPTY = [
-    "participant_id",
-    "participant_name",
-    "type",
-    "platform",
-    "share_identity",
-    "role",
 ]
 
 LEAKAGE_SCAN_ROOTS = [COMMONS_ROOT]
@@ -98,7 +84,6 @@ LEAKAGE_NEEDLES = [
     re.compile(r"myfirstprojects\.pac", re.IGNORECASE),
     re.compile(r"AgentsProjectsShare", re.IGNORECASE),
     re.compile(r"openagentworkbench", re.IGNORECASE),
-    re.compile(r"teamfoundry", re.IGNORECASE),
     re.compile(r"grokbot\.001\.alfred", re.IGNORECASE),
     re.compile(r"alfred\.001", re.IGNORECASE),
     re.compile(r"\bNagsHeader\b"),
@@ -225,61 +210,55 @@ def validate_json_file(path: Path, validator, label: str) -> list[str]:
     return errors
 
 
-def validate_roster_file(path: Path, *, min_rows: int = 1) -> list[str]:
+MD_LINK_RE = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+MD_FENCE_RE = re.compile(r"```.*?```", re.DOTALL)
+SKIP_LINK_PREFIXES = ("http://", "https://", "mailto:", "ftp://")
+LINK_SKIP_DIRS = SKIP_DIRS | {"node_modules"}
+
+
+def _markdown_without_fences(text: str) -> str:
+    return MD_FENCE_RE.sub("", text)
+
+
+def validate_markdown_links() -> list[str]:
     errors: list[str] = []
-    if not path.is_file():
-        return [f"{path}: missing roster.csv"]
-    with path.open(encoding="utf-8", newline="") as fh:
-        reader = csv.DictReader(fh)
-        if reader.fieldnames is None:
-            return [f"{path}: missing header row"]
-        headers = list(reader.fieldnames)
-        rows = list(reader)
-    if headers != ROSTER_REQUIRED_COLUMNS:
-        errors.append(
-            f"{path}: header must be exactly {ROSTER_REQUIRED_COLUMNS}, got {headers}"
-        )
-    if len(rows) < min_rows:
-        errors.append(f"{path}: need at least {min_rows} data row(s)")
+    for path in _iter_files(COMMONS_ROOT):
+        if path.suffix.lower() != ".md":
+            continue
+        if any(part in LINK_SKIP_DIRS for part in path.parts):
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        body = _markdown_without_fences(text)
+        rel = path.relative_to(COMMONS_ROOT)
+        for match in MD_LINK_RE.finditer(body):
+            target = match.group(2).strip()
+            if not target or target.startswith(SKIP_LINK_PREFIXES) or target.startswith("#"):
+                continue
+            dest = target.split("#", 1)[0]
+            if not dest:
+                continue
+            resolved = (path.parent / dest).resolve()
+            try:
+                resolved.relative_to(COMMONS_ROOT.resolve())
+            except ValueError:
+                continue
+            if not resolved.exists():
+                errors.append(f"{rel}: broken link {target}")
+    return errors
 
-    ids: list[str] = []
-    for i, row in enumerate(rows, start=2):
-        for col in ROSTER_REQUIRED_NONEMPTY:
-            if not (row.get(col) or "").strip():
-                errors.append(f"{path}: line {i}: {col} is empty")
-        pid = (row.get("participant_id") or "").strip()
-        if pid:
-            ids.append(pid)
 
-    seen: set[str] = set()
-    for i, pid in enumerate(ids):
-        if pid in seen:
-            errors.append(f"{path}: duplicate participant_id {pid!r}")
-        seen.add(pid)
-    id_set = set(ids)
-
-    human_owners: list[str] = []
-    for i, row in enumerate(rows, start=2):
-        typ = (row.get("type") or "").strip()
-        pid = (row.get("participant_id") or "").strip()
-        owner = (row.get("owner") or "").strip()
-        if typ == "Human" and (not owner or owner == pid):
-            human_owners.append(pid)
-        if not owner:
-            if typ != "Human":
-                errors.append(
-                    f"{path}: line {i}: empty owner is only allowed on a Human PAC owner row"
-                )
-        elif owner not in id_set:
-            errors.append(
-                f"{path}: line {i}: owner {owner!r} is not a participant_id in this roster"
-            )
-
-    if not human_owners:
-        errors.append(
-            f"{path}: need at least one Human owner row "
-            "(type Human with empty owner, or owner equal to participant_id)"
-        )
+def validate_roster_schema_file(Draft202012Validator) -> list[str]:
+    errors: list[str] = []
+    if not ROSTER_SCHEMA.is_file():
+        return [f"missing required schema: {ROSTER_SCHEMA.relative_to(COMMONS_ROOT)}"]
+    try:
+        schema = json.loads(ROSTER_SCHEMA.read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(schema)
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"{ROSTER_SCHEMA}: {exc}")
     return errors
 
 
@@ -426,6 +405,10 @@ def validate_required_files() -> list[str]:
             errors.append(
                 f"forbidden template file present: {path.relative_to(COMMONS_ROOT)}"
             )
+    if not ROSTER_SCHEMA.is_file():
+        errors.append(
+            f"missing required schema: {ROSTER_SCHEMA.relative_to(COMMONS_ROOT)}"
+        )
     return errors
 
 
@@ -680,11 +663,13 @@ def main(argv: list[str] | None = None) -> int:
 
     if kit_mode:
         errors.extend(validate_required_files())
+        errors.extend(validate_roster_schema_file(Draft202012Validator))
         errors.extend(validate_leakage())
         errors.extend(validate_archive_index(yaml, Draft202012Validator))
         errors.extend(validate_hello_world_pabs_copies())
         errors.extend(validate_hello_world_sync_log_hash())
         errors.extend(validate_kit_example_drift())
+        errors.extend(validate_markdown_links())
 
     errors.extend(
         validate_workspace(
@@ -700,7 +685,7 @@ def main(argv: list[str] | None = None) -> int:
     if kit_mode:
         print(
             "OK: PASW templates, schemas, roster, required files, leakage, "
-            "archive index, hello-world hashes, and kit-example drift"
+            "archive index, hello-world hashes, kit-example drift, and links"
         )
     else:
         print(f"OK: PASW workspace {workspace}")

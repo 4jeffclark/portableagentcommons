@@ -2,7 +2,9 @@
 
 Files in this directory are **informative** platform and storage bindings. They are not part of the normative core spec ([`../SPEC.md`](../SPEC.md)).
 
-A platform adapter names `participant_name` and the PAC root, then defers to root `AGENTS.md`. It names a persona only when that participant has one. Identities **MUST** be resolved from `roster.csv` by `participant_id` (`platform` is not a unique lookup key). The share root **MUST** be read from `pac.manifest.yaml` `root.folderName`. The projects folder **MUST** be read from `pac.manifest.yaml` `projects.root` (default `Projects/`).
+A platform adapter names `participant_id` and `participant_name` and the PAC root, then defers to root `AGENTS.md`. It names a persona only when that participant has one. Identities **MUST** be resolved from `roster.csv` by `participant_id` (`platform` is not a unique lookup key). The share root **MUST** be read from `pac.manifest.yaml` `root.folderName`. The projects folder **MUST** be read from `pac.manifest.yaml` `projects.root` (default `Projects/`).
+
+The product pointer field **MUST** state `participant_id` alongside `participant_name` so the agent can verify its own `roster.csv` row per [`../SPEC.md`](../SPEC.md) §3.1. Include `Persona:` only when that participant has a persona.
 
 ## Platform adapters
 
@@ -10,9 +12,9 @@ Read a **platform adapter** to connect a client to a PASW workspace, or to autho
 
 | File | Product | Pointer | `participant_id` shape |
 | --- | --- | --- | --- |
-| [`cursor.md`](cursor.md) | Cursor | `/join-pac` command | single-row `cursor.desktop` |
-| [`grok-bot.md`](grok-bot.md) | Grok Bot | Bot profile description | `grokbot.<inst>.<name>` |
-| [`grok-web.md`](grok-web.md) | Grok web | Project Instructions | per-project `grok.<Project>` |
+| [`grokbot.md`](grokbot.md) | Grok Bot | Bot profile description | `<owner>.grokbot` or `<owner>.grokbot.<instance>` |
+| [`grokbuild.md`](grokbuild.md) | Grok Build (formerly Cursor) | `/join-pac` command | `<owner>.grokbuild` |
+| [`grokweb.md`](grokweb.md) | Grok web | Project Instructions | `<owner>.grokweb` |
 
 ## Storage bindings
 

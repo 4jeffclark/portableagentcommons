@@ -30,9 +30,9 @@ platforms:
   - id: example-bot
     adapter: AGENTS.example-bot.md
     setup: Setup/SETUP.example-bot.md
-  - id: cursor
-    adapter: AGENTS.Cursor.md
-    setup: Setup/SETUP.Cursor.md
+  - id: grokbuild
+    adapter: AGENTS.GrokBuild.md
+    setup: Setup/SETUP.GrokBuild.md
 
 personas:
   rules: Personas/AGENTS.md
@@ -59,7 +59,7 @@ behaviors:
   library: Skills
   format: agentskills.io skills and PABS packs ({packId}.pabs/)
   items:
-    - {id: project-startup-rescan, kind: skill, path: Skills/project-startup-rescan, version: "1.1", scope: global}
+    - {id: project-startup-rescan, kind: skill, path: Skills/project-startup-rescan, version: "1.2", scope: global}
     - {id: hello-world, kind: pabs-pack, path: Skills/hello-world.pabs, version: "1.0.0", scope: global}
 
 archive:

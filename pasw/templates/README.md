@@ -17,10 +17,10 @@ Suggested root after copy:
 ├── AGENTS.md
 ├── USER.md
 ├── AGENTS.example-bot.md
-├── AGENTS.Cursor.md
+├── AGENTS.GrokBuild.md
 ├── AGENTS.<Platform>.md      ← from AGENTS.platform.template.md for any extra product
 ├── Setup/SETUP.example-bot.md
-├── Setup/SETUP.Cursor.md
+├── Setup/SETUP.GrokBuild.md
 ├── Setup/SETUP.<Platform>.md ← from Setup/SETUP.platform.template.md
 ├── Setup/SYNC-LOG.md
 ├── Archive/
@@ -38,8 +38,8 @@ Suggested root after copy:
 
 ## Fill identity files
 
-1. **`pac.manifest.yaml`** — set `root.folderName` to the storage-root display name. Set `projects.root` if the projects folder is not `Projects/`. `platforms[]` is already seeded for `example-bot` and `cursor`; rename or add entries when you rename adapters. Update `projects.items` and `personas.lines` if you rename the starter project or persona.
-2. **`roster.csv`** — keep the exact seven-column header. Replace the placeholder rows with the owner and each agent participant. Look up rows by `participant_id`. The Human owner row has an empty `owner` column. Do not add `persona_line`, `instance_id`, `status`, `notes`, or `project` columns.
+1. **`pac.manifest.yaml`** — set `root.folderName` to the storage-root display name. Set `projects.root` if the projects folder is not `Projects/`. `platforms[]` is already seeded for `example-bot` and `grokbuild`; rename or add entries when you rename adapters. Update `projects.items` and `personas.lines` if you rename the starter project or persona.
+2. **`roster.csv`** — keep the exact seven-column header. Replace the placeholder rows with the owner and each agent participant. Look up rows by `participant_id`. Human ids are one segment (`owner-example`). Agent ids are `<owner>.<platform>` or `<owner>.<platform>.<instance>`. The Human owner row has an empty `owner` column. Do not add `persona_line`, `instance_id`, `status`, `notes`, or `project` columns.
 3. **`USER.md`** — owner name, timezone, preferences. Keep private facts in project folders.
 4. **`Personas/example-persona/`** — rename the line folder and instance id if you use a different persona. Edit `SOUL.md` and `IDENTITY.md`. Keep `Archive/` and the instance `memory/` folder. Do not add `AGENTS.md` under a line or instance folder.
 5. **`Projects/example-project/`** — rename for a real project; set `project.yaml` `id`, `title`, `path`, `repo` (`owner/repo` slug, `https://` URL, or `null`). Keep `Archive/`. Read project `MEMORY.md` after that project’s `AGENTS.md` when it is present.
@@ -47,7 +47,7 @@ Suggested root after copy:
 
 ## Onboard a platform
 
-The starter kit already includes `AGENTS.example-bot.md`, `AGENTS.Cursor.md`, and the matching `Setup/SETUP.*.md` files. For each additional product that will join this PAC:
+The starter kit already includes `AGENTS.example-bot.md`, `AGENTS.GrokBuild.md`, and the matching `Setup/SETUP.*.md` files. For each additional product that will join this PAC:
 
 1. Copy `AGENTS.platform.template.md` to `AGENTS.<Platform>.md` at the storage root.
 2. Copy `Setup/SETUP.platform.template.md` to `Setup/SETUP.<Platform>.md`.

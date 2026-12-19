@@ -23,7 +23,9 @@ jobs:
           set -euo pipefail
           mapfile -t files < <(find examples -name '*.pabs.yaml' | sort)
           python pabs/standard/validate-manifests.py "${files[@]}"
-      - name: Validate PASW templates, schemas, leakage, hashes, archive index, and kit-example drift
+      - name: PASW roster grammar unit tests
+        run: python -m unittest discover -s pasw/tests -q
+      - name: Validate PASW templates, schemas, leakage, hashes, archive index, kit-example drift, and links
         run: python pasw/scripts/validate-pasw.py
       - name: Validate filled PASW example workspace
         run: python pasw/scripts/validate-pasw.py examples/example-workspace
