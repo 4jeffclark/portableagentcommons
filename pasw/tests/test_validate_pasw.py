@@ -357,6 +357,17 @@ class NegativeMustTests(unittest.TestCase):
             path.write_text(path.read_text(encoding="utf-8") + "\nGrok Build\n", encoding="utf-8")
             self._assert_fails(workspace, "must not name specific AI platform Grok Build")
 
+    def test_root_agents_names_gemini(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            path = workspace / "AGENTS.md"
+            path.write_text(path.read_text(encoding="utf-8") + "\nGemini\n", encoding="utf-8")
+            self._assert_fails(workspace, "must not name specific AI platform Gemini")
+
+    def test_root_agents_forbidden_platforms_include_gemini(self) -> None:
+        names = [name for name, _ in validate_pasw.ROOT_AGENTS_FORBIDDEN_PLATFORMS]
+        self.assertIn("Gemini", names)
+
     def test_root_agents_missing_precedence(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             workspace = self._copy_kit(tmp)

@@ -15,6 +15,7 @@ Read a **platform adapter** to connect a client to a PASW workspace, or to autho
 | [`grokbot.md`](grokbot.md) | Grok Bot | Bot profile description | `<owner>.grokbot` or `<owner>.grokbot.<instance>` |
 | [`grokbuild.md`](grokbuild.md) | Grok Build | `/join-pac <pac-location> <participant_id> [project]` | `<owner>.grokbuild` |
 | [`grokweb.md`](grokweb.md) | Grok web | Project Instructions | `<owner>.grokweb` |
+| [`geminiweb.md`](geminiweb.md) | Gemini web | Gem / Project Instructions | `<owner>.geminiweb` |
 
 ## Storage bindings
 

@@ -139,6 +139,7 @@ ROOT_AGENTS_FORBIDDEN_PLATFORMS = [
     ("Grok Build", re.compile(r"\bGrok Build\b", re.I)),
     ("Claude", re.compile(r"\bClaude\b")),
     ("ChatGPT", re.compile(r"\bChatGPT\b", re.I)),
+    ("Gemini", re.compile(r"\bGemini\b")),
 ]
 
 SKILL_VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+$")

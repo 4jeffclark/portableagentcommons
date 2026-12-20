@@ -42,7 +42,7 @@
         },
         "platform": {
           "$ref": "#/$defs/segment",
-          "description": "Recommended: human, grokbot, grokbuild, grokweb, teamfoundry."
+          "description": "Recommended: human, grokbot, grokbuild, grokweb, geminiweb, teamfoundry."
         },
         "share_identity": {
           "type": "string",

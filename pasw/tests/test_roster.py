@@ -77,6 +77,15 @@ GROKWEB = _row(
     "owner-example",
     "Project chat",
 )
+GEMINIWEB = _row(
+    "owner-example.geminiweb",
+    "Gemini Web",
+    "Agent",
+    "geminiweb",
+    "owner@example.com",
+    "owner-example",
+    "Project chat",
+)
 
 
 def _errors(rows: list[dict[str, str]], *, min_rows: int = 1) -> list[str]:
@@ -157,7 +166,9 @@ class ValidRosterTests(unittest.TestCase):
             "owner-example",
             "Line Morgan instance 002",
         )
-        errors = _errors([HUMAN, jane, GROKBUILD, GROKWEB, bot_a, bot_b, tf1, tf2])
+        errors = _errors(
+            [HUMAN, jane, GROKBUILD, GROKWEB, GEMINIWEB, bot_a, bot_b, tf1, tf2]
+        )
         self.assertEqual(errors, [])
 
     def test_mixed_two_and_three_segment_ids_on_same_platform(self) -> None:
@@ -193,6 +204,15 @@ class ValidRosterTests(unittest.TestCase):
             "Desktop agent",
         )
         errors = _errors([HUMAN, named])
+        self.assertEqual(errors, [])
+
+    def test_geminiweb_shares_pac_owner_share_identity(self) -> None:
+        self.assertEqual(GEMINIWEB["share_identity"], HUMAN["share_identity"])
+        self.assertEqual(GEMINIWEB["share_identity"], "owner@example.com")
+        self.assertEqual(GEMINIWEB["participant_id"], "owner-example.geminiweb")
+        self.assertEqual(GEMINIWEB["platform"], "geminiweb")
+        self.assertEqual(GEMINIWEB["type"], "Agent")
+        errors = _errors([HUMAN, GEMINIWEB])
         self.assertEqual(errors, [])
 
 
