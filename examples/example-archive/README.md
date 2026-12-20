@@ -8,6 +8,6 @@ Unpacked PAC archive. A live archive file would be `.pac.zip`, `.pac.gz`, or `.p
 | `hello-world.pabs/` | PABS pack instance |
 | `example-workspace.pasw/` | Packed PASW workspace instance |
 
-The packed workspace folder uses the `.pasw` suffix. The same workspace, when live, uses storage-root display name `example-workspace.pac` (`root.folderName` inside that tree). Those are different forms of one workspace.
+The packed workspace folder uses the `.pasw` suffix. The same workspace, when live, uses storage-root display name `example-workspace.pac`. Those are different forms of one workspace. Workspace display name is `pac.manifest.yaml` `name`.
 
 Archive spec: [`../../SPEC.md`](../../SPEC.md).

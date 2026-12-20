@@ -10,28 +10,28 @@ This file is an informative platform reference for connecting **Grok web** to a 
 
 Grok web reaches the share through the **signed-in storage connector** as the `share_identity` on its `roster.csv` row. Confirm `<share root>` is visible as that work identity before pasting Instructions.
 
-Resolve this client from `roster.csv` by `participant_id`. Grok web uses **one row per owner** by default (illustrative id `owner-example.grokweb`; `type=Agent`, `platform=grokweb`) — two segments because that owner has a single participant on this platform. Do not mint a per-project id. Add a third `<instance>` segment only when the same owner has multiple distinct Grok web participants. Never look up that row by `platform` alone. `roster.csv` is owner-edited, and every participant may use every project.
+Resolve this client from `roster.csv` by `participant_id`. Grok web uses **one row per owner** by default (illustrative id `owner-example.grokweb`; `type=Agent`, `platform=grokweb`) — two segments for a singleton. Do not mint a per-project id. A named or additional Grok web participant uses a third `<instance>` segment. Once assigned, that `participant_id` is never renamed. Never look up that row by `platform` alone. `roster.csv` is PAC Owner-edited, and every participant may use every project.
 
-Share root: `pac.manifest.yaml` `root.folderName` (written `<share root>` below).
+Share root: the folder that contains `pac.manifest.yaml` (written `<share root>` below).
 Projects folder: `pac.manifest.yaml` `projects.root` (default `Projects/`).
 
 ### Install the pointer
 
-The project **Instructions** field is a short adapter only. Agents cannot edit it; they propose text and the owner pastes it. The field holds no rules. It **MUST** state `participant_id` alongside `participant_name`. Include `Persona:` only when this participant has a persona.
+The project **Instructions** field is a short adapter only. Agents cannot edit it; they propose text and the PAC Owner pastes it. The field holds no rules. It **MUST** state `participant_id`. Include `Persona: <line>` only when this participant has a persona.
 
 Placeholders:
 
 - `<participant_id>` = this participant’s `participant_id` in `roster.csv`.
 - `<Name>` = this participant’s `participant_name` in `roster.csv`.
-- `<share root>` = `pac.manifest.yaml` `root.folderName`.
+- `<share root>` = the folder that contains `pac.manifest.yaml`.
 - `<projects.root>` = `pac.manifest.yaml` `projects.root` (default `Projects/`).
-- `<project>` = working focus (path under `projects.root` or a `projects.items[]` id). It is **not** an access limit.
-- Name a persona only when this participant has one.
+- `<project>` = working focus (path under `projects.root`). It is **not** an access limit.
+- Name `Persona: <line>` only when this participant has a persona.
 
 Paste **with a persona**:
 
 ```text
-participant_id: <participant_id>. Participant: <Name>. Persona: <PersonaName>. Project: <share root>/<projects.root>/<project>. Before anything else, use the signed-in storage connector as roster share_identity for this participant_id to rescan the shared folder <share root>, read roster.csv, confirm this participant_id, read AGENTS.md at its root, and follow its start order and precedence. This field holds no rules.
+participant_id: <participant_id>. Participant: <Name>. Persona: <line>. Project: <share root>/<projects.root>/<project>. Before anything else, use the signed-in storage connector as roster share_identity for this participant_id to rescan the shared folder <share root>, read roster.csv, confirm this participant_id, read AGENTS.md at its root, and follow its start order and precedence. Instance state: Personas/<line>/<participant_id>/. This field holds no rules.
 ```
 
 Paste **without a persona** (no `Persona:` sentence):
@@ -46,9 +46,9 @@ The path names this chat’s usual project. It must not become the long-term sto
 
 In **one fresh session** of this Grok project, run these three checks in order. Stop at the first failure. Substitute values from `pac.manifest.yaml` and `roster.csv` before pasting.
 
-- **Start chain.** Rescan from `pac.manifest.yaml`, then `roster.csv` → root `AGENTS.md` → `USER.md` → `AGENTS.GrokWeb.md` → persona files (if any) → project `AGENTS.md` → project `MEMORY.md` if present. Precedence is root > `USER.md` > platform > project > persona. This `participant_id` is on `roster.csv`. The replace rule is archive-before-replace (`<Basename>_<YYYY-MM-DD>_<note>.<ext>` in `Archive/`, move first, report duplicates as open until trashed, no `_ToTrash`).
-- **Persona and project context.** Confirm persona files (if any) and summarize `<projects.root>/<project>/` including `project.yaml`. State the exact `repo` value (`null` if unset). If a named repository cannot be accessed, report the exact reason rather than guessing. Working focus is not an access wall.
-- **Reversible write and cleanup.** Create `smoke-test_grokweb_<YYYY-MM-DD>.md` in `<share root>/Archive` with a one-line “safe to trash” message, then trash it (owner trashes if refused). Without editing the live file, copy `AGENTS.GrokWeb.md` into `Archive/` as `AGENTS.GrokWeb_<YYYY-MM-DD>_smoke_test.md` and trash the copy. State the rule 3 fallback: copy the original into `Archive/` with the dated name, write the replacement as a new file, trash the old original once the owner approves (or ask the owner to trash it by exact name and path), and report the duplicate as open until it is trashed.
+- **Start chain.** Rescan from `pac.manifest.yaml`, then `roster.csv` → root `AGENTS.md` → `USER.md` → `AGENTS.GrokWeb.md` if it exists → persona files (if any) → project `AGENTS.md` → project `MEMORY.md` if present. Precedence is root > `USER.md` > platform > project > persona. This `participant_id` is on `roster.csv`. The replace rule is archive-before-replace (`<Basename>_<YYYY-MM-DD>_<note>.<ext>` in `Archive/`, move first, report duplicates as open until trashed, no `_ToTrash`).
+- **Persona and project context.** Confirm persona files (if any) at `Personas/<line>/<participant_id>/` and summarize `<projects.root>/<project>/` including `project.yaml`. State the exact `repo` value (`null` if unset). If a named repository cannot be accessed, report the exact reason rather than guessing. Working focus is not an access wall.
+- **Reversible write and cleanup.** Create `smoke-test_grokweb_<YYYY-MM-DD>.md` in `<share root>/Archive` with a one-line “safe to trash” message, then trash it (PAC Owner trashes if refused). Without editing the live file, copy a root file into `Archive/` with a dated name and trash the copy. State the rule 3 fallback: copy the original into `Archive/` with the dated name, write the replacement as a new file, trash the old original once the PAC Owner approves (or ask the PAC Owner to trash it by exact name and path), and report the duplicate as open until it is trashed.
 
 ### Platform-specific rules and gotchas
 
@@ -57,9 +57,9 @@ In **one fresh session** of this Grok project, run these three checks in order. 
 
 ## Workspace files to create
 
-Owners bootstrapping a **new** workspace create these two files from [`../templates/`](../templates/). Operators joining an existing workspace skip this section.
+PAC Owners bootstrapping a **new** workspace create these files from [`../templates/`](../templates/). Operators joining an existing workspace skip this section.
 
 | Workspace file | Create from |
 | --- | --- |
-| `AGENTS.GrokWeb.md` | Copy [`../templates/AGENTS.platform.template.md`](../templates/AGENTS.platform.template.md) and fold in the platform rules above. |
+| `AGENTS.GrokWeb.md` | Create only if this platform has PAC-level tool or connector constraints. Copy [`../templates/AGENTS.platform.template.md`](../templates/AGENTS.platform.template.md). Do not put `participant_id` or standing rules in that file. |
 | `Setup/SETUP.GrokWeb.md` | Copy [`../templates/Setup/SETUP.platform.template.md`](../templates/Setup/SETUP.platform.template.md) and plug in the pointer and verification steps above. |

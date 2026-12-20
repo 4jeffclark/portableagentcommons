@@ -6,14 +6,14 @@ This file is an informative storage binding for connecting a PASW workspace to *
 
 ## Shared-folder model
 
-- The PAC is a **Google Drive folder** whose display name is `pac.manifest.yaml` `root.folderName` (for example `acme-projects.pac`). That display name is a folder, not a `.pac` archive file.
+- The PAC is a **Google Drive folder** (for example `acme-projects.pac`). That display name is a folder, not a `.pac` archive file. The storage root is the folder that contains `pac.manifest.yaml`.
 - Access is **sharing that folder** with each participant’s `share_identity` from `roster.csv`.
 - Agents work **as that work identity**. The share is the only work tree; agents must not write PASW files to the work account’s own Drive root.
 - Exact Drive roles (viewer / commenter / editor / manager) are owner-chosen ACLs. Do not copy live account identifiers into a public repository.
 
 ## Owner-only trash
 
-Trashing a file owned by the roster owner is refused for a work account regardless of OAuth scope. That is Google Drive’s owner-only rule. When a connector refuses trash, report the exact error and ask the owner to trash the file by exact name and path, per root archive-before-replace (try move first; if refused, copy to `Archive/`, write the replacement, leave the duplicate open until the owner trashes it).
+Trashing a file owned by the roster owner is refused for a work account regardless of OAuth scope. That is Google Drive’s owner-only rule. When a connector refuses trash, report the exact error and ask the PAC Owner to trash the file by exact name and path, per root archive-before-replace (try move first; if refused, copy to `Archive/`, write the replacement, leave the duplicate open until the owner trashes it).
 
 Related: some Drive plugins can create and copy in a shared folder but refuse to trash shared files because they cannot prompt the user to approve trash. Treat that as the same fallback, not as a new PAC rule.
 
@@ -31,6 +31,6 @@ Some products that share **one** Google OAuth grant can overwrite that grant wit
 
 **Recovery (typical):** reconnect Google Drive from a client that requests full Drive access, using a forced re-auth (`force_reauth: true` or the product’s equivalent). Afterwards, avoid re-authorizing Drive from the client that installed the narrower scope.
 
-Until recovered, use the root archive-before-replace fallback: try the move first; if it fails, copy to `Archive/`, write the new version, and ask the owner to trash the old file by name.
+Until recovered, use the root archive-before-replace fallback: try the move first; if it fails, copy to `Archive/`, write the new version, and ask the PAC Owner to trash the old file by name.
 
 Do not treat the downgrade as a permanent PASW limit.

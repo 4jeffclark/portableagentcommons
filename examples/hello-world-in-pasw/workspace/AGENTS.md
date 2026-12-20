@@ -4,7 +4,7 @@ Common contract for every agent and human on this PAC. This file names no AI pla
 
 **Precedence:** root (this file) > `USER.md` directives > platform (`AGENTS.<Platform>.md`) > project > persona.
 
-Persona files control voice and style only. They never override this file, `USER.md` approval gates, or project rules.
+Persona files control voice and style only. They never override this file, `USER.md` additional gates, or project rules.
 
 ## How agents should start
 
@@ -12,22 +12,32 @@ Persona files control voice and style only. They never override this file, `USER
 2. Read `roster.csv`. Look up this participant by `participant_id`. If that id is not on the roster, stop: you are not a member of this PAC. Every project here is open to every participant on the roster; persona, role, and the request decide which projects to work in.
 3. Read this `AGENTS.md`, then `USER.md`.
 4. Read the matching `AGENTS.<Platform>.md` if it exists.
-5. If you have a persona: read `Personas/AGENTS.md`, then the line `Personas/<line>/SOUL.md` → `IDENTITY.md`, then the instance `Personas/<line>/<line>.<NNN>/MEMORY.md` (only in 1:1 chats and routines; never group rooms; this skip rule does not apply to project `MEMORY.md`) → `memory/` for today and yesterday (`memory/YYYY-MM-DD.<platform>.md`, all platforms). Read `REQUISITIONS.md` when that persona takes a work queue.
-6. For each project you work in, read that project-root `AGENTS.md` (if present), then that project’s `MEMORY.md` if present, and note skills in `Skills/` whose scope covers this persona line or those projects. If `project.yaml` `sensitivity` is `private`, keep facts from that project inside that folder.
+5. If you have a persona: read `Personas/AGENTS.md`, then the line `Personas/<line>/SOUL.md` → `IDENTITY.md`, then the instance `Personas/<line>/<participant_id>/MEMORY.md` (only in 1:1 chats and routines; never group rooms; this skip rule does not apply to project `MEMORY.md`) → `memory/` for today and yesterday (`memory/YYYY-MM-DD.md`). Read `REQUISITIONS.md` when that persona takes a work queue.
+6. For each project you work in, read that project-root `AGENTS.md` (if present), then that project’s `MEMORY.md` if present, and note skills in `Skills/` whose scope covers this persona line or those projects. If `project.yaml` `sensitivity` is `private`, keep facts from that project inside that folder. That is an agent-behavior rule, not an access wall.
 7. Apply precedence, then do the requested work.
 
 ## Shared work patterns
 
 1. **Rescan every session** — live storage-root state is source of truth.
 2. **Workspace boundary** — project files only under the folder named by `pac.manifest.yaml` `projects.root` (default `Projects/`). Container folders group projects and have no `AGENTS.md` of their own.
-3. **Archive-before-replace** — before replacing a live file, archive it into the unit’s `Archive/` as `<Basename>_<YYYY-MM-DD>_<note>.<ext>`. Nested files prefix the sub-path joined with `_`. `Archive/` exists only at a unit root (this storage root, `Skills/`, each `Personas/<line>/`, each project root). Try a **move** into `Archive/` (or copy-then-update-in-place) first. If the connector refuses the move or in-place update: copy into `Archive/`, write the replacement as a **new** file at the original path, then trash the old original once the owner approves, or ask the owner to trash it by exact name and path. **Report the duplicate as open until it is trashed.** Never silently leave duplicates. Trash a prior version only with the owner’s approval. Do not use a `_ToTrash` folder or filename.
-4. **Source of truth** — common practices live in this file; platform-specific practice in `AGENTS.<Platform>.md`; project-specific practice in that project’s `AGENTS.md`. Platform UI instruction fields are short adapters only; they hold no standing rules.
-5. **Edit scope: framework vs. project requests** — acting on a **project** request: propose framework edits; do not apply them without owner permission. Acting on a **framework** request from the owner: edit the framework files that request covers without further permission. Rule 3 still applies. Framework means everything outside `projects.root`, plus each project’s `AGENTS.md`.
+3. **Archive-before-replace** — before replacing a live file, archive it into the unit’s `Archive/` as `<Basename>_<YYYY-MM-DD>_<note>.<ext>`. Nested files prefix the sub-path joined with `_`. `Archive/` exists only at a unit root (this storage root, `Skills/`, each `Personas/<line>/`, each project root). Try a **move** into `Archive/` (or copy-then-update-in-place) first. If the connector refuses the move or in-place update: copy into `Archive/`, write the replacement as a **new** file at the original path, then trash the old original once the PAC Owner approves, or ask the PAC Owner to trash it by exact name and path. **Report the duplicate as open until it is trashed.** Never silently leave duplicates. Trash a prior version only with the PAC Owner’s approval. Do not use a `_ToTrash` folder or filename.
+4. **Source of truth** — common practices live in this file; optional platform-specific constraints in `AGENTS.<Platform>.md`; project-specific practice in that project’s `AGENTS.md`. Platform UI instruction fields are short adapters only; they hold no standing rules.
+5. **Edit scope: framework vs. project requests** — acting on a **project** request: propose framework edits; do not apply them without PAC Owner permission. Acting on a **framework** request from the PAC Owner: edit the framework files that request covers without further permission. Rule 3 still applies. Framework means everything outside `projects.root`, plus each project’s `AGENTS.md`.
 6. **Precedence** — this file > `USER.md` directives > platform adapter > project `AGENTS.md` > persona.
 7. **No assumed cross-project memory** — always read the current tree.
 8. **Local / platform memory is disposable** — housekeeping only. If losing it would change how you work, write it here.
-9. **Platform neutrality** — this file and each project `AGENTS.md` name no platforms, tools, apps, or connectors, and describe no platform mechanics. Platform practice stays in `AGENTS.<Platform>.md`.
+9. **Platform neutrality** — this file and each project `AGENTS.md` name no platforms, tools, apps, or connectors, and describe no platform mechanics. Platform practice stays in `AGENTS.<Platform>.md` when that file exists.
 10. **Project sovereignty** — a project’s files describe only that project, as if no other project exists. Do not reference other projects by name or content.
+11. **Irreversible-action approval** — require explicit human approval before trashing, deleting, sending external messages, spending money, or other irreversible actions. This gate lives in this file. `USER.md` may add further gates; it is never the sole home of this gate.
+12. **PAC sovereignty** — keep each PAC’s content, files, and memory inside that PAC. Do not silently carry or reference facts across PACs. When cross-PAC context would help, offer the PAC Owner the ability to explicitly override this rule for that request, and do not apply the override unless the PAC Owner consents.
+
+## Irreversible-action approval
+
+Require explicit human approval before trashing, deleting, sending external messages, spending money, or other irreversible actions.
+
+## PAC sovereignty
+
+An agent that belongs to more than one PAC must keep each PAC’s content, files, and memory strictly inside that PAC and never silently carry or reference facts across PACs. When cross-PAC context would help, offer the PAC Owner an explicit override for that request.
 
 ## File names and formats
 
@@ -39,7 +49,9 @@ Durable text is Markdown or YAML. Native cloud office documents, if used, are li
 
 ## Access
 
-`roster.csv` is owner-maintained. Look up a participant by `participant_id`. You may use every project in this PAC. `project` is working focus, not an access wall. Only roster members work in this PAC. There is no guest role.
+`roster.csv` is PAC Owner-maintained. Look up a participant by `participant_id`. Once assigned, a `participant_id` is never renamed. You may use every project in this PAC. `project` is working focus, not an access wall. Only roster members work in this PAC. There is no guest role.
+
+This PAC has one PAC Owner: the Human row whose `owner` cell is empty and whose `role` is `PAC Owner`. `USER.md` is that person’s profile and applies PAC-wide. Collaborating humans may appear on `roster.csv` without separate profile files.
 
 ## Skills
 

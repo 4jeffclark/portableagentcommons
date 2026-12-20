@@ -5,7 +5,7 @@ Copy this directory to a new shared storage root, then replace placeholders. Aft
 ## Copy
 
 1. Copy every file in this folder onto the shared storage root (cloud drive, synced folder, local path, or git tree).
-2. Rename the storage-root display name to the value you will put in `pac.manifest.yaml` `root.folderName` (for example `acme-projects.pac`). That display name is a **folder**, not a `.pac` archive file.
+2. Rename the storage-root display name if you want a name ending in `.pac` (for example `acme-projects.pac`). That display name is a **folder**, not a `.pac` archive file. Set `pac.manifest.yaml` `name` to the workspace title.
 3. Do not commit live emails, account ids, or secrets back to a public repository.
 
 Suggested root after copy:
@@ -18,7 +18,7 @@ Suggested root after copy:
 ├── USER.md
 ├── AGENTS.example-bot.md
 ├── AGENTS.GrokBuild.md
-├── AGENTS.<Platform>.md      ← from AGENTS.platform.template.md for any extra product
+├── AGENTS.<Platform>.md      ← only if that product has PAC-level constraints
 ├── Setup/SETUP.example-bot.md
 ├── Setup/SETUP.GrokBuild.md
 ├── Setup/SETUP.<Platform>.md ← from Setup/SETUP.platform.template.md
@@ -28,7 +28,7 @@ Suggested root after copy:
 ├── Personas/example-persona/SOUL.md
 ├── Personas/example-persona/IDENTITY.md
 ├── Personas/example-persona/Archive/
-├── Personas/example-persona/example-persona.001/
+├── Personas/example-persona/owner-example.example-bot/
 ├── Skills/README.md
 ├── Skills/Archive/
 ├── Skills/project-startup-rescan/
@@ -38,22 +38,22 @@ Suggested root after copy:
 
 ## Fill identity files
 
-1. **`pac.manifest.yaml`** — set `root.folderName` to the storage-root display name. Set `projects.root` if the projects folder is not `Projects/`. `platforms[]` is already seeded for `example-bot` and `grokbuild`; rename or add entries when you rename adapters. Update `projects.items` and `personas.lines` if you rename the starter project or persona.
-2. **`roster.csv`** — keep the exact seven-column header. Replace the placeholder rows with the owner and each agent participant. Look up rows by `participant_id`. Human ids are one segment (`owner-example`). Agent ids are `<owner>.<platform>` or `<owner>.<platform>.<instance>`. The Human owner row has an empty `owner` column. Do not add `persona_line`, `instance_id`, `status`, `notes`, or `project` columns.
-3. **`USER.md`** — owner name, timezone, preferences. Keep private facts in project folders.
-4. **`Personas/example-persona/`** — rename the line folder and instance id if you use a different persona. Edit `SOUL.md` and `IDENTITY.md`. Keep `Archive/` and the instance folder (`MEMORY.md`, `memory/`). Do not add `AGENTS.md` under a line or instance folder.
-5. **`Projects/example-project/`** — rename for a real project; set `project.yaml` `id`, `title`, `path`, `repo` (`owner/repo` slug, `https://` URL, or `null`). Keep `Archive/`. Read project `MEMORY.md` after that project’s `AGENTS.md` when it is present.
+1. **`pac.manifest.yaml`** — set `name`. Set `projects.root` if the projects folder is not `Projects/`. Optional `platforms` lists platform ids used on this PAC; keep it aligned with roster agent platforms.
+2. **`roster.csv`** — keep the exact seven-column header. Replace the placeholder rows with the PAC Owner and each agent participant. Look up rows by `participant_id`. Human ids are one segment (`owner-example`). Agent ids are `<owner>.<platform>` or `<owner>.<platform>.<instance>`. Once assigned, an id is never renamed. The PAC Owner row has empty `owner` and `role` `PAC Owner`. Do not add `persona_line`, `instance_id`, `status`, `notes`, or `project` columns.
+3. **`USER.md`** — PAC Owner name, timezone, preferences, and additional gates only. Keep private facts in project folders.
+4. **`Personas/example-persona/`** — rename the line folder if you use a different persona. Instance folders are `Personas/<line>/<participant_id>/`. Edit `SOUL.md` and `IDENTITY.md`. Keep `Archive/` and the instance folder (`MEMORY.md`, `memory/`). Do not add `AGENTS.md` under a line or instance folder.
+5. **`Projects/example-project/`** — rename for a real project; set `project.yaml` `title`, `sensitivity`, `repo` (`owner/repo` slug, `https://` URL, or `null`). Keep `Archive/`. Read project `MEMORY.md` after that project’s `AGENTS.md` when it is present.
 6. **`Setup/SYNC-LOG.md`** — name the designated skill sync owner by `participant_id`. Only that participant syncs skills and writes the log.
 
 ## Onboard a platform
 
-The starter kit already includes `AGENTS.example-bot.md`, `AGENTS.GrokBuild.md`, and the matching `Setup/SETUP.*.md` files. For each additional product that will join this PAC:
+The starter kit already includes `AGENTS.example-bot.md`, `AGENTS.GrokBuild.md`, and the matching `Setup/SETUP.*.md` files. `AGENTS.<Platform>.md` is optional: create it only for PAC-level tool or connector constraints, never for participant ids or duplicated standing rules. For each additional product that will join this PAC:
 
-1. Copy `AGENTS.platform.template.md` to `AGENTS.<Platform>.md` at the storage root.
-2. Copy `Setup/SETUP.platform.template.md` to `Setup/SETUP.<Platform>.md`.
-3. Add a `platforms[]` row in `pac.manifest.yaml` with `id`, `adapter`, and `setup`.
-4. Resolve `<share root>` from `pac.manifest.yaml` `root.folderName`.
-5. Resolve owner and agent identities from `roster.csv` by `participant_id`. **Do not hardcode accounts.**
+1. Copy `Setup/SETUP.platform.template.md` to `Setup/SETUP.<Platform>.md`.
+2. Copy `AGENTS.platform.template.md` to `AGENTS.<Platform>.md` only if that product has PAC-level constraints.
+3. Add the platform id to `pac.manifest.yaml` `platforms` when that list is used.
+4. Resolve `<share root>` as the folder that contains `pac.manifest.yaml`.
+5. Resolve PAC Owner and agent identities from `roster.csv` by `participant_id`. **Do not hardcode accounts.**
 6. Walk the four steps and three verification checks in that setup guide.
 
 Informative platform notes: [`../adapters/`](../adapters/).

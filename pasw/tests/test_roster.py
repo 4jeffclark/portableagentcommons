@@ -160,6 +160,41 @@ class ValidRosterTests(unittest.TestCase):
         errors = _errors([HUMAN, jane, GROKBUILD, GROKWEB, bot_a, bot_b, tf1, tf2])
         self.assertEqual(errors, [])
 
+    def test_mixed_two_and_three_segment_ids_on_same_platform(self) -> None:
+        first = _row(
+            "owner-example.grokbot",
+            "Assistant",
+            "Agent-Team",
+            "grokbot",
+            "assistant@example.com",
+            "owner-example",
+            "Lead",
+        )
+        second = _row(
+            "owner-example.grokbot.researcher",
+            "Researcher",
+            "Agent-Team",
+            "grokbot",
+            "researcher@example.com",
+            "owner-example",
+            "Research",
+        )
+        errors = _errors([HUMAN, first, second])
+        self.assertEqual(errors, [])
+
+    def test_three_segment_singleton_is_valid(self) -> None:
+        named = _row(
+            "owner-example.grokbuild.desktop",
+            "Grok Build",
+            "Agent",
+            "grokbuild",
+            "owner@example.com",
+            "owner-example",
+            "Desktop agent",
+        )
+        errors = _errors([HUMAN, named])
+        self.assertEqual(errors, [])
+
 
 class InvalidHumanTests(unittest.TestCase):
     def test_human_must_be_one_segment(self) -> None:
@@ -175,6 +210,53 @@ class InvalidHumanTests(unittest.TestCase):
         self.assertTrue(any("must match ^[a-z0-9-]+$" in e for e in errors))
 
 
+class PacOwnerTests(unittest.TestCase):
+    def test_missing_pac_owner_fails(self) -> None:
+        collaborator = _row(
+            "jane-doe",
+            "Jane Doe",
+            "Human",
+            "human",
+            "jane@example.com",
+            "owner-example",
+            "Collaborator",
+        )
+        errors = _errors([collaborator, GROKBUILD])
+        self.assertTrue(any("exactly one PAC Owner" in e for e in errors))
+
+    def test_two_pac_owners_fail(self) -> None:
+        other = _row(
+            "other-owner",
+            "Other",
+            "Human",
+            "human",
+            "other@example.com",
+            "",
+            "PAC Owner",
+        )
+        errors = _errors([HUMAN, other, GROKBUILD])
+        self.assertTrue(any("exactly one PAC Owner" in e for e in errors))
+
+    def test_owner_equal_to_pid_is_not_pac_owner(self) -> None:
+        bad = dict(HUMAN)
+        bad["owner"] = "owner-example"
+        errors = _errors([bad, GROKBUILD])
+        self.assertTrue(any("exactly one PAC Owner" in e for e in errors))
+
+    def test_empty_owner_on_non_owner_human_fails(self) -> None:
+        jane = _row(
+            "jane-doe",
+            "Jane Doe",
+            "Human",
+            "human",
+            "jane@example.com",
+            "",
+            "Collaborator",
+        )
+        errors = _errors([HUMAN, jane, GROKBUILD])
+        self.assertTrue(any("empty owner is only allowed" in e for e in errors))
+
+
 class InvalidAgentTests(unittest.TestCase):
     def test_agent_segment1_must_equal_owner(self) -> None:
         bad = dict(GROKBUILD)
@@ -187,34 +269,6 @@ class InvalidAgentTests(unittest.TestCase):
         bad["participant_id"] = "owner-example.cursor"
         errors = _errors([HUMAN, bad])
         self.assertTrue(any("must equal platform" in e for e in errors))
-
-    def test_single_agent_must_be_two_segments(self) -> None:
-        bad = dict(GROKBUILD)
-        bad["participant_id"] = "owner-example.grokbuild.desktop"
-        errors = _errors([HUMAN, bad])
-        self.assertTrue(any("single participant" in e for e in errors))
-
-    def test_multiple_agents_must_be_three_segments(self) -> None:
-        a = _row(
-            "owner-example.grokbot",
-            "Assistant",
-            "Agent-Team",
-            "grokbot",
-            "assistant@example.com",
-            "owner-example",
-            "Lead",
-        )
-        b = _row(
-            "owner-example.grokbot.researcher",
-            "Researcher",
-            "Agent-Team",
-            "grokbot",
-            "researcher@example.com",
-            "owner-example",
-            "Research",
-        )
-        errors = _errors([HUMAN, a, b])
-        self.assertTrue(any("3 participants on platform 'grokbot'" in e or "2 participants on platform 'grokbot'" in e for e in errors))
 
     def test_duplicate_instance_token(self) -> None:
         a = _row(

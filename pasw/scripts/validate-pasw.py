@@ -5,12 +5,11 @@ Default (no args): validate the starter kit under pasw/templates, plus
 repo-level checks (archive index, hello-world folder hashes, kit-example drift).
 
 With a workspace root argument: validate that PASW instance (manifest, roster,
-project descriptors, configurable projects.root, persona AGENTS.md rule).
+project descriptors, configurable projects.root, persona instance folders).
 """
 from __future__ import annotations
 
 import argparse
-import copy
 import hashlib
 import json
 import os
@@ -21,7 +20,7 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
-from roster import validate_roster_file  # noqa: E402
+from roster import HUMAN_TYPE, validate_roster_file  # noqa: E402
 
 PASW_DIR = SCRIPT_DIR.parent
 COMMONS_ROOT = PASW_DIR.parent
@@ -33,6 +32,17 @@ PROJECT_SCHEMA = SCHEMAS / "project.schema.json"
 ROSTER_SCHEMA = SCHEMAS / "roster.schema.json"
 
 DEFAULT_PROJECTS_ROOT = "Projects"
+
+REQUIRED_ROOT_FILES = [
+    "AGENTS.md",
+    "USER.md",
+    "pac.manifest.yaml",
+    "roster.csv",
+]
+REQUIRED_ROOT_DIRS = ["Archive", "Skills"]
+
+INSTANCE_STATE_NAMES = {"MEMORY.md", "memory", "REQUISITIONS.md"}
+FORBIDDEN_INSTANCE_NAMES = {"BINDING.md", "USER.md", "AGENTS.md"}
 
 REQUIRED_TEMPLATE_FILES = [
     TEMPLATES / "README.md",
@@ -57,14 +67,14 @@ REQUIRED_TEMPLATE_FILES = [
     TEMPLATES / "Personas" / "example-persona" / "SOUL.md",
     TEMPLATES / "Personas" / "example-persona" / "IDENTITY.md",
     TEMPLATES / "Personas" / "example-persona" / "Archive" / ".gitkeep",
-    TEMPLATES / "Personas" / "example-persona" / "example-persona.001" / "MEMORY.md",
-    TEMPLATES / "Personas" / "example-persona" / "example-persona.001" / "memory" / ".gitkeep",
+    TEMPLATES / "Personas" / "example-persona" / "owner-example.example-bot" / "MEMORY.md",
+    TEMPLATES / "Personas" / "example-persona" / "owner-example.example-bot" / "memory" / ".gitkeep",
     TEMPLATES
     / "Personas"
     / "example-persona"
-    / "example-persona.001"
+    / "owner-example.example-bot"
     / "memory"
-    / "2026-01-01.example-bot.md",
+    / "2026-01-01.md",
     TEMPLATES / "Templates" / "project.yaml",
     TEMPLATES / "Setup" / "SETUP.platform.template.md",
     TEMPLATES / "Setup" / "SETUP.example-bot.md",
@@ -74,28 +84,70 @@ REQUIRED_TEMPLATE_FILES = [
 
 FORBIDDEN_TEMPLATE_FILES = [
     TEMPLATES / "Personas" / "example-persona" / "AGENTS.md",
-    TEMPLATES / "Personas" / "example-persona" / "example-persona.001" / "BINDING.md",
+    TEMPLATES / "Personas" / "example-persona" / "owner-example.example-bot" / "BINDING.md",
+    TEMPLATES / "Personas" / "example-persona" / "owner-example.example-bot" / "USER.md",
 ]
 
 LEAKAGE_SCAN_ROOTS = [COMMONS_ROOT]
 LEAKAGE_SKIP_NAMES = {"validate-pasw.py"}
-
-LEAKAGE_NEEDLES = [
-    re.compile(r"myfirstprojects\.pac", re.IGNORECASE),
-    re.compile(r"AgentsProjectsShare", re.IGNORECASE),
-    re.compile(r"openagentworkbench", re.IGNORECASE),
-    re.compile(r"grokbot\.001\.alfred", re.IGNORECASE),
-    re.compile(r"alfred\.001", re.IGNORECASE),
-    re.compile(r"\bNagsHeader\b"),
-    re.compile(r"Dev/homelab"),
-    re.compile(r"Dev/SysML"),
-]
+LOCAL_LEAKAGE_FILE = COMMONS_ROOT / ".local-leakage-needles.txt"
 
 # Live-looking emails; RFC 2606 example domains are allowed.
 EMAIL_RE = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE)
 EXAMPLE_EMAIL_DOMAINS = {"example.com", "example.org", "example.net"}
+RFC2606_EXTRA = {"test", "invalid", "localhost"}
 
-SKIP_DIRS = {".git", "__pycache__"}
+DRIVE_URL_RE = re.compile(
+    r"https?://(?:drive|docs)\.google\.com/[^\s)\]'\"<>]*",
+    re.IGNORECASE,
+)
+DRIVE_ID_RE = re.compile(
+    r"(?:/folders/|/file/d/|[?&]id=)([A-Za-z0-9_-]{25,})",
+    re.IGNORECASE,
+)
+
+SKIP_DIRS = {
+    ".git",
+    "__pycache__",
+    ".venv",
+    "venv",
+    "node_modules",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".tox",
+    ".cursor",
+}
+
+FORBIDDEN_ROOT_DIR_NAMES = {"platform", "project"}
+FORBIDDEN_NAME_CHARS = set(':\\/*?"<>|')
+
+ROOT_AGENTS_REQUIRED = [
+    ("start order", re.compile(r"How agents should start", re.I)),
+    ("precedence", re.compile(r"Precedence")),
+    (
+        "irreversible-action approval gate",
+        re.compile(r"Irreversible-action approval", re.I),
+    ),
+    ("PAC sovereignty", re.compile(r"PAC sovereignty")),
+]
+
+ROOT_AGENTS_FORBIDDEN_PLATFORMS = [
+    ("Google Drive", re.compile(r"\bGoogle Drive\b", re.I)),
+    ("Cursor", re.compile(r"\bCursor\b")),
+    ("Grok Bot", re.compile(r"\bGrok Bot\b", re.I)),
+    ("Grok Web", re.compile(r"\bGrok Web\b", re.I)),
+    ("Grok Build", re.compile(r"\bGrok Build\b", re.I)),
+    ("Claude", re.compile(r"\bClaude\b")),
+    ("ChatGPT", re.compile(r"\bChatGPT\b", re.I)),
+]
+
+SKILL_VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+$")
+SKILL_SCOPE_RE = re.compile(r"^(global|persona:[a-z0-9-]+|project:.+)$")
+FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*(?:\n|$)", re.DOTALL)
+SYNC_OWNER_RE = re.compile(
+    r"Designated skill sync owner\s*\(`?participant_id`?\)\s*:\s*`([^`]+)`",
+    re.I,
+)
 
 HELLO_WORLD_PABS_COPIES = [
     COMMONS_ROOT / "examples" / "hello-world" / "hello-world.pabs",
@@ -118,19 +170,15 @@ EXAMPLE_WORKSPACES = [
     COMMONS_ROOT / "examples" / "hello-world-in-pasw" / "workspace",
 ]
 
-# Files that may differ in full from pasw/templates/ in every example workspace.
 DRIFT_ALLOWED_CONTENT_DIFFS = {"README.md"}
-
 HELLO_WORLD_WORKSPACE = COMMONS_ROOT / "examples" / "hello-world-in-pasw" / "workspace"
 HELLO_WORLD_ALLOWED_CONTENT_DIFFS = DRIFT_ALLOWED_CONTENT_DIFFS | {
     "Setup/SYNC-LOG.md",
-    "pac.manifest.yaml",
 }
 HELLO_WORLD_ALLOWED_EXTRA_PREFIXES = (
     "Skills/hello-world.pabs/",
     "Projects/example-project/reports/",
 )
-HELLO_WORLD_EXTRA_BEHAVIOR_IDS = {"hello-world"}
 
 FOLDER_HASH_LINE_RE = re.compile(
     r"^- \d{4}-\d{2}-\d{2} \| [^|]+ \| [^|]+ \| [^|]+ \| "
@@ -167,11 +215,21 @@ def _iter_files(root: Path):
             yield Path(dirpath) / name
 
 
+def _iter_dirs(root: Path):
+    for dirpath, dirnames, _filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+        for name in list(dirnames):
+            yield Path(dirpath) / name
+
+
 def _is_example_email(addr: str) -> bool:
     domain = addr.lower().rsplit("@", 1)[-1]
-    return domain in EXAMPLE_EMAIL_DOMAINS or any(
+    if domain in EXAMPLE_EMAIL_DOMAINS or any(
         domain.endswith("." + reserved) for reserved in EXAMPLE_EMAIL_DOMAINS
-    )
+    ):
+        return True
+    labels = domain.split(".")
+    return any(label in RFC2606_EXTRA for label in labels)
 
 
 def _posix(path: str) -> str:
@@ -188,12 +246,6 @@ def projects_root_from_manifest(manifest: dict) -> str:
         raw = projects.get("root") or DEFAULT_PROJECTS_ROOT
         return _strip_slash(str(raw))
     return DEFAULT_PROJECTS_ROOT
-
-
-def path_under_root(path: str, root: str) -> bool:
-    p = _strip_slash(path)
-    r = _strip_slash(root)
-    return p == r or p.startswith(r + "/")
 
 
 def validate_json_file(path: Path, validator, label: str) -> list[str]:
@@ -262,9 +314,6 @@ def validate_roster_schema_file(Draft202012Validator) -> list[str]:
     return errors
 
 
-INSTANCE_ID_RE = re.compile(r"^[a-z][a-z0-9-]*\.[0-9]{3}$")
-
-
 def validate_persona_agents_md(workspace: Path) -> list[str]:
     errors: list[str] = []
     personas = workspace / "Personas"
@@ -279,67 +328,283 @@ def validate_persona_agents_md(workspace: Path) -> list[str]:
     return errors
 
 
-def _instance_folders_on_disk(workspace: Path) -> list[Path]:
+def _roster_participant_ids(workspace: Path) -> set[str]:
+    import csv
+
+    path = workspace / "roster.csv"
+    if not path.is_file():
+        return set()
+    with path.open(encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    return {(row.get("participant_id") or "").strip() for row in rows if row}
+
+
+def _roster_rows(workspace: Path) -> list[dict[str, str]]:
+    import csv
+
+    path = workspace / "roster.csv"
+    if not path.is_file():
+        return []
+    with path.open(encoding="utf-8", newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def validate_persona_instance_state(workspace: Path) -> list[str]:
+    """Instance folders are Personas/<line>/<participant_id>/ with state files only."""
+    errors: list[str] = []
     personas = workspace / "Personas"
     if not personas.is_dir():
-        return []
-    folders: list[Path] = []
+        return errors
+    ids = _roster_participant_ids(workspace)
     for line_dir in sorted(p for p in personas.iterdir() if p.is_dir()):
+        skills = line_dir / "Skills"
+        if skills.exists():
+            errors.append(f"{skills}: Skills/ is forbidden under a persona line")
         for child in sorted(p for p in line_dir.iterdir() if p.is_dir()):
-            if INSTANCE_ID_RE.fullmatch(child.name):
-                folders.append(child)
-    return folders
-
-
-def _instance_paths_from_manifest(workspace: Path, manifest: dict) -> list[tuple[str, Path]]:
-    listed: list[tuple[str, Path]] = []
-    personas = manifest.get("personas")
-    lines = personas.get("lines") if isinstance(personas, dict) else []
-    if not isinstance(lines, list):
-        return listed
-    for line in lines:
-        if not isinstance(line, dict):
-            continue
-        instances = line.get("instances") or []
-        if not isinstance(instances, list):
-            continue
-        for instance in instances:
-            if not isinstance(instance, dict):
+            if child.name == "Archive":
                 continue
-            rel = str(instance.get("path") or "").strip()
-            if rel:
-                listed.append((rel, workspace / rel))
-    return listed
-
-
-def validate_persona_instance_state(
-    workspace: Path, manifest: dict | None = None
-) -> list[str]:
-    """Instance folders hold MEMORY.md, memory/, and optional REQUISITIONS.md."""
-    errors: list[str] = []
-    seen: set[Path] = set()
-
-    if manifest is not None:
-        for rel, path in _instance_paths_from_manifest(workspace, manifest):
-            resolved = path.resolve()
-            seen.add(resolved)
-            if not path.is_dir():
+            if child.name not in ids:
                 errors.append(
-                    f"{workspace / rel}: persona instance path is missing or not a directory"
+                    f"{child}: persona instance folder must match an exact "
+                    "participant_id on roster.csv"
                 )
-                continue
-            if not (path / "MEMORY.md").is_file():
-                errors.append(f"{path}: instance state missing MEMORY.md")
-            if not (path / "memory").is_dir():
-                errors.append(f"{path}: instance state missing memory/")
+            if not (child / "MEMORY.md").is_file():
+                errors.append(f"{child}: instance state missing MEMORY.md")
+            if not (child / "memory").is_dir():
+                errors.append(f"{child}: instance state missing memory/")
+            for entry in child.iterdir():
+                if entry.name.startswith("."):
+                    continue
+                if entry.name in FORBIDDEN_INSTANCE_NAMES:
+                    errors.append(
+                        f"{entry}: forbidden in a persona instance folder"
+                    )
+                elif entry.name not in INSTANCE_STATE_NAMES:
+                    errors.append(
+                        f"{entry}: persona instance folders may hold only "
+                        "MEMORY.md, memory/, and optional REQUISITIONS.md"
+                    )
+    return errors
 
-    for path in _instance_folders_on_disk(workspace):
-        if path.resolve() in seen:
+
+def validate_required_root_structure(workspace: Path) -> list[str]:
+    errors: list[str] = []
+    for name in REQUIRED_ROOT_FILES:
+        path = workspace / name
+        if not path.is_file():
+            errors.append(f"{path}: missing required root file {name}")
+    for name in REQUIRED_ROOT_DIRS:
+        path = workspace / name
+        if not path.is_dir():
+            errors.append(f"{path}: missing required root folder {name}/")
+    for child in workspace.iterdir():
+        if child.is_dir() and child.name.lower() in FORBIDDEN_ROOT_DIR_NAMES:
+            errors.append(
+                f"{child}: forbidden root folder {child.name}/"
+            )
+    return errors
+
+
+def validate_forbidden_names(workspace: Path) -> list[str]:
+    errors: list[str] = []
+    for directory in _iter_dirs(workspace):
+        if directory.name == "_ToTrash" or "_ToTrash" in directory.name:
+            errors.append(f"{directory}: _ToTrash is forbidden")
+        if directory.name == "Skills":
+            rel_parts = directory.relative_to(workspace).parts
+            if rel_parts != ("Skills",):
+                errors.append(
+                    f"{directory}: Skills/ is allowed only at the storage root"
+                )
+    for path in _iter_files(workspace):
+        name = path.name
+        if name == "_ToTrash" or "_ToTrash" in name:
+            errors.append(f"{path}: _ToTrash is forbidden")
+        if name.startswith(" ") or name.endswith(" ") or name.endswith("."):
+            errors.append(f"{path}: forbidden leading/trailing space or trailing dot")
             continue
-        if not (path / "MEMORY.md").is_file():
-            errors.append(f"{path}: instance state missing MEMORY.md")
-        if not (path / "memory").is_dir():
-            errors.append(f"{path}: instance state missing memory/")
+        if any(ch in FORBIDDEN_NAME_CHARS for ch in name):
+            errors.append(f"{path}: forbidden character in file name")
+    return errors
+
+
+def _is_project_dir(path: Path) -> bool:
+    return (path / "AGENTS.md").is_file() or (path / "project.yaml").is_file()
+
+
+def validate_project_skeleton(
+    workspace: Path,
+    manifest: dict,
+    project_validator,
+) -> list[str]:
+    errors: list[str] = []
+    root_name = projects_root_from_manifest(manifest)
+    projects_root = workspace / root_name
+    if not projects_root.is_dir():
+        errors.append(f"{projects_root}: projects.root folder is missing")
+        return errors
+
+    stack = [projects_root]
+    while stack:
+        current = stack.pop()
+        try:
+            children = [p for p in current.iterdir() if p.is_dir() and p.name not in SKIP_DIRS]
+        except OSError:
+            continue
+        for child in children:
+            if _is_project_dir(child):
+                if not (child / "AGENTS.md").is_file():
+                    errors.append(f"{child}: project folder missing AGENTS.md")
+                if not (child / "Archive").is_dir():
+                    errors.append(f"{child}: project folder missing Archive/")
+                descriptor = child / "project.yaml"
+                if not descriptor.is_file():
+                    errors.append(f"{child}: project folder missing project.yaml")
+                else:
+                    errors.extend(
+                        validate_json_file(
+                            descriptor, project_validator, str(descriptor)
+                        )
+                    )
+            else:
+                stack.append(child)
+    return errors
+
+
+def _parse_skill_frontmatter(path: Path, yaml) -> tuple[dict | None, str | None]:
+    text = path.read_text(encoding="utf-8")
+    match = FRONTMATTER_RE.match(text)
+    if not match:
+        return None, f"{path}: SKILL.md missing YAML frontmatter"
+    try:
+        data = yaml.safe_load(match.group(1))
+    except Exception as exc:  # noqa: BLE001
+        return None, f"{path}: SKILL.md frontmatter is not valid YAML: {exc}"
+    if not isinstance(data, dict):
+        return None, f"{path}: SKILL.md frontmatter must be a mapping"
+    return data, None
+
+
+def validate_skill_frontmatter(workspace: Path, yaml) -> list[str]:
+    errors: list[str] = []
+    skills = workspace / "Skills"
+    if not skills.is_dir():
+        return errors
+    for skill_dir in sorted(p for p in skills.iterdir() if p.is_dir()):
+        if skill_dir.name in SKIP_DIRS or skill_dir.name == "Archive":
+            continue
+        if skill_dir.name.endswith(".pabs"):
+            continue
+        skill_md = skill_dir / "SKILL.md"
+        if not skill_md.is_file():
+            errors.append(f"{skill_dir}: skill folder missing SKILL.md")
+            continue
+        data, parse_error = _parse_skill_frontmatter(skill_md, yaml)
+        if parse_error:
+            errors.append(parse_error)
+            continue
+        assert data is not None
+        metadata = data.get("metadata")
+        if not isinstance(metadata, dict):
+            errors.append(f"{skill_md}: SKILL.md missing metadata frontmatter")
+            continue
+        version = str(metadata.get("version") or "").strip()
+        if not SKILL_VERSION_RE.fullmatch(version):
+            errors.append(
+                f"{skill_md}: metadata.version must be x.y (got {version!r})"
+            )
+        portability = str(metadata.get("portability") or "").strip()
+        if portability not in {"core", "platform"}:
+            errors.append(
+                f"{skill_md}: metadata.portability must be core or platform"
+            )
+        scope = str(metadata.get("scope") or "").strip()
+        if not SKILL_SCOPE_RE.fullmatch(scope):
+            errors.append(
+                f"{skill_md}: metadata.scope must be global, persona:<line>, "
+                "or project:<path>"
+            )
+    return errors
+
+
+def validate_root_agents_md(workspace: Path) -> list[str]:
+    errors: list[str] = []
+    path = workspace / "AGENTS.md"
+    if not path.is_file():
+        return errors
+    text = path.read_text(encoding="utf-8")
+    for label, pattern in ROOT_AGENTS_REQUIRED:
+        if not pattern.search(text):
+            errors.append(f"{path}: missing required section: {label}")
+    for name, pattern in ROOT_AGENTS_FORBIDDEN_PLATFORMS:
+        if pattern.search(text):
+            errors.append(
+                f"{path}: must not name specific AI platform {name}"
+            )
+    return errors
+
+
+def validate_access_declaration(manifest_path: Path, manifest: dict) -> list[str]:
+    errors: list[str] = []
+    access = manifest.get("access")
+    if not isinstance(access, dict):
+        errors.append(f"{manifest_path}: access must be a mapping")
+        return errors
+    if access.get("scope") != "whole-pac":
+        errors.append(f"{manifest_path}: access.scope must be whole-pac")
+    if access.get("roster") != "roster.csv":
+        errors.append(f"{manifest_path}: access.roster must be roster.csv")
+    return errors
+
+
+def validate_roster_platforms(workspace: Path, manifest: dict) -> list[str]:
+    errors: list[str] = []
+    platforms = manifest.get("platforms")
+    allowed: set[str] | None
+    if platforms is None:
+        allowed = None
+    elif isinstance(platforms, list) and all(isinstance(p, str) for p in platforms):
+        allowed = {p.strip() for p in platforms}
+    else:
+        errors.append(f"{workspace / 'pac.manifest.yaml'}: platforms must be a list of ids")
+        return errors
+    for i, row in enumerate(_roster_rows(workspace), start=2):
+        typ = (row.get("type") or "").strip()
+        platform = (row.get("platform") or "").strip()
+        if not platform:
+            continue
+        if not re.fullmatch(r"^[a-z0-9-]+$", platform):
+            errors.append(
+                f"{workspace / 'roster.csv'}: line {i}: platform {platform!r} "
+                "must match ^[a-z0-9-]+$"
+            )
+        if typ != HUMAN_TYPE and allowed is not None and platform not in allowed:
+            errors.append(
+                f"{workspace / 'roster.csv'}: line {i}: platform {platform!r} "
+                "is not listed in pac.manifest.yaml platforms"
+            )
+    return errors
+
+
+def validate_sync_log_owner(workspace: Path) -> list[str]:
+    errors: list[str] = []
+    path = workspace / "Setup" / "SYNC-LOG.md"
+    if not path.is_file():
+        errors.append(f"{path}: missing Setup/SYNC-LOG.md")
+        return errors
+    text = path.read_text(encoding="utf-8")
+    match = SYNC_OWNER_RE.search(text)
+    if not match:
+        errors.append(
+            f"{path}: missing designated skill sync owner participant_id"
+        )
+        return errors
+    owner = match.group(1).strip()
+    ids = _roster_participant_ids(workspace)
+    if owner not in ids:
+        errors.append(
+            f"{path}: skill sync owner {owner!r} is not a participant_id on roster.csv"
+        )
     return errors
 
 
@@ -358,9 +623,12 @@ def validate_workspace(
     pack_validator = Draft202012Validator(pack_schema)
     project_validator = Draft202012Validator(project_schema)
 
+    errors.extend(validate_required_root_structure(workspace))
+    errors.extend(validate_forbidden_names(workspace))
+
     manifest_path = workspace / "pac.manifest.yaml"
     if not manifest_path.is_file():
-        return [f"{manifest_path}: missing pac.manifest.yaml"]
+        return errors + [f"{manifest_path}: missing pac.manifest.yaml"]
 
     errors.extend(
         validate_json_file(manifest_path, pack_validator, str(manifest_path))
@@ -372,83 +640,21 @@ def validate_workspace(
         return errors
 
     if manifest.get("kind") == "pasw-workspace":
-        root_name = projects_root_from_manifest(manifest)
-        projects = manifest.get("projects") or {}
-        items = projects.get("items") if isinstance(projects, dict) else []
-        if not isinstance(items, list):
-            errors.append(f"{manifest_path}: projects.items must be a list")
-            items = []
-        for i, item in enumerate(items):
-            if not isinstance(item, dict):
-                errors.append(f"{manifest_path}: projects.items[{i}] must be a mapping")
-                continue
-            item_path = str(item.get("path") or "")
-            descriptor = str(item.get("descriptor") or "")
-            if item_path and not path_under_root(item_path, root_name):
-                errors.append(
-                    f"{manifest_path}: projects.items[{i}].path {item_path!r} "
-                    f"is not under projects.root {root_name!r}"
-                )
-            if descriptor and not path_under_root(descriptor, root_name):
-                errors.append(
-                    f"{manifest_path}: projects.items[{i}].descriptor {descriptor!r} "
-                    f"is not under projects.root {root_name!r}"
-                )
-            if descriptor:
-                desc_path = workspace / descriptor
-                if not desc_path.is_file():
-                    errors.append(
-                        f"{manifest_path}: projects.items[{i}] descriptor missing: {descriptor}"
-                    )
-                else:
-                    errors.extend(
-                        validate_json_file(
-                            desc_path, project_validator, str(desc_path)
-                        )
-                    )
-
-        platforms = manifest.get("platforms")
-        if isinstance(platforms, list):
-            for i, platform in enumerate(platforms):
-                if not isinstance(platform, dict):
-                    continue
-                for key in ("adapter", "setup"):
-                    rel = str(platform.get(key) or "")
-                    if rel and not (workspace / rel).is_file():
-                        errors.append(
-                            f"{manifest_path}: platforms[{i}].{key} missing: {rel}"
-                        )
-
-        behaviors = manifest.get("behaviors")
-        items = behaviors.get("items") if isinstance(behaviors, dict) else []
-        if isinstance(items, list):
-            for i, item in enumerate(items):
-                if not isinstance(item, dict):
-                    continue
-                rel = str(item.get("path") or "")
-                if rel and not (workspace / rel).exists():
-                    errors.append(
-                        f"{manifest_path}: behaviors.items[{i}].path missing: {rel}"
-                    )
-
-        containers = projects.get("containers") if isinstance(projects, dict) else []
-        if isinstance(containers, list):
-            for i, container in enumerate(containers):
-                if not isinstance(container, dict):
-                    continue
-                cpath = str(container.get("path") or "")
-                if cpath and not path_under_root(cpath, root_name):
-                    errors.append(
-                        f"{manifest_path}: projects.containers[{i}].path {cpath!r} "
-                        f"is not under projects.root {root_name!r}"
-                    )
+        errors.extend(validate_access_declaration(manifest_path, manifest))
+        errors.extend(
+            validate_project_skeleton(workspace, manifest, project_validator)
+        )
+        errors.extend(validate_roster_platforms(workspace, manifest))
 
     roster_path = workspace / "roster.csv"
     errors.extend(
         validate_roster_file(roster_path, min_rows=2 if kit_mode else 1)
     )
     errors.extend(validate_persona_agents_md(workspace))
-    errors.extend(validate_persona_instance_state(workspace, manifest))
+    errors.extend(validate_persona_instance_state(workspace))
+    errors.extend(validate_skill_frontmatter(workspace, yaml))
+    errors.extend(validate_root_agents_md(workspace))
+    errors.extend(validate_sync_log_owner(workspace))
 
     if kit_mode:
         template_project = workspace / "Templates" / "project.yaml"
@@ -489,12 +695,7 @@ def sha256_file_bytes(path: Path) -> str:
 
 
 def folder_sha256(folder: Path) -> str:
-    """SHA-256 folder digest as defined in pasw/SPEC.md section 12.
-
-    Manifest lines are ``<sha256-hex>  <posix-relative-path>\\n``, sorted by
-    path (Unicode code-point order), covering every regular file inside
-    ``folder``. The digest is SHA-256 of that UTF-8 manifest.
-    """
+    """SHA-256 folder digest as defined in pasw/SPEC.md section 12."""
     entries: list[tuple[str, Path]] = []
     for dirpath, dirnames, filenames in os.walk(folder, followlinks=False):
         dirnames[:] = sorted(dirnames)
@@ -573,26 +774,9 @@ def _extra_path_allowed(rel: str, prefixes: tuple[str, ...]) -> bool:
     return any(rel == prefix.rstrip("/") or rel.startswith(prefix) for prefix in prefixes)
 
 
-def _behavior_items(manifest: dict) -> list[dict]:
-    behaviors = manifest.get("behaviors")
-    items = behaviors.get("items") if isinstance(behaviors, dict) else []
-    return items if isinstance(items, list) else []
-
-
-def _manifest_without_behavior_items(manifest: dict) -> dict:
-    data = copy.deepcopy(manifest)
-    behaviors = data.get("behaviors")
-    if isinstance(behaviors, dict):
-        behaviors.pop("items", None)
-    return data
-
-
 def validate_kit_example_drift() -> list[str]:
     errors: list[str] = []
-    yaml, _Draft = _load_deps()
     template_files = set(_listed_files(TEMPLATES))
-    template_manifest = _load_yaml(TEMPLATES / "pac.manifest.yaml", yaml)
-    template_items = _behavior_items(template_manifest)
 
     for workspace in EXAMPLE_WORKSPACES:
         if not workspace.is_dir():
@@ -605,7 +789,6 @@ def validate_kit_example_drift() -> list[str]:
             HELLO_WORLD_ALLOWED_CONTENT_DIFFS if is_hello else DRIFT_ALLOWED_CONTENT_DIFFS
         )
         extra_prefixes = HELLO_WORLD_ALLOWED_EXTRA_PREFIXES if is_hello else ()
-        extra_behavior_ids = HELLO_WORLD_EXTRA_BEHAVIOR_IDS if is_hello else set()
 
         for rel in sorted(template_files - example_files):
             errors.append(f"{label}: missing kit file {rel}")
@@ -619,33 +802,6 @@ def validate_kit_example_drift() -> list[str]:
             if (TEMPLATES / rel).read_bytes() != (workspace / rel).read_bytes():
                 errors.append(
                     f"{label}: {rel} drifted from pasw/templates/ (not on the content allowlist)"
-                )
-
-        if is_hello and (workspace / "pac.manifest.yaml").is_file():
-            example_manifest = _load_yaml(workspace / "pac.manifest.yaml", yaml)
-            if _manifest_without_behavior_items(
-                template_manifest
-            ) != _manifest_without_behavior_items(example_manifest):
-                errors.append(
-                    f"{label}: pac.manifest.yaml differs from the kit outside behaviors.items"
-                )
-            example_items = _behavior_items(example_manifest)
-            if template_items != [
-                item for item in example_items if item.get("id") not in extra_behavior_ids
-            ]:
-                errors.append(
-                    f"{label}: pac.manifest.yaml behaviors.items must keep kit items "
-                    f"and may add only {sorted(extra_behavior_ids)}"
-                )
-            extra_ids = {
-                item.get("id")
-                for item in example_items
-                if item.get("id") not in {row.get("id") for row in template_items}
-            }
-            unexpected = extra_ids - extra_behavior_ids
-            if unexpected:
-                errors.append(
-                    f"{label}: unexpected behaviors.items id(s) {sorted(unexpected)}"
                 )
     return errors
 
@@ -682,8 +838,24 @@ def validate_archive_index(yaml, Draft202012Validator) -> list[str]:
     return errors
 
 
+def _load_local_leakage_needles() -> list[re.Pattern[str]]:
+    needles: list[re.Pattern[str]] = []
+    if not LOCAL_LEAKAGE_FILE.is_file():
+        return needles
+    for raw in LOCAL_LEAKAGE_FILE.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        try:
+            needles.append(re.compile(line, re.IGNORECASE))
+        except re.error:
+            needles.append(re.compile(re.escape(line), re.IGNORECASE))
+    return needles
+
+
 def validate_leakage() -> list[str]:
     errors: list[str] = []
+    extra_needles = _load_local_leakage_needles()
     for root in LEAKAGE_SCAN_ROOTS:
         if not root.exists():
             errors.append(f"leakage scan path missing: {root}")
@@ -691,17 +863,23 @@ def validate_leakage() -> list[str]:
         for path in _iter_files(root):
             if path.name in LEAKAGE_SKIP_NAMES:
                 continue
+            if path.resolve() == LOCAL_LEAKAGE_FILE.resolve():
+                continue
             try:
                 text = path.read_text(encoding="utf-8", errors="ignore")
             except OSError:
                 continue
             rel = path.relative_to(COMMONS_ROOT)
-            for needle in LEAKAGE_NEEDLES:
-                if needle.search(text):
-                    errors.append(f"{rel}: live-instance leakage ({needle.pattern})")
             for match in EMAIL_RE.findall(text):
                 if not _is_example_email(match):
                     errors.append(f"{rel}: non-example email {match}")
+            for url in DRIVE_URL_RE.findall(text):
+                drive_id = DRIVE_ID_RE.search(url)
+                if drive_id:
+                    errors.append(f"{rel}: live Drive id in {url}")
+            for needle in extra_needles:
+                if needle.search(text):
+                    errors.append(f"{rel}: live-instance leakage ({needle.pattern})")
     return errors
 
 

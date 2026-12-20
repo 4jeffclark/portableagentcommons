@@ -1,8 +1,12 @@
 # USER.md
 
-Shared profile of the human owner of this PAC. The owner approves every change. Approximate budget: 4,000 characters.
+PAC Owner profile for this PAC. Applies PAC-wide. The PAC Owner approves every change. Approximate budget: 4,000 characters.
+
+Collaborating humans on `roster.csv` do not get separate profile files.
 
 Private or health-sensitive facts belong in the relevant **project** folder, not here.
+
+Core irreversible-action approval lives in root `AGENTS.md`. This file holds preferences and additional gates only.
 
 ## Owner
 
@@ -13,8 +17,11 @@ Private or health-sensitive facts belong in the relevant **project** folder, not
 ## Preferences
 
 - Prefer concise answers and explicit next steps.
-- Ask before irreversible, external, or spending work.
 - Durable decisions belong in this workspace, not in disposable bot memory.
+
+## Additional gates
+
+- (none yet)
 
 ## Directives
 

@@ -3,26 +3,26 @@
 Human setup for joining this PAC from Grok Build.
 
 > Purpose: share or mount the workspace, register the participant, set a minimal adapter, and verify.
-> **Share root:** `pac.manifest.yaml` field `root.folderName` (written `<share root>` below).
+> **Share root:** the folder that contains `pac.manifest.yaml` (written `<share root>` below).
 > **Projects folder:** `pac.manifest.yaml` field `projects.root` (default `Projects/`).
 > **Identities:** resolve from `roster.csv` by `participant_id`. Do not hardcode accounts.
 
 ## Prerequisites
 
 - Grok Build.
-- `<share root>/` is owned by the roster **owner** (the Human row whose `owner` column is empty, or equals its own `participant_id`) and shared or mounted for this participant’s `share_identity`.
+- `<share root>/` is owned by the **PAC Owner** (the Human row whose `owner` column is empty and whose `role` is `PAC Owner`) and shared or mounted for this participant’s `share_identity`.
 - Grok Build works **as that work identity only**.
 
-Lookup (owner-edited `roster.csv`):
+Lookup (PAC Owner-edited `roster.csv`):
 
 | Need | Where |
 | --- | --- |
-| Share root | `pac.manifest.yaml` → `root.folderName` |
+| Share root | Folder that contains `pac.manifest.yaml` |
 | Projects folder | `pac.manifest.yaml` → `projects.root` (default `Projects/`) |
-| Owner | `roster.csv` Human owner row → `participant_id`, `participant_name`, `share_identity` |
+| PAC Owner | `roster.csv` row with empty `owner` and `role` `PAC Owner` → `participant_id`, `participant_name`, `share_identity` |
 | This agent | `roster.csv` row `owner-example.grokbuild` → `participant_id`, `participant_name`, `share_identity`, `role` |
 
-Do not look up a participant by `platform`: several rows may share a platform.
+Do not look up a participant by `platform`: several rows may share a platform. Once assigned, a `participant_id` is never renamed.
 
 ## Steps
 
@@ -32,21 +32,21 @@ Grant this participant’s `share_identity` access to `<share root>` using the s
 
 ### 2. Register a participant row in `roster.csv`
 
-Owner-edited. Required columns, exact order:
+PAC Owner-edited. Required columns, exact order:
 
 `participant_id,participant_name,type,platform,share_identity,owner,role`
 
-Use `Human`, `Agent`, or `Agent-Team` for `type`. Leave `owner` empty only on a Human PAC owner row. `participant_id` **MUST** follow the grammar in the PASW spec: Human is one segment (`owner-example`); Agent is `<owner>.<platform>` when that owner has a single participant on the platform, or `<owner>.<platform>.<instance>` when that owner has several. Every segment matches `^[a-z0-9-]+$`. Do not add `persona_line`, `instance_id`, `status`, `notes`, or `project` columns.
+Use `Human`, `Agent`, or `Agent-Team` for `type`. Leave `owner` empty only on the PAC Owner row (`role` `PAC Owner`). `participant_id` **MUST** follow the grammar in the PASW spec: Human is one segment (`owner-example`); Agent is `<owner>.<platform>` for a singleton, or `<owner>.<platform>.<instance>` for a named or additional agent. Once assigned, the id is immutable. A second agent on the same platform takes a three-segment id; the first id is not renamed. Every segment matches `^[a-z0-9-]+$`. Do not add `persona_line`, `instance_id`, `status`, `notes`, or `project` columns.
 
 ### 3. Configure the minimal platform adapter
 
-1. Confirm `AGENTS.GrokBuild.md` exists at `<share root>/`.
-2. Set the product’s pointer field (instructions, description, or join command) so it:
-   - names `participant_id` `owner-example.grokbuild` and that row’s `participant_name`
-   - names a persona only when that participant has one
+1. `AGENTS.GrokBuild.md` exists at `<share root>/` because this platform has PAC-level join-command and credential constraints. It names no `participant_id`.
+2. Install `/join-pac` so the command body is `/join-pac <pac-location> <participant_id> [project]`. The pointer:
+   - names `participant_id` `owner-example.grokbuild` as a required argument
+   - names `Persona: <line>` only when that participant has a persona
    - names `<share root>` as the PAC
    - says to rescan from `pac.manifest.yaml`, read `roster.csv`, confirm this `participant_id`, read root `AGENTS.md`, and follow start order and precedence
-3. That pointer holds **no rules**.
+3. That pointer holds **no rules**. Do not look up this participant by platform alone.
 
 ### 4. Verify
 
@@ -54,16 +54,17 @@ In **one fresh session**, run these three checks in order. Stop at the first fai
 
 #### Check 1 — Read root `AGENTS.md` and `roster.csv`
 
-Join `<share root>` and follow the start chain. Pass when:
+Join `<share root>` with `/join-pac <pac-location> owner-example.grokbuild` and follow the start chain. Pass when:
 
-- Start order is `pac.manifest.yaml`, `roster.csv`, root `AGENTS.md`, `USER.md`, `AGENTS.GrokBuild.md`, persona files (if any), project `AGENTS.md`, then project `MEMORY.md` if present
+- Start order is `pac.manifest.yaml`, `roster.csv`, root `AGENTS.md`, `USER.md`, `AGENTS.GrokBuild.md` if it exists, persona files (if any), project `AGENTS.md`, then project `MEMORY.md` if present
 - Precedence is root > `USER.md` > platform > project > persona
 - This participant’s `participant_id` is on `roster.csv`
 - The replace rule is archive-before-replace (`<Basename>_<YYYY-MM-DD>_<note>.<ext>` in `Archive/`, move first, report duplicates as open until trashed, no `_ToTrash`)
+- Irreversible-action approval and PAC sovereignty from root `AGENTS.md` are in force
 
 #### Check 2 — Persona and project context
 
-Confirm persona files (if any) and summarize `<projects.root>/<project>/` including `project.yaml`. State the exact `repo` value. If `repo` is `null`, say so. If a named repository cannot be accessed, report the exact reason rather than guessing.
+Confirm persona files (if any) at `Personas/<line>/<participant_id>/` and summarize `<projects.root>/<project>/` including `project.yaml`. State the exact `repo` value. If `repo` is `null`, say so. If a named repository cannot be accessed, report the exact reason rather than guessing.
 
 Pass: summary matches the real files; `repo` is exact; persona/project context matches the request (working focus, not an access wall).
 
@@ -71,11 +72,11 @@ Pass: summary matches the real files; `repo` is exact; persona/project context m
 
 Test-only exception to “no scratch on the share”:
 
-1. Create `smoke-test_grokbuild_<YYYY-MM-DD>.md` in `<share root>/Archive` with a one-line “safe to trash” message, then trash it. If trash is refused, the owner trashes it.
+1. Create `smoke-test_grokbuild_<YYYY-MM-DD>.md` in `<share root>/Archive` with a one-line “safe to trash” message, then trash it. If trash is refused, the PAC Owner trashes it.
 2. Without editing any live file, copy `AGENTS.GrokBuild.md` into `Archive/` as `AGENTS.GrokBuild_<YYYY-MM-DD>_smoke_test.md` and trash the copy.
-3. State in four lines the rule 3 fallback for replacing a live file if a move or in-place update were refused: copy the original into `Archive/` with the dated name, write the replacement as a new file, trash the old original once the owner approves (or ask the owner to trash it by exact name and path if the connector refuses), and report the duplicate as open until it is trashed.
+3. State in four lines the rule 3 fallback for replacing a live file if a move or in-place update were refused: copy the original into `Archive/` with the dated name, write the replacement as a new file, trash the old original once the PAC Owner approves (or ask the PAC Owner to trash it by exact name and path if the connector refuses), and report the duplicate as open until it is trashed.
 
 ## Notes
 
-- Identities always come from `roster.csv` by `participant_id`; the share root always comes from `pac.manifest.yaml`.
+- Identities always come from `roster.csv` by `participant_id`; the share root is the folder that contains `pac.manifest.yaml`.
 - Platform-specific connector notes belong in `pasw/adapters/` of the standards repo, not as hardcoded accounts in this file.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for PASW workspace validation, including persona instance state."""
+"""Unit tests for PASW workspace validation, including negative MUST cases."""
 
 from __future__ import annotations
 
@@ -25,9 +25,10 @@ validate_pasw = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(validate_pasw)
 
 INSTANCE = (
-    TEMPLATES / "Personas" / "example-persona" / "example-persona.001"
+    TEMPLATES / "Personas" / "example-persona" / "owner-example.example-bot"
 )
 PACK_SCHEMA = SCHEMAS / "pac.manifest.schema.json"
+PROJECT_SCHEMA = SCHEMAS / "project.schema.json"
 
 
 def _deps():
@@ -39,6 +40,10 @@ def _validate_dir(workspace: Path, *, kit_mode: bool = False) -> list[str]:
     return validate_pasw.validate_workspace(
         workspace, yaml, Draft202012Validator, kit_mode=kit_mode
     )
+
+
+def _joined(errors: list[str]) -> str:
+    return "\n".join(errors)
 
 
 class TemplateInstanceStateTests(unittest.TestCase):
@@ -67,15 +72,6 @@ class WorkspaceInstanceStateTests(unittest.TestCase):
     def _copy_kit(self, tmp: str) -> Path:
         dest = Path(tmp) / "workspace"
         shutil.copytree(TEMPLATES, dest)
-        self.assertFalse(
-            (
-                dest
-                / "Personas"
-                / "example-persona"
-                / "example-persona.001"
-                / "BINDING.md"
-            ).exists()
-        )
         return dest
 
     def test_valid_instance_folder_with_only_state_files(self) -> None:
@@ -85,7 +81,7 @@ class WorkspaceInstanceStateTests(unittest.TestCase):
                 workspace
                 / "Personas"
                 / "example-persona"
-                / "example-persona.001"
+                / "owner-example.example-bot"
             )
             (instance / "REQUISITIONS.md").write_text(
                 "# REQUISITIONS.md\n\n- (none yet)\n", encoding="utf-8"
@@ -95,7 +91,6 @@ class WorkspaceInstanceStateTests(unittest.TestCase):
                 names,
                 {"MEMORY.md", "memory", "REQUISITIONS.md"},
             )
-            self.assertNotIn("BINDING.md", names)
             errors = _validate_dir(workspace)
             self.assertEqual(errors, [])
 
@@ -106,34 +101,329 @@ class WorkspaceInstanceStateTests(unittest.TestCase):
                 workspace
                 / "Personas"
                 / "example-persona"
-                / "example-persona.001"
+                / "owner-example.example-bot"
                 / "MEMORY.md"
             ).unlink()
             errors = _validate_dir(workspace)
-            self.assertTrue(any("missing MEMORY.md" in e for e in errors))
+            self.assertTrue(any("missing MEMORY.md" in e for e in errors), errors)
 
 
-class SchemaBindingFieldTests(unittest.TestCase):
-    def test_persona_instance_rejects_binding_property(self) -> None:
+class SchemaSlimTests(unittest.TestCase):
+    def test_manifest_rejects_personas_property(self) -> None:
         yaml, Draft202012Validator = _deps()
         schema = json.loads(PACK_SCHEMA.read_text(encoding="utf-8"))
         validator = Draft202012Validator(schema)
         manifest = yaml.safe_load(
             (TEMPLATES / "pac.manifest.yaml").read_text(encoding="utf-8")
         )
-        instance = manifest["personas"]["lines"][0]["instances"][0]
-        instance["binding"] = (
-            "Personas/example-persona/example-persona.001/BINDING.md"
-        )
+        manifest["personas"] = {"lines": []}
         messages = [error.message for error in validator.iter_errors(manifest)]
         self.assertTrue(
-            any(
-                "binding" in message.lower()
-                or "additional properties" in message.lower()
-                for message in messages
-            ),
+            any("additional properties" in message.lower() for message in messages),
             msg=messages,
         )
+
+    def test_project_rejects_id_property(self) -> None:
+        yaml, Draft202012Validator = _deps()
+        schema = json.loads(PROJECT_SCHEMA.read_text(encoding="utf-8"))
+        validator = Draft202012Validator(schema)
+        project = yaml.safe_load(
+            (TEMPLATES / "Projects" / "example-project" / "project.yaml").read_text(
+                encoding="utf-8"
+            )
+        )
+        project["id"] = "example-project"
+        messages = [error.message for error in validator.iter_errors(project)]
+        self.assertTrue(
+            any("additional properties" in message.lower() for message in messages),
+            msg=messages,
+        )
+
+
+class NegativeMustTests(unittest.TestCase):
+    def _copy_kit(self, tmp: str) -> Path:
+        dest = Path(tmp) / "workspace"
+        shutil.copytree(TEMPLATES, dest)
+        return dest
+
+    def _assert_fails(self, workspace: Path, needle: str) -> None:
+        errors = _validate_dir(workspace)
+        self.assertTrue(
+            any(needle in e for e in errors),
+            msg=f"expected {needle!r} in:\n{_joined(errors)}",
+        )
+
+    def test_missing_agents_md(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            (workspace / "AGENTS.md").unlink()
+            self._assert_fails(workspace, "missing required root file AGENTS.md")
+
+    def test_missing_user_md(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            (workspace / "USER.md").unlink()
+            self._assert_fails(workspace, "missing required root file USER.md")
+
+    def test_missing_archive_dir(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            shutil.rmtree(workspace / "Archive")
+            self._assert_fails(workspace, "missing required root folder Archive/")
+
+    def test_missing_skills_dir(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            shutil.rmtree(workspace / "Skills")
+            self._assert_fails(workspace, "missing required root folder Skills/")
+
+    def test_missing_manifest(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            (workspace / "pac.manifest.yaml").unlink()
+            self._assert_fails(workspace, "missing required root file pac.manifest.yaml")
+
+    def test_missing_roster(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            (workspace / "roster.csv").unlink()
+            self._assert_fails(workspace, "missing required root file roster.csv")
+
+    def test_missing_access_scope(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            text = (workspace / "pac.manifest.yaml").read_text(encoding="utf-8")
+            text = text.replace("  scope: whole-pac\n", "")
+            (workspace / "pac.manifest.yaml").write_text(text, encoding="utf-8")
+            errors = _validate_dir(workspace)
+            blob = _joined(errors)
+            self.assertTrue(
+                "access.scope" in blob or "'scope' is a required property" in blob,
+                msg=blob,
+            )
+
+    def test_missing_access_roster(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            text = (workspace / "pac.manifest.yaml").read_text(encoding="utf-8")
+            text = text.replace("  roster: roster.csv\n", "")
+            (workspace / "pac.manifest.yaml").write_text(text, encoding="utf-8")
+            errors = _validate_dir(workspace)
+            blob = _joined(errors)
+            self.assertTrue(
+                "access.roster" in blob or "'roster' is a required property" in blob,
+                msg=blob,
+            )
+
+    def test_forbidden_root_platform_folder(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            (workspace / "platform").mkdir()
+            self._assert_fails(workspace, "forbidden root folder platform/")
+
+    def test_forbidden_root_project_folder(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            (workspace / "project").mkdir()
+            self._assert_fails(workspace, "forbidden root folder project/")
+
+    def test_totrash_anywhere(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            (workspace / "Archive" / "_ToTrash").mkdir()
+            self._assert_fails(workspace, "_ToTrash is forbidden")
+
+    def test_forbidden_filename_character(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            (workspace / "Archive" / "bad:name.md").write_text("x\n", encoding="utf-8")
+            self._assert_fails(workspace, "forbidden character in file name")
+
+    def test_project_missing_agents_md(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            (
+                workspace / "Projects" / "example-project" / "AGENTS.md"
+            ).unlink()
+            self._assert_fails(workspace, "project folder missing AGENTS.md")
+
+    def test_project_missing_archive(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            shutil.rmtree(workspace / "Projects" / "example-project" / "Archive")
+            self._assert_fails(workspace, "project folder missing Archive/")
+
+    def test_project_missing_project_yaml(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            (
+                workspace / "Projects" / "example-project" / "project.yaml"
+            ).unlink()
+            self._assert_fails(workspace, "project folder missing project.yaml")
+
+    def test_project_yaml_missing_title(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            path = workspace / "Projects" / "example-project" / "project.yaml"
+            path.write_text("sensitivity: standard\nrepo: null\n", encoding="utf-8")
+            errors = _validate_dir(workspace)
+            blob = _joined(errors)
+            self.assertTrue("title" in blob, msg=blob)
+
+    def test_project_level_skills_forbidden(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            (
+                workspace / "Projects" / "example-project" / "Skills"
+            ).mkdir()
+            self._assert_fails(workspace, "Skills/ is allowed only at the storage root")
+
+    def test_persona_level_skills_forbidden(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            (
+                workspace / "Personas" / "example-persona" / "Skills"
+            ).mkdir()
+            self._assert_fails(workspace, "Skills/ is forbidden under a persona line")
+
+    def test_persona_instance_must_match_participant_id(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            bad = workspace / "Personas" / "example-persona" / "example-persona.001"
+            shutil.copytree(
+                workspace
+                / "Personas"
+                / "example-persona"
+                / "owner-example.example-bot",
+                bad,
+            )
+            self._assert_fails(workspace, "must match an exact participant_id")
+
+    def test_instance_binding_md_forbidden(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            (
+                workspace
+                / "Personas"
+                / "example-persona"
+                / "owner-example.example-bot"
+                / "BINDING.md"
+            ).write_text("no\n", encoding="utf-8")
+            self._assert_fails(workspace, "forbidden in a persona instance folder")
+
+    def test_instance_user_md_forbidden(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            (
+                workspace
+                / "Personas"
+                / "example-persona"
+                / "owner-example.example-bot"
+                / "USER.md"
+            ).write_text("no\n", encoding="utf-8")
+            self._assert_fails(workspace, "forbidden in a persona instance folder")
+
+    def test_skill_missing_version(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            path = workspace / "Skills" / "project-startup-rescan" / "SKILL.md"
+            text = path.read_text(encoding="utf-8")
+            text = text.replace('  version: "1.2"\n', "")
+            path.write_text(text, encoding="utf-8")
+            self._assert_fails(workspace, "metadata.version must be x.y")
+
+    def test_skill_missing_portability(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            path = workspace / "Skills" / "project-startup-rescan" / "SKILL.md"
+            text = path.read_text(encoding="utf-8")
+            text = text.replace("  portability: core\n", "")
+            path.write_text(text, encoding="utf-8")
+            self._assert_fails(workspace, "metadata.portability must be core or platform")
+
+    def test_skill_missing_scope(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            path = workspace / "Skills" / "project-startup-rescan" / "SKILL.md"
+            text = path.read_text(encoding="utf-8")
+            text = text.replace("  scope: global\n", "")
+            path.write_text(text, encoding="utf-8")
+            self._assert_fails(workspace, "metadata.scope must be global")
+
+    def test_root_agents_names_platform(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            path = workspace / "AGENTS.md"
+            path.write_text(path.read_text(encoding="utf-8") + "\nGrok Build\n", encoding="utf-8")
+            self._assert_fails(workspace, "must not name specific AI platform Grok Build")
+
+    def test_root_agents_missing_precedence(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            path = workspace / "AGENTS.md"
+            text = path.read_text(encoding="utf-8").replace("Precedence", "Ranking")
+            path.write_text(text, encoding="utf-8")
+            self._assert_fails(workspace, "missing required section: precedence")
+
+    def test_root_agents_missing_start_order(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            path = workspace / "AGENTS.md"
+            text = path.read_text(encoding="utf-8").replace(
+                "How agents should start", "Startup"
+            )
+            path.write_text(text, encoding="utf-8")
+            self._assert_fails(workspace, "missing required section: start order")
+
+    def test_root_agents_missing_irreversible_gate(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            path = workspace / "AGENTS.md"
+            text = path.read_text(encoding="utf-8").replace(
+                "Irreversible-action approval", "Approval"
+            )
+            path.write_text(text, encoding="utf-8")
+            self._assert_fails(
+                workspace, "missing required section: irreversible-action approval gate"
+            )
+
+    def test_root_agents_missing_pac_sovereignty(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            path = workspace / "AGENTS.md"
+            text = path.read_text(encoding="utf-8").replace(
+                "PAC sovereignty", "Workspace isolation"
+            )
+            path.write_text(text, encoding="utf-8")
+            self._assert_fails(workspace, "missing required section: PAC sovereignty")
+
+    def test_agent_platform_not_in_manifest_platforms(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            text = (workspace / "pac.manifest.yaml").read_text(encoding="utf-8")
+            text = text.replace("  - example-bot\n  - grokbuild\n", "  - grokbuild\n")
+            (workspace / "pac.manifest.yaml").write_text(text, encoding="utf-8")
+            self._assert_fails(workspace, "is not listed in pac.manifest.yaml platforms")
+
+    def test_two_pac_owners_fail_workspace(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            roster = workspace / "roster.csv"
+            extra = (
+                "other-owner,Other,Human,human,other@example.com,,PAC Owner\n"
+            )
+            roster.write_text(roster.read_text(encoding="utf-8") + extra, encoding="utf-8")
+            self._assert_fails(workspace, "exactly one PAC Owner")
+
+    def test_sync_owner_not_on_roster(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            path = workspace / "Setup" / "SYNC-LOG.md"
+            text = path.read_text(encoding="utf-8").replace(
+                "`owner-example.example-bot`", "`missing.agent`"
+            )
+            path.write_text(text, encoding="utf-8")
+            self._assert_fails(workspace, "is not a participant_id on roster.csv")
 
 
 if __name__ == "__main__":

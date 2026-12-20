@@ -8,7 +8,7 @@ This document is the **normative** PASW contract. Informative platform and stora
 
 The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** in this document are to be interpreted as described in [RFC 2119](https://datatracker.ietf.org/doc/html/rfc2119).
 
-Illustrative names in this document (`example-workspace.pac`, `example-project`, `example-persona.001`) are placeholders. They are not live instances.
+Illustrative names in this document (`example-workspace.pac`, `example-project`, `owner-example.example-bot`) are placeholders. They are not live instances.
 
 ## 1. What PASW is
 
@@ -23,7 +23,7 @@ A PASW instance:
 - **MAY** travel alone (copied or published as its own tree) or inside a PAC archive (`.pac.zip`, `.pac.gz`, or `.pacx`; see [`../SPEC.md`](../SPEC.md)).
 - **MUST NOT** be identified by a bare `.pac` *file* extension. A storage-root *display name* MAY end in `.pac` (for example `example-workspace.pac`); that name is a folder, not a PAC archive file.
 
-When packed for a PAC archive, a PASW instance **MAY** be stored as `{id}.pasw/`. Unpackaged instances **MAY** use any storage-root display name the owner chooses, recorded in `pac.manifest.yaml` as `root.folderName`.
+When packed for a PAC archive, a PASW instance **MAY** be stored as `{id}.pasw/`. Unpackaged instances **MAY** use any storage-root display name the owner chooses. The workspace display name in `pac.manifest.yaml` is `name`. The storage root is the folder that contains `pac.manifest.yaml`.
 
 PASW is not a runtime. Behavior packs remain PABS (`{packId}.pabs/`). PASW is the shared place those packs and project data live when several agents and humans work together.
 
@@ -49,9 +49,25 @@ Everyone on a PAC’s roster **MUST** be entitled to access **all** projects in 
 
 Project files remain sovereign: they **MUST NOT** be rewritten to name other projects.
 
-### 3.1 `roster.csv`
+`sensitivity: private` on a project under `access.scope: whole-pac` is an **agent-behavior rule**, not an access-control boundary. Every roster participant may open that project folder. Agents **MUST NOT** copy facts from a `private` project into `USER.md`, another project, or persona files that serve other work.
 
-The storage root **MUST** hold `roster.csv`. That file is the access record. The owner **MUST** maintain it; agents **MUST** read it in the start order (§6) and **MUST NOT** edit it unless the owner explicitly asks. If this participant’s `participant_id` is not on `roster.csv`, the agent **MUST** stop: it is not a member of this PAC.
+### 3.1 PAC Owner
+
+Every PAC **MUST** have exactly one **PAC Owner**: the storage-root owner who governs `roster.csv`, sharing, trashing, and framework edits.
+
+`USER.md` at the storage root is that PAC Owner’s profile and applies PAC-wide. Collaborating humans **MAY** appear on `roster.csv` (and bring their own agents) without separate profile files.
+
+The PAC Owner row on `roster.csv` **MUST** be encoded as:
+
+- `type` is `Human`
+- `owner` is empty
+- `role` is exactly `PAC Owner`
+
+The roster **MUST** contain exactly one such row. Empty `owner` is allowed only on that row. Collaborating Human rows **MUST** set `owner` to the PAC Owner’s `participant_id`.
+
+### 3.2 `roster.csv`
+
+The storage root **MUST** hold `roster.csv`. That file is the access record. The PAC Owner **MUST** maintain it; agents **MUST** read it in the start order (§6) and **MUST NOT** edit it unless the PAC Owner explicitly asks. If this participant’s `participant_id` is not on `roster.csv`, the agent **MUST** stop: it is not a member of this PAC.
 
 The header **MUST** be exactly these seven columns, in this order:
 
@@ -61,21 +77,21 @@ participant_id,participant_name,type,platform,share_identity,owner,role
 
 | Column | Meaning |
 | --- | --- |
-| `participant_id` | Deterministic lookup key for this participant on this PAC (§3.1.3) |
+| `participant_id` | Deterministic lookup key for this participant on this PAC (§3.2.3). Immutable once assigned. |
 | `participant_name` | Display name |
-| `type` | Participant kind (§3.1.1) |
-| `platform` | How this participant reaches the share (§3.1.2) |
+| `type` | Participant kind (§3.2.1) |
+| `platform` | How this participant reaches the share (§3.2.2) |
 | `share_identity` | Work identity used on the share |
-| `owner` | Owning `participant_id` (empty only on a Human PAC owner row) |
-| `role` | What this participant is for on the PAC |
+| `owner` | Owning `participant_id` (empty only on the PAC Owner row; see §3.1) |
+| `role` | What this participant is for on the PAC (`PAC Owner` only on the PAC Owner row) |
 
 `persona_line`, `instance_id`, `status`, `notes`, and `project` **MUST NOT** appear as roster columns. Persona line folders under `Personas/` are not roster fields; do not conflate them with platform installation ids.
 
-Every required cell other than `owner` **MUST** be non-empty. `participant_id` values **MUST** be unique. The roster **MUST** contain at least one **Human owner** row: `type` is `Human` and `owner` is empty or equal to that row’s `participant_id`. Every non-empty `owner` value **MUST** equal a `participant_id` present in the same file.
+Every required cell other than `owner` **MUST** be non-empty. `participant_id` values **MUST** be unique. Every non-empty `owner` value **MUST** equal a `participant_id` present in the same file.
 
 Participant lookup in setup guides and platform adapters **MUST** key on `participant_id`. `platform` **MUST NOT** be used as the lookup key: several rows **MAY** share a platform.
 
-#### 3.1.1 `type` values
+#### 3.2.1 `type` values
 
 Normative vocabulary:
 
@@ -87,29 +103,29 @@ Normative vocabulary:
 
 Additional `type` tokens **MAY** be used when a participant does not fit those three; they **SHOULD** be stable ids.
 
-#### 3.1.2 `platform` vocabulary
+#### 3.2.2 `platform` vocabulary
 
 Recommended vocabulary (extensible). Each value is a single `participant_id` segment (`^[a-z0-9-]+$`):
 
 | Value | Typical surface |
 | --- | --- |
-| `human` | The human owner or invited person |
+| `human` | The PAC Owner or invited person |
 | `grokbot` | Multi-agent bot platform |
 | `grokbuild` | IDE / desktop client |
 | `grokweb` | Project-scoped chat platform. One row per owner by default |
-| `teamfoundry` | TeamFoundry platform agents. Instance segment is `<line>-<NNN>`. Do not use `oaw` |
+| `teamfoundry` | TeamFoundry platform agents. Instance segment is `<line>-<NNN>` |
 
-Other platform ids **MAY** be used. They **SHOULD** match the `id` values listed under `platforms` in `pac.manifest.yaml` when that list is present. Platform ids **MUST** match `^[a-z0-9-]+$`.
+Other platform ids **MAY** be used. They **SHOULD** match the ids listed under `platforms` in `pac.manifest.yaml` when that list is present. When `platforms` is present, every non-Human roster `platform` **MUST** appear in that list. Platform ids **MUST** match `^[a-z0-9-]+$`.
 
-#### 3.1.3 `participant_id` grammar
+#### 3.2.3 `participant_id` grammar
 
 `.` is reserved as the **segment delimiter**. Every segment **MUST** match `^[a-z0-9-]+$` (lowercase ASCII letters, digits, hyphens). `participant_id` **MUST NOT** contain uppercase letters, underscores, empty segments, or any character other than `a-z`, `0-9`, `-`, and `.` as the delimiter.
 
 | Kind | Segments | Form | When |
 | --- | --- | --- | --- |
 | Human | 1 | `<human>` | Every Human row |
-| Agent | 2 | `<owner>.<platform>` | That owner has a **single** participant on that platform |
-| Agent | 3 | `<owner>.<platform>.<instance>` | That owner has **multiple** distinct participants on that platform |
+| Agent | 2 | `<owner>.<platform>` | A singleton agent on that platform |
+| Agent | 3 | `<owner>.<platform>.<instance>` | A named agent, or an additional agent on a platform that already has a participant |
 
 **Human (1 segment).** Examples: `owner-example`, `jane-doe`.
 
@@ -117,17 +133,20 @@ Other platform ids **MAY** be used. They **SHOULD** match the `id` values listed
 
 - Segment 1 (`<owner>`) **MUST** equal that row’s `owner` column.
 - Segment 2 (`<platform>`) **MUST** equal that row’s `platform` column.
-- If that owner has exactly one non-Human row on that platform, `participant_id` **MUST** be `<owner>.<platform>` (two segments).
-- If that owner has two or more non-Human rows on that platform, each `participant_id` **MUST** be `<owner>.<platform>.<instance>` (three segments). Instance tokens **MUST** be unique among those rows.
+- A singleton **MAY** use two segments (`<owner>.<platform>`).
+- A named agent, or a second (or later) agent on the same platform, **MUST** use three segments (`<owner>.<platform>.<instance>`). Instance tokens **MUST** be unique among three-segment ids for that owner and platform.
+- A two-segment id and a three-segment id **MAY** coexist for the same owner and platform. The two-segment id is **not** renamed when another agent joins.
+
+**Once assigned, a `participant_id` is immutable and is never renamed.** Adding a second agent on the same platform **MUST NOT** require changing the first agent’s id. The new agent takes a three-segment id.
 
 Examples:
 
 | Form | Example |
 | --- | --- |
-| Single participant on the platform | `owner-example.grokbuild`, `owner-example.grokweb` |
-| Several participants on the platform | `owner-example.grokbot.assistant`, `owner-example.teamfoundry.morgan-001`, `owner-example.teamfoundry.morgan-002` |
+| Singleton on the platform | `owner-example.grokbuild`, `owner-example.grokweb` |
+| Named or additional agents | `owner-example.grokbot.assistant`, `owner-example.teamfoundry.morgan-001`, `owner-example.teamfoundry.morgan-002` |
 
-Persona instance folders (`Personas/<line>/<line>.<NNN>/`) are not roster fields. Do not put a persona instance id in `participant_id` unless it is also the `<instance>` token required by multiplicity on that platform.
+Persona instance folders are `Personas/<line>/<participant_id>/`. They are not roster fields. Do not put a persona line id in `participant_id`.
 
 Illustrative rows (not a live roster):
 
@@ -142,85 +161,77 @@ owner-example.teamfoundry.morgan-001,Morgan 001,Agent,teamfoundry,morgan-001@exa
 owner-example.teamfoundry.morgan-002,Morgan 002,Agent,teamfoundry,morgan-002@example.com,owner-example,Line Morgan instance 002
 ```
 
-### 3.2 Operating workflow
+### 3.3 Operating workflow
 
-The owner edits the roster, then tells the lead agent to read `roster.csv` and pass each bot its adapter pointer as needed. The pointer **MUST** state `participant_id` and `participant_name` for that row, and PAC = the storage root that holds `roster.csv`. Name a persona only when that participant has one. Agents **MUST** verify their own row on `roster.csv` by `participant_id`.
-
-Until a platform’s interface shows the stored adapter pointer, `roster.csv` on the shared storage root **SHOULD** be treated as the record the owner can open of each participant’s persona and PAC. A quoted description is that bot’s own report of what it stored.
+The PAC Owner edits the roster, then tells the lead agent to read `roster.csv` and pass each bot its adapter pointer as needed. The pointer **MUST** state `participant_id` for that row, and PAC = the storage root that holds `roster.csv`. If that participant uses a persona, the pointer **MUST** also state `Persona: <line>`. The instance state path is then deterministic: `Personas/<line>/<participant_id>/`. Agents **MUST** verify their own row on `roster.csv` by `participant_id`.
 
 PAC-wide access is the default: `pac.manifest.yaml` **MUST** declare `access.scope: whole-pac` and `access.roster: roster.csv`.
+
+### 3.4 PAC sovereignty
+
+An agent that belongs to more than one PAC **MUST** keep each PAC’s content, files, and memory strictly inside that PAC. The agent **MUST NOT** silently carry or reference facts learned in one PAC while working in another.
+
+When cross-PAC context would help the current request, the agent **MUST** offer the PAC Owner the ability to explicitly override this rule for that request, and **MUST NOT** apply the override unless the PAC Owner consents.
 
 ## 4. Root layout
 
 The storage root **MUST** contain:
 
 ```text
-<storage root>/                 ← display name is pac.manifest.yaml root.folderName
-├── pac.manifest.yaml           ← workspace index (identity, projects, access)
+<storage root>/                 ← folder that holds pac.manifest.yaml
+├── pac.manifest.yaml           ← workspace index
 ├── roster.csv                  ← PAC roster (access)
 ├── AGENTS.md                   ← common contract (all agents, all projects)
-├── USER.md                     ← one shared human profile (owner approves changes)
-├── AGENTS.<Platform>.md        ← optional platform adapters (not a platform/ folder)
+├── USER.md                     ← PAC Owner profile (applies PAC-wide)
+├── AGENTS.<Platform>.md        ← optional; only when a platform has PAC-level tool or connector constraints
 ├── Setup/                      ← SETUP.<Platform>.md, SYNC-LOG.md
 ├── Archive/                    ← history of replaced global files
-├── Personas/                   ← Personas/AGENTS.md + line/instance folders
+├── Personas/                   ← Personas/AGENTS.md + line folders and per-participant instance state
 ├── Skills/                     ← single behavior library (skills and PABS packs)
 ├── Templates/                  ← project.yaml
 └── <projects.root>/            ← durable per-project user data (default Projects/)
 ```
 
-There **MUST NOT** be a directory named `platform/` or `project/` at the storage root. Platform practice **MUST** live in files `AGENTS.<Platform>.md` beside the common `AGENTS.md`. Human setup notes **MUST** live under `Setup/`, not at the storage root. Project trees **MUST** live under the folder named by `pac.manifest.yaml` `projects.root` (default `Projects/`; a trailing slash is optional). Persona trees **MUST** live under `Personas/`.
+Required at the storage root: `AGENTS.md`, `USER.md`, `Archive/`, `Skills/`, `pac.manifest.yaml`, and `roster.csv`.
+
+There **MUST NOT** be a directory named `platform/` or `project/` at the storage root. There **MUST NOT** be a `_ToTrash` folder or filename anywhere in the tree. Platform practice **MUST** live in files `AGENTS.<Platform>.md` beside the common `AGENTS.md`, and only when that platform has PAC-level tool or connector constraints. Human setup notes **MUST** live under `Setup/`, not at the storage root. Project trees **MUST** live under the folder named by `pac.manifest.yaml` `projects.root` (default `Projects/`; a trailing slash is optional). Persona trees **MUST** live under `Personas/`.
 
 That projects folder **MAY** contain **container** folders (grouping folders with no `AGENTS.md` of their own) and **project** folders (folders with the project skeleton in §9). Custom names such as `ProjectsDataStores/` are conformant when declared as `projects.root`.
+
+Forbidden in file names: `:`, `\`, `/`, `*`, `?`, `"`, `<`, `>`, `|`, leading or trailing space, trailing dot.
 
 ## 5. Workspace index (`pac.manifest.yaml`)
 
 `pac.manifest.yaml` is the workspace descriptor at the storage root. For a PASW workspace it **MUST** have `kind: pasw-workspace` and validate against [`schemas/pac.manifest.schema.json`](schemas/pac.manifest.schema.json).
 
-Agents **MUST** start by rescanning from it. Paths in it **MUST** be relative to the storage root (`root.pathsRelativeTo: share-root`).
+Agents **MUST** start by rescanning from it. Paths in it **MUST** be relative to the storage root.
 
-Required roles for `kind: pasw-workspace`:
+Required fields for `kind: pasw-workspace`:
 
 | Field | Role |
 | --- | --- |
 | `pacVersion` | Wire schema version for this file (`"0.1"` for this specification) |
 | `kind` | `pasw-workspace` at a PASW root; `archive` at a PAC archive root (see [`../SPEC.md`](../SPEC.md)) |
-| `id` | Stable workspace id |
-| `title` | Human title |
-| `updated` | Date this index was last updated (`YYYY-MM-DD`) |
-| `root.folderName` | Storage-root display name (`<share root>` in setup guides) |
-| `root.pathsRelativeTo` | `share-root` |
-| `owner.profile` | Owner identity file (`USER.md`) |
-| `access` | Access declaration; **not** the roster rows |
-| `contract` | Pointers to `AGENTS.md`, `USER.md`, platform adapters, precedence, start order, memory loading |
-| `platforms` | Adapter and setup paths per platform id |
-| `personas` | Lines and instances (`rules`, `layout`, `lines[]`); **not** a per-project binding |
-| `projects` | Projects index. `projects.root` names the projects folder (default `Projects/`). `projects.items[]` lists `{id, path, descriptor}` |
-| `behaviors` | Index of entries under `Skills/` (`kind: skill` or `kind: pabs-pack`) |
-| `archive` | Archive-before-replace rule, unit roots, and archive filename pattern |
-| `fileNames` | File-name rule and forbidden characters |
-| `deletion` | Who may trash: agents only for owner-approved removals; otherwise the owner |
-| `templates` | Templates folder name |
-| `setup` | Setup folder name |
-| `writeZones` | Owner-edited paths vs agent write rules |
+| `name` | Workspace display name |
+| `projects.root` | Folder at the storage root that holds project trees (default `Projects/` when a live tree uses that name) |
+| `access.scope` | `whole-pac` |
+| `access.roster` | `roster.csv` |
 
-`pac.manifest.yaml` **MUST NOT** be the access roster and **MUST NOT** list per-project bindings. Access **MUST** be declared as:
+Optional:
+
+| Field | Role |
+| --- | --- |
+| `platforms` | List of platform ids used on this PAC. When present, every non-Human roster `platform` **MUST** appear in this list |
+
+`pac.manifest.yaml` **MUST NOT** be the access roster and **MUST NOT** list per-project bindings, persona instances, folder inventories, or restatements of `AGENTS.md`. Access **MUST** be declared as:
 
 ```yaml
 access:
-  method: native-share          # or the storage provider’s share method
-  accounts: USER.md             # owner and work-account *names* live there, not here
   roster: roster.csv
-  scope: whole-pac             # every roster participant may use every project here
+  scope: whole-pac
 ```
 
-`access.method` names the storage provider’s native share or ACL. `access.accounts` **MAY** point at `USER.md` for where owner and work-account *names* are recorded; account identifiers **MUST NOT** be copied into this public spec or into committed templates as live values.
-
-The roster is `roster.csv` (`access.roster`).
-
-`projects.root` **MUST** be treated as `Projects` when omitted. Implementations **MUST** accept both the default `Projects/` and a custom folder name declared in that field. Item `path` and `descriptor` values **MUST** be under that folder.
-
-`behaviors.items[]` **MUST** use `kind: skill` or `kind: pabs-pack`. Scope is metadata (`global`, `persona:<line>`, or `project:<path>`), not folder location.
+`projects.root` **MUST** be treated as `Projects` when omitted. Implementations **MUST** accept both the default `Projects/` and a custom folder name declared in that field.
 
 A copy-ready file is [`templates/pac.manifest.yaml`](templates/pac.manifest.yaml).
 
@@ -232,8 +243,8 @@ Root `AGENTS.md` **MUST** state this start order (platform-neutral):
 2. Read `roster.csv`. Look up this participant by `participant_id`. If that id is not on the roster, stop: this agent is not a member of this PAC. Every project in this storage root is open to every participant on the roster; persona, role, and the request decide which projects to work in.
 3. Read the common `AGENTS.md`, then `USER.md`.
 4. Read the matching `AGENTS.<Platform>.md` if it exists.
-5. If the agent has a persona: read `Personas/AGENTS.md`, then the line `Personas/<line>/SOUL.md` → `IDENTITY.md`, then the instance `Personas/<line>/<line>.<NNN>/MEMORY.md` (**only** in 1:1 chats and routines; never group rooms; this skip rule does **not** apply to project `MEMORY.md`) → `memory/` for today and yesterday (`memory/YYYY-MM-DD.<platform>.md`, all platforms). Optional `REQUISITIONS.md` for personas that take a work queue.
-6. For each project the agent works in, read that project-root `AGENTS.md` (if present), then that project’s `MEMORY.md` if present, and note skills in `Skills/` whose scope covers this persona line or those projects. If `project.yaml` `sensitivity` is `private`, keep facts from that project inside that folder.
+5. If the agent has a persona: read `Personas/AGENTS.md`, then the line `Personas/<line>/SOUL.md` → `IDENTITY.md`, then the instance `Personas/<line>/<participant_id>/MEMORY.md` (**only** in 1:1 chats and routines; never group rooms; this skip rule does **not** apply to project `MEMORY.md`) → `memory/` for today and yesterday (`memory/YYYY-MM-DD.md`). Optional `REQUISITIONS.md` for personas that take a work queue.
+6. For each project the agent works in, read that project-root `AGENTS.md` (if present), then that project’s `MEMORY.md` if present, and note skills in `Skills/` whose scope covers this persona line or those projects. If `project.yaml` `sensitivity` is `private`, keep facts from that project inside that folder (agent-behavior rule, not an access wall).
 7. Apply precedence (§7), then do the requested work (archive-before-replace, workspace boundary, edit-scope).
 
 ## 7. Precedence
@@ -244,28 +255,31 @@ Root `AGENTS.md` **MUST** state this order:
 
 | Layer | Wins on |
 | --- | --- |
-| Root `AGENTS.md` | Shared work patterns: rescan, archive-before-replace, workspace boundary, identity of the share |
-| `USER.md` | Standing human directives (including approval before irreversible, external, or spending work). Binds every agent; outranks project and persona files |
-| `AGENTS.<Platform>.md` | Platform limits and entry points |
+| Root `AGENTS.md` | Shared work patterns: rescan, archive-before-replace, workspace boundary, irreversible-action approval, PAC sovereignty, identity of the share |
+| `USER.md` | PAC Owner preferences and **additional** approval gates only. Never the sole home of the core irreversible-action gate |
+| `AGENTS.<Platform>.md` | Optional PAC-level tool or connector constraints for that platform |
 | Project-root `AGENTS.md` | What to do for that project (may add or specialize; may state a deliberate exception to common practice) |
 | Persona (`SOUL.md` and related) | How (voice, style) only. A persona never overrides project rules, approval gates, or safety |
 
-A platform adapter **MUST** name `participant_id` and `participant_name` for this participant and which PAC to start in, then **MUST** say to read the root `AGENTS.md` and follow its start order and precedence. It **MUST** name a persona only when that participant has one. It **MUST NOT** bind the agent to one project path as an access limit. A chat’s **usual** project **MAY** be named as working focus; that **MUST NOT** become the long-term store of rules.
+A product pointer field **MUST** name `participant_id` for this participant and which PAC to start in, then **MUST** say to read the root `AGENTS.md` and follow its start order and precedence. If that participant uses a persona, it **MUST** name `Persona: <line>`. It **MUST NOT** bind the agent to one project path as an access limit. A chat’s **usual** project **MAY** be named as working focus; that **MUST NOT** become the long-term store of rules.
 
-Root `AGENTS.md` and each project `AGENTS.md` **MUST NOT** name specific AI platforms, tool names, or connector names. Platform practice **MUST** stay in `AGENTS.<Platform>.md`.
+Root `AGENTS.md` and each project `AGENTS.md` **MUST NOT** name specific AI platforms, tool names, or connector names. Platform practice **MUST** stay in `AGENTS.<Platform>.md` when that file exists.
 
 Projects **MUST NOT** reference other projects by name or content.
 
 ## 8. `USER.md`
 
-The storage root **MUST** hold one shared profile of the human owner.
+The storage root **MUST** hold one shared profile: the PAC Owner’s `USER.md`. That file applies PAC-wide. Collaborating humans on `roster.csv` do not get separate profile files.
 
 `USER.md` **SHOULD**:
 
 - Record dated **active** / **superseded** directives
 - Record stable preferences and communication style
+- Record **additional** approval gates the PAC Owner wants on top of root `AGENTS.md`
 - Stay near a budget of about 4,000 characters
-- Be changed only with the owner’s approval
+- Be changed only with the PAC Owner’s approval
+
+`USER.md` **MUST NOT** be the sole home of the core irreversible-action approval gate. That gate lives in root `AGENTS.md` (§13).
 
 The shared storage root is the record; disposable bot memory is not. Health-sensitive or other private facts **MUST** stay in the relevant **project** folder, not in `USER.md`.
 
@@ -277,45 +291,49 @@ Do not copy a live `USER.md` into a public repository.
 
 - One folder per project. A folder **MAY** be a **container** of projects (a grouping folder with no `AGENTS.md` of its own) or a **project** (a folder with the project skeleton).
 - A project folder **MUST** include `project.yaml`, `AGENTS.md`, and `Archive/`. It **MAY** include `Reference/` for third-party read-only material. `MEMORY.md` **MAY** record project-scoped durable notes. When present, agents **SHOULD** read project `MEMORY.md` after that project’s `AGENTS.md`. Project memory is append-only, stays inside that project, and is distinct from persona `MEMORY.md`.
-- `sensitivity: private` means facts from that project **MUST** stay in that project folder. Agents **MUST NOT** copy private project facts into `USER.md`, another project, or persona files that serve other projects.
-- Each project’s `project.yaml` **MUST** validate against [`schemas/project.schema.json`](schemas/project.schema.json). Required fields: `id`, `kind` (`project`), `path`, `title`, `container` (folder path or `null`), `agents`, `archive`, `reference` (`Reference/` or `null`), `personas` (usual instances, not an access limit), `sensitivity` (`standard` or `private`), and `repo`.
+- `sensitivity: private` means facts from that project **MUST** stay in that project folder. This is an agent-behavior rule under whole-PAC access, not an access-control boundary. Agents **MUST NOT** copy private project facts into `USER.md`, another project, or persona files that serve other work.
+- Each project’s `project.yaml` **MUST** validate against [`schemas/project.schema.json`](schemas/project.schema.json). Required fields: `title`, `sensitivity` (`standard` or `private`), and `repo`.
 - `repo` **MUST** be an `owner/repo` slug, an `https://` URL, or `null` when the project has none. Setup-guide verification check 2 (Project and repo) relies on it.
-- `Templates/project.yaml` **SHOULD** record `personas: []` as **persona instances that usually work here (not an access limit)**.
 - Only **final** outputs **MUST** be written there. Scratch belongs in the agent’s own environment, never on the shared storage root, and **MUST** be deleted after the run (same split as PABS `{userDatastore}` vs `{agentWorkspace}`).
 - A project’s files **MUST** describe only that project. Do not rewrite them to name other projects.
 - Project work **MUST** follow root `AGENTS.md` and that project’s `AGENTS.md`. Only roster members work in the PAC (§3).
+- There **MUST NOT** be a `Skills/` folder inside a project tree.
 
 ## 10. Personas
 
-`Personas/AGENTS.md` plus one **line** folder per persona. A line folder holds the persona definition. Each `Personas/<line>/<line>.<NNN>/` folder holds **instance state** for one agent instance.
+`Personas/AGENTS.md` plus one **line** folder per persona. A line folder holds the persona definition. Each `Personas/<line>/<participant_id>/` folder holds **instance state** for that one `participant_id`. That participant is the **sole writer** of that folder.
 
-Binding an agent to a PAC and persona is done on the client or agent side. The adapter pointer **MUST** name `participant_id`, the PAC root, and a persona only when that participant has one. Membership, platform, owner, and role live in `roster.csv`. Access scope is `pac.manifest.yaml` `access.scope: whole-pac`.
+`<line>.<NNN>` is **not** a PASW instance-folder convention.
+
+Binding an agent to a PAC and persona is done on the client or agent side. The adapter pointer **MUST** name `participant_id`, the PAC root, and `Persona: <line>` only when that participant has a persona. Membership, platform, owner, and role live in `roster.csv`. Access scope is `pac.manifest.yaml` `access.scope: whole-pac`. The instance state path is deterministic: `Personas/<line>/<participant_id>/`.
 
 | Path | Role |
 | --- | --- |
-| `Personas/<line>/SOUL.md` | Persona, tone, values, boundaries (owner writes; agent may propose) |
+| `Personas/<line>/SOUL.md` | Persona, tone, values, boundaries (PAC Owner writes; agent may propose) |
 | `Personas/<line>/IDENTITY.md` | Name, vibe, emoji; role title only when no project `AGENTS.md` lists the role |
 | `Personas/<line>/Archive/` | Replaced line and instance files |
-| `Personas/<line>/<line>.<NNN>/MEMORY.md` | Curated durable lessons (see §11) |
-| `Personas/<line>/<line>.<NNN>/memory/YYYY-MM-DD.<platform>.md` | Daily working notes, one file per platform per day |
-| `Personas/<line>/<line>.<NNN>/REQUISITIONS.md` | Optional request queue (append-only) for personas that take work requests |
+| `Personas/<line>/<participant_id>/MEMORY.md` | Curated durable lessons (see §11) |
+| `Personas/<line>/<participant_id>/memory/YYYY-MM-DD.md` | Daily working notes for that sole writer |
+| `Personas/<line>/<participant_id>/REQUISITIONS.md` | Optional request queue (append-only) for personas that take work requests |
 
-**Forbidden** in a persona line folder or instance folder: `AGENTS.md` (the context chain owns that name), `USER.md` (one shared file at the storage root), `TOOLS` / `HEARTBEAT` / `BOOT` / `BOOTSTRAP` (platform matters → `AGENTS.<Platform>.md` or omitted). Persona-scoped skills live in the share library `Skills/` with scope metadata, not under the persona folder.
+Under `Personas/<line>/`, every subdirectory other than `Archive/` **MUST** be named with an exact `participant_id` from `roster.csv`.
+
+**Forbidden** in a persona line folder or instance folder: `AGENTS.md` (the context chain owns that name), `USER.md` (one shared file at the storage root), `BINDING.md`, `TOOLS` / `HEARTBEAT` / `BOOT` / `BOOTSTRAP` (platform matters → `AGENTS.<Platform>.md` or omitted). There **MUST NOT** be a `Skills/` folder under `Personas/`. Persona-scoped skills live in the share library `Skills/` with scope metadata.
 
 A persona instance folder **MUST** contain instance state only: `MEMORY.md`, `memory/`, and optional `REQUISITIONS.md`. Line definition lives in `Personas/<line>/IDENTITY.md` (with `SOUL.md`). Start order and memory-loading rules live in `Personas/AGENTS.md`. An instance folder is not an access-control list. Formal per-project binding is not required. The projects folder name comes from `pac.manifest.yaml` `projects.root` (default `Projects/`).
 
-Any number of agent instances **MAY** use the same persona line. They share `Personas/<line>/` for the line definition (`SOUL.md`, `IDENTITY.md`) and use distinct `Personas/<line>/<line>.<NNN>/` folders for individual instance state. A persona **MAY** serve several projects.
+Any number of agent participants **MAY** use the same persona line. They share `Personas/<line>/` for the line definition (`SOUL.md`, `IDENTITY.md`) and use distinct `Personas/<line>/<participant_id>/` folders for individual instance state. A persona **MAY** serve several projects.
 
 ## 11. Persona instance `MEMORY.md` loading
 
-This section is the 1:1-only / skip-in-group-rooms rule for **persona instance** `MEMORY.md` (`Personas/<line>/<line>.<NNN>/MEMORY.md`). It does **not** apply to project `MEMORY.md`.
+This section is the 1:1-only / skip-in-group-rooms rule for **persona instance** `MEMORY.md` (`Personas/<line>/<participant_id>/MEMORY.md`). It does **not** apply to project `MEMORY.md`.
 
 From `Personas/AGENTS.md` and the root start order:
 
 - Load persona instance `MEMORY.md` **only in 1:1 chats and routines**, never in group rooms.
-- Append-only dated lessons; do not rewrite. Approximate budget ~150 lines; the owner prunes.
-- Single writer: the persona’s **designated platform binding** (named in `AGENTS.<Platform>.md` for that persona). That writer is **not** the human PAC owner. Other platforms propose durable lessons in their daily notes (`memory/YYYY-MM-DD.<platform>.md`).
-- At start, also read `memory/` **today + yesterday** for all platforms.
+- Append-only dated lessons; do not rewrite. Approximate budget ~150 lines; the PAC Owner prunes.
+- Single writer: the `participant_id` that owns that folder. Other participants **MUST NOT** write in that folder.
+- At start, also read `memory/` **today + yesterday** (`memory/YYYY-MM-DD.md`).
 - Daily notes are append-only. For a persona serving several projects, entries **MUST** be tagged with the project so concurrent chats do not collide.
 
 ## 12. Skills
@@ -336,7 +354,7 @@ From `Personas/AGENTS.md` and the root start order:
 
 A global startup skill, if present, **MUST** tell the agent to load `references/platform-<platform>.md` if present, rescan from `pac.manifest.yaml`, and follow the root `AGENTS.md` start order (the skill **MUST NOT** restate that order).
 
-One agent **MUST** be the designated skill sync owner. Name that owner at the top of `Setup/SYNC-LOG.md` by `participant_id`. Only that agent syncs skills and writes `Setup/SYNC-LOG.md`. Other agents **MUST** propose skill changes, not apply them. Lines in `Setup/SYNC-LOG.md` **MUST** use:
+One agent **MUST** be the designated skill sync owner. Name that owner at the top of `Setup/SYNC-LOG.md` by `participant_id`. That id **MUST** be a `participant_id` on `roster.csv`. Only that agent syncs skills and writes `Setup/SYNC-LOG.md`. Other agents **MUST** propose skill changes, not apply them. Lines in `Setup/SYNC-LOG.md` **MUST** use:
 
 ```text
 - <YYYY-MM-DD> | <platform> | <skill> | <version> | <sha256 (folder)> | <who>
@@ -356,18 +374,20 @@ Record that digest in both the ``## Published to `<Storage>` `` and `## Syncs` l
 
 ## 13. Shared work patterns
 
-Root `AGENTS.md` **MUST** put these ten patterns in force:
+Root `AGENTS.md` **MUST** put these patterns in force:
 
 1. **Rescan every session** — live storage-root state is source of truth.
 2. **Workspace boundary** — project files only under the folder named by `pac.manifest.yaml` `projects.root` (default `Projects/`).
-3. **Archive-before-replace** — archive the live file into the unit’s `Archive/` as `<Basename>_<YYYY-MM-DD>_<note>.<ext>` before replacing. Nested files prefix the sub-path joined with `_`. `Archive/` exists only at a unit root (storage root, `Skills/`, each `Personas/<line>/`, each project root). Try a **move** into `Archive/` (or copy-then-update-in-place) first. If the connector refuses the move or in-place update: copy into `Archive/`, write the replacement as a **new** file at the original path, then trash the old original once the owner approves, or ask the owner to trash it by exact name and path. **Report the duplicate as open until it is trashed.** Never silently leave duplicates. An agent trashes a prior version only with the owner’s approval (approved-trash). Agents **MUST NOT** use a `_ToTrash` sidecar folder or filename convention.
-4. **Source of truth** — common practices live in root `AGENTS.md`; platform-specific practice in `AGENTS.<Platform>.md`; project-specific practice in that project’s `AGENTS.md`. Platform UI instruction fields are short adapters only; they hold no standing rules.
-5. **Edit scope: framework vs. project requests** — acting on a **project** request: propose framework edits; do not apply them without owner permission. Acting on a **framework** request from the owner: edit the framework files that request covers without further permission. Rule 3 still applies. Framework means everything outside `projects.root`, plus each project’s `AGENTS.md`.
+3. **Archive-before-replace** — archive the live file into the unit’s `Archive/` as `<Basename>_<YYYY-MM-DD>_<note>.<ext>` before replacing. Nested files prefix the sub-path joined with `_`. `Archive/` exists only at a unit root (storage root, `Skills/`, each `Personas/<line>/`, each project root). Try a **move** into `Archive/` (or copy-then-update-in-place) first. If the connector refuses the move or in-place update: copy into `Archive/`, write the replacement as a **new** file at the original path, then trash the old original once the PAC Owner approves, or ask the PAC Owner to trash it by exact name and path. **Report the duplicate as open until it is trashed.** Never silently leave duplicates. An agent trashes a prior version only with the PAC Owner’s approval (approved-trash). Agents **MUST NOT** use a `_ToTrash` sidecar folder or filename convention.
+4. **Source of truth** — common practices live in root `AGENTS.md`; optional platform-specific constraints in `AGENTS.<Platform>.md`; project-specific practice in that project’s `AGENTS.md`. Platform UI instruction fields are short adapters only; they hold no standing rules.
+5. **Edit scope: framework vs. project requests** — acting on a **project** request: propose framework edits; do not apply them without PAC Owner permission. Acting on a **framework** request from the PAC Owner: edit the framework files that request covers without further permission. Rule 3 still applies. Framework means everything outside `projects.root`, plus each project’s `AGENTS.md`.
 6. **Precedence** — root `AGENTS.md` > `USER.md` directives > platform adapter > project `AGENTS.md` > persona.
 7. **No assumed cross-project memory** — always read the current tree.
 8. **Local / platform memory is disposable** — housekeeping only. If losing it would change how you work, it belongs in storage-root files.
-9. **Platform neutrality** of `AGENTS.md` and project `AGENTS.md` (no tool, connector, app, or platform names or mechanics). Platform practice stays in `AGENTS.<Platform>.md`.
+9. **Platform neutrality** of `AGENTS.md` and project `AGENTS.md` (no tool, connector, app, or platform names or mechanics). Platform practice stays in `AGENTS.<Platform>.md` when that file exists.
 10. **Project sovereignty** — a project’s files describe only that project, as if no other project exists. Projects **MUST NOT** reference other projects by name or content.
+11. **Irreversible-action approval** — require explicit human approval before trashing, deleting, sending external messages, spending money, or other irreversible actions. This gate lives in root `AGENTS.md`. `USER.md` **MAY** add further gates; it **MUST NOT** be the sole home of this gate.
+12. **PAC sovereignty** — keep each PAC’s content, files, and memory inside that PAC. Do not silently carry or reference facts across PACs. When cross-PAC context would help, offer the PAC Owner an explicit override (§3.4).
 
 ### 13.1 File names and formats
 
@@ -382,42 +402,40 @@ Root `AGENTS.md` **MUST** also state:
 
 The core spec is platform-neutral.
 
-A platform adapter (`AGENTS.<Platform>.md`) **MUST**:
+`AGENTS.<Platform>.md` is **strictly optional**. Create it only when a platform has PAC-level tool or connector constraints. It **MUST NOT** contain `participant_id`, `participant_name`, or duplicated standing rules from root `AGENTS.md`.
 
-1. Name `participant_id` and `participant_name` from this participant’s `roster.csv` row, so the agent can verify that row per §3.1.
-2. Name the PAC root (`pac.manifest.yaml` `root.folderName`, mounted or shared via the storage provider).
-3. Defer to root `AGENTS.md` for start order and precedence.
-4. When this participant has a persona, name that persona and name the persona’s designated `MEMORY.md` writer as that persona’s **platform binding**, not the human PAC owner.
+When present, a platform adapter (`AGENTS.<Platform>.md`) **MUST**:
 
-It **MUST NOT** store standing rules, file ids, or secrets.
+1. State PAC-level tool or connector constraints for that platform.
+2. Defer to root `AGENTS.md` for start order, precedence, irreversible-action approval, and PAC sovereignty.
 
-The product pointer field (instructions, description, or join command) **MUST** state `participant_id` alongside `participant_name`. It **MUST** include `Persona:` only when that participant has a persona.
+The product pointer field (instructions, description, or join command) **MUST** state `participant_id`. It **MUST** include `Persona: <line>` only when that participant has a persona. The instance state path is then `Personas/<line>/<participant_id>/`.
 
 Each platform **MAY** provide:
 
-- `AGENTS.<Platform>.md` at the storage root
+- `AGENTS.<Platform>.md` at the storage root (only for genuine PAC-level constraints)
 - `Setup/SETUP.<Platform>.md` for humans
 
-Setup-guide identities **MUST** be resolved from `roster.csv` by `participant_id` (`participant_name`, `share_identity`, `platform`, `role`). The share root **MUST** be read from `pac.manifest.yaml` (`root.folderName`). The projects folder **MUST** be read from `pac.manifest.yaml` `projects.root` (default `Projects/`). Setup guides **MUST NOT** hardcode accounts or identities.
+Setup-guide identities **MUST** be resolved from `roster.csv` by `participant_id` (`participant_name`, `share_identity`, `platform`, `role`). The share root **MUST** be the folder that contains `pac.manifest.yaml`. The projects folder **MUST** be read from `pac.manifest.yaml` `projects.root` (default `Projects/`). Setup guides **MUST NOT** hardcode accounts or identities. Setup guides **MUST NOT** look up a participant by `platform` alone.
 
 Informative adapter text and vendor workarounds live under [`adapters/`](adapters/). They are not part of this core contract.
 
-Cloud or hosted agents that cannot mount the shared storage root **MUST** receive project practice only through the launch brief. They **MUST NOT** be granted storage credentials for the shared root unless the owner explicitly provisions a work identity on the roster.
+Cloud or hosted agents that cannot mount the shared storage root **MUST** receive project practice only through the launch brief. They **MUST NOT** be granted storage credentials for the shared root unless the PAC Owner explicitly provisions a work identity on the roster.
 
 ### 14.1 Setup guide shape
 
 Each `Setup/SETUP.<Platform>.md` **SHOULD** be a quick reference with this shape:
 
-1. Title plus a blockquote: purpose, `<share root>` defined as `pac.manifest.yaml` `root.folderName`.
-2. **Prerequisites**: the platform, and that `<share root>/` is owned by the roster owner and shared with this participant’s `share_identity`. The platform works as that work identity only. Lookup tables **MUST** resolve this participant by `participant_id`.
+1. Title plus a blockquote: purpose, `<share root>` defined as the folder that contains `pac.manifest.yaml`.
+2. **Prerequisites**: the platform, and that `<share root>/` is owned by the PAC Owner and shared with this participant’s `share_identity`. The platform works as that work identity only. Lookup tables **MUST** resolve this participant by `participant_id`.
 3. **Steps**, four of them:
    1. **Share or mount the workspace root** so `<share root>` is visible to the work identity.
-   2. **Register a participant row** in `roster.csv` (required, owner-edited). Columns: `participant_id,participant_name,type,platform,share_identity,owner,role`.
-   3. **Configure the minimal platform adapter** (`AGENTS.<Platform>.md` and the platform’s pointer field). The pointer **MUST** state `participant_id` and `participant_name`, and `Persona:` only when that participant has a persona.
+   2. **Register a participant row** in `roster.csv` (required, PAC Owner-edited). Columns: `participant_id,participant_name,type,platform,share_identity,owner,role`. Once assigned, `participant_id` is never renamed.
+   3. **Configure the minimal platform adapter.** Create `AGENTS.<Platform>.md` only when this platform has PAC-level tool or connector constraints. Set the platform’s pointer field. The pointer **MUST** state `participant_id`, and `Persona: <line>` only when that participant has a persona.
    4. **Verify** — in **one fresh session**, run three sequential checks in order and stop at the first failure:
-      1. **Join and start chain.** Follow the start order in §6. Pass: start order is followed, including the `roster.csv` read after the `pac.manifest.yaml` rescan; precedence is root > `USER.md` > platform > project > persona; this `participant_id` is on `roster.csv`; the replace rule is archive-before-replace (§13 rule 3).
-      2. **Persona and project context.** Confirm persona files (if any) and summarize `<projects.root>/<project>/` (including key facts from `project.yaml`) and the git repository named in `project.yaml` `repo`. If `repo` is `null`, say so; if the repository cannot be accessed, report the exact reason rather than guessing.
-      3. **Reversible write and cleanup.** Create a dated smoke-test file in `<share root>/Archive`, then trash it. If trash is refused, the owner trashes it. Then, without editing any live file, copy `AGENTS.<Platform>.md` into `Archive/` with a dated name and trash the copy. State the rule 3 fallback for replacing a live file. Smoke-test files created for this check **MAY** be trashed by the agent; that is the test-only exception to approved-trash.
+      1. **Join and start chain.** Follow the start order in §6. Pass: start order is followed, including the `roster.csv` read after the `pac.manifest.yaml` rescan; precedence is root > `USER.md` > platform > project > persona; this `participant_id` is on `roster.csv`; the replace rule is archive-before-replace (§13 rule 3); the irreversible-action gate and PAC sovereignty rules are in force.
+      2. **Persona and project context.** Confirm persona files (if any) at `Personas/<line>/<participant_id>/` and summarize `<projects.root>/<project>/` (including key facts from `project.yaml`) and the git repository named in `project.yaml` `repo`. If `repo` is `null`, say so; if the repository cannot be accessed, report the exact reason rather than guessing.
+      3. **Reversible write and cleanup.** Create a dated smoke-test file in `<share root>/Archive`, then trash it. If trash is refused, the PAC Owner trashes it. Then, without editing any live file, copy a root file into `Archive/` with a dated name and trash the copy. State the rule 3 fallback for replacing a live file. Smoke-test files created for this check **MAY** be trashed by the agent; that is the test-only exception to approved-trash.
 4. **Notes** for platform-specific limits (informative).
 
 The copy-ready template is [`templates/Setup/SETUP.platform.template.md`](templates/Setup/SETUP.platform.template.md).
@@ -431,9 +449,9 @@ The copy-ready template is [`templates/Setup/SETUP.platform.template.md`](templa
 | Pack instance `{packId}.pabs/` | Filed in `Skills/<packId>.pabs/` (pinned, read-only) |
 | Execution closure | Name project `AGENTS.md`, skill + version, and input files before a run |
 
-Platforms **MAY** materialize runtime-local `SOUL.md` / `AGENTS.md` / `USER.md` / `MEMORY.md` for a commissioned employee. That is **platform projection** of a forged agent, not the PASW tree. Do not conflate a runtime home directory with the PASW storage root.
+Do not conflate a runtime home directory with the PASW storage root.
 
-PABS alignment on a PASW share is **lightweight**: inbound packs are filed in `Skills/` as `{packId}.pabs/` (pinned version, read-only). `pac.manifest.yaml` `behaviors.items` **MAY** index them with `kind: pabs-pack`.
+PABS alignment on a PASW share is **lightweight**: inbound packs are filed in `Skills/` as `{packId}.pabs/` (pinned version, read-only).
 
 Two homes for a pack:
 
@@ -446,4 +464,4 @@ Worked example: [`../examples/hello-world-in-pasw/README.md`](../examples/hello-
 
 ## 16. Version
 
-PASW specification v0.1. Wire schema version for `pac.manifest.yaml` and `project.yaml` is `pacVersion` `"0.1"` as declared in [`schemas/`](schemas/).
+PASW specification v0.1. Wire schema version for `pac.manifest.yaml` is `pacVersion` `"0.1"` as declared in [`schemas/pac.manifest.schema.json`](schemas/pac.manifest.schema.json). `project.yaml` validates against [`schemas/project.schema.json`](schemas/project.schema.json) and has no `pacVersion` field.

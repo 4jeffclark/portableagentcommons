@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic roster.csv participant_id grammar (pasw/SPEC.md section 3.1.3)."""
+"""Deterministic roster.csv participant_id grammar (pasw/SPEC.md section 3.2.3)."""
 
 from __future__ import annotations
 
@@ -125,10 +125,20 @@ def validate_participant_id_row(
     return errors
 
 
+PAC_OWNER_ROLE = "PAC Owner"
+
+
 def validate_agent_multiplicity(
     rows: list[dict[str, str]],
     label: str,
 ) -> list[str]:
+    """Three-segment instance tokens must be unique per owner+platform.
+
+    Two-segment and three-segment ids MAY coexist. A singleton MAY use two
+    or three segments. Once assigned, a participant_id is never renamed, so
+    a second agent on the same platform takes a three-segment id without
+    changing the first.
+    """
     errors: list[str] = []
     groups: dict[tuple[str, str], list[tuple[int, str, list[str]]]] = defaultdict(list)
     for i, row in enumerate(rows, start=2):
@@ -148,23 +158,18 @@ def validate_agent_multiplicity(
         groups[(owner, platform)].append((i, pid, segments))
 
     for (owner, platform), members in groups.items():
-        if len(members) == 1:
-            line, pid, segments = members[0]
-            if len(segments) != 2:
-                errors.append(
-                    f"{label}: line {line}: participant_id {pid!r} must be "
-                    f"{owner}.{platform} because this owner has a single "
-                    f"participant on platform {platform!r}"
-                )
-            continue
         instances: dict[str, int] = {}
+        two_segment = [m for m in members if len(m[2]) == 2]
+        if len(two_segment) > 1:
+            # Identical two-segment ids are also duplicate participant_id.
+            for line, pid, _segments in two_segment[1:]:
+                errors.append(
+                    f"{label}: line {line}: duplicate two-segment "
+                    f"participant_id {pid!r} for owner {owner!r} "
+                    f"platform {platform!r}"
+                )
         for line, pid, segments in members:
             if len(segments) != 3:
-                errors.append(
-                    f"{label}: line {line}: participant_id {pid!r} must be "
-                    f"{owner}.{platform}.<instance> because this owner has "
-                    f"{len(members)} participants on platform {platform!r}"
-                )
                 continue
             instance = segments[2]
             if instance in instances:
@@ -175,6 +180,54 @@ def validate_agent_multiplicity(
                 )
             else:
                 instances[instance] = line
+    return errors
+
+
+def validate_pac_owner_rows(
+    rows: list[dict[str, str]],
+    *,
+    label: str,
+    id_set: set[str],
+) -> list[str]:
+    errors: list[str] = []
+    pac_owners: list[tuple[int, str]] = []
+    for i, row in enumerate(rows, start=2):
+        typ = (row.get("type") or "").strip()
+        pid = (row.get("participant_id") or "").strip()
+        owner = (row.get("owner") or "").strip()
+        role = (row.get("role") or "").strip()
+        if typ == HUMAN_TYPE and not owner and role == PAC_OWNER_ROLE:
+            pac_owners.append((i, pid))
+        if not owner:
+            if typ != HUMAN_TYPE or role != PAC_OWNER_ROLE:
+                errors.append(
+                    f"{label}: line {i}: empty owner is only allowed on the "
+                    f"PAC Owner row (type {HUMAN_TYPE}, role {PAC_OWNER_ROLE!r})"
+                )
+        elif owner not in id_set:
+            errors.append(
+                f"{label}: line {i}: owner {owner!r} is not a participant_id "
+                "in this roster"
+            )
+        if role == PAC_OWNER_ROLE and (
+            typ != HUMAN_TYPE or owner or (i, pid) not in pac_owners
+        ):
+            if typ != HUMAN_TYPE or owner:
+                errors.append(
+                    f"{label}: line {i}: role {PAC_OWNER_ROLE!r} is only "
+                    "allowed on the Human row with empty owner"
+                )
+    if len(pac_owners) == 0:
+        errors.append(
+            f"{label}: need exactly one PAC Owner row "
+            f"(type {HUMAN_TYPE}, empty owner, role {PAC_OWNER_ROLE!r})"
+        )
+    elif len(pac_owners) > 1:
+        lines = ", ".join(str(line) for line, _pid in pac_owners)
+        errors.append(
+            f"{label}: need exactly one PAC Owner row; found {len(pac_owners)} "
+            f"(lines {lines})"
+        )
     return errors
 
 
@@ -222,33 +275,7 @@ def validate_roster_rows(
         seen.add(pid)
     id_set = set(ids)
 
-    human_owners: list[str] = []
-    for i, row in enumerate(rows, start=2):
-        typ = (row.get("type") or "").strip()
-        pid = (row.get("participant_id") or "").strip()
-        owner = (row.get("owner") or "").strip()
-        if typ == HUMAN_TYPE and (not owner or owner == pid):
-            human_owners.append(pid)
-        if not owner:
-            if typ != HUMAN_TYPE:
-                errors.append(
-                    f"{label}: line {i}: empty owner is only allowed on a Human PAC owner row"
-                )
-        elif owner not in id_set:
-            errors.append(
-                f"{label}: line {i}: owner {owner!r} is not a participant_id in this roster"
-            )
-        elif owner and not is_segment(owner) and typ != HUMAN_TYPE:
-            errors.append(
-                f"{label}: line {i}: owner {owner!r} must be a one-segment participant_id"
-            )
-
-    if not human_owners:
-        errors.append(
-            f"{label}: need at least one Human owner row "
-            "(type Human with empty owner, or owner equal to participant_id)"
-        )
-
+    errors.extend(validate_pac_owner_rows(rows, label=label, id_set=id_set))
     errors.extend(validate_agent_multiplicity(rows, label))
     errors.extend(validate_roster_schema(rows, label))
     return errors

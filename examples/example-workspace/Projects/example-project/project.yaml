@@ -1,12 +1,4 @@
 # Validate against pasw/schemas/project.schema.json
-id: example-project
-kind: project
-path: Projects/example-project
 title: Example Project
-container: null
-agents: AGENTS.md
-archive: Archive/
-reference: null
-personas: []
 sensitivity: standard
 repo: null

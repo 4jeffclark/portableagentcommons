@@ -10,7 +10,7 @@ A placeholder project so a new PAC has one working folder. Replace this text wit
 
 | Path | Role |
 | --- | --- |
-| `project.yaml` | Id, title, path, optional `repo` |
+| `project.yaml` | Title, sensitivity, optional `repo` |
 | `AGENTS.md` | This file |
 | `MEMORY.md` | Optional project-scoped durable notes. Read after this file when present. Append-only. Distinct from persona memory. |
 | `Archive/` | Replaced project files |
@@ -18,8 +18,9 @@ A placeholder project so a new PAC has one working folder. Replace this text wit
 
 `repo` in `project.yaml` is `null` when this project has no git repository. When it is an `owner/repo` slug or an `https://` URL, agents may read that repository; they still write durable user data **here**.
 
+`sensitivity: private` is an agent-behavior rule under whole-PAC access, not an access wall. Keep facts from a private project inside this folder.
+
 ## Notes
 
 - Final outputs only. Scratch stays in the agent environment and is deleted after the run.
-- Framework files outside `projects.root`, and this `AGENTS.md`, are not edited on a routine project request without the owner’s permission.
-- If `project.yaml` `sensitivity` is `private`, keep facts from this project inside this folder.
+- Framework files outside `projects.root`, and this `AGENTS.md`, are not edited on a routine project request without the PAC Owner’s permission.

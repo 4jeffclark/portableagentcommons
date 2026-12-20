@@ -2,7 +2,7 @@
 
 Filled Portable Agent Shared Workspace instance. This tree is a copy of [`../../pasw/templates/`](../../pasw/templates/) with placeholder identities already filled (`owner-example`, `owner-example.example-bot`, `owner-example.grokbuild`).
 
-Storage-root display name: `example-workspace.pac` (`pac.manifest.yaml` `root.folderName`). That name is a folder, not a PAC archive file.
+Storage-root display name: `example-workspace.pac`. That name is a folder, not a PAC archive file. Workspace `name` is in `pac.manifest.yaml`.
 
 ## Start here
 

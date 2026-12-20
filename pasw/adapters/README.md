@@ -2,9 +2,9 @@
 
 Files in this directory are **informative** platform and storage bindings. They are not part of the normative core spec ([`../SPEC.md`](../SPEC.md)).
 
-A platform adapter names `participant_id` and `participant_name` and the PAC root, then defers to root `AGENTS.md`. It names a persona only when that participant has one. Identities **MUST** be resolved from `roster.csv` by `participant_id` (`platform` is not a unique lookup key). The share root **MUST** be read from `pac.manifest.yaml` `root.folderName`. The projects folder **MUST** be read from `pac.manifest.yaml` `projects.root` (default `Projects/`).
+The product pointer field **MUST** state `participant_id` so the agent can verify its own `roster.csv` row per [`../SPEC.md`](../SPEC.md) §3.2. Include `Persona: <line>` only when that participant has a persona. Instance state is then `Personas/<line>/<participant_id>/`. Identities **MUST** be resolved from `roster.csv` by `participant_id` (`platform` is not a unique lookup key). The share root **MUST** be the folder that contains `pac.manifest.yaml`. The projects folder **MUST** be read from `pac.manifest.yaml` `projects.root` (default `Projects/`).
 
-The product pointer field **MUST** state `participant_id` alongside `participant_name` so the agent can verify its own `roster.csv` row per [`../SPEC.md`](../SPEC.md) §3.1. Include `Persona:` only when that participant has a persona.
+`AGENTS.<Platform>.md` is optional and **MUST NOT** contain `participant_id` or duplicated standing rules.
 
 ## Platform adapters
 
@@ -13,7 +13,7 @@ Read a **platform adapter** to connect a client to a PASW workspace, or to autho
 | File | Product | Pointer | `participant_id` shape |
 | --- | --- | --- | --- |
 | [`grokbot.md`](grokbot.md) | Grok Bot | Bot profile description | `<owner>.grokbot` or `<owner>.grokbot.<instance>` |
-| [`grokbuild.md`](grokbuild.md) | Grok Build (formerly Cursor) | `/join-pac` command | `<owner>.grokbuild` |
+| [`grokbuild.md`](grokbuild.md) | Grok Build | `/join-pac <pac-location> <participant_id> [project]` | `<owner>.grokbuild` |
 | [`grokweb.md`](grokweb.md) | Grok web | Project Instructions | `<owner>.grokweb` |
 
 ## Storage bindings

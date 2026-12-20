@@ -73,7 +73,7 @@ Archive layout: [`SPEC.md`](SPEC.md). Unpacked archive example: [`examples/examp
 | Label | What it is |
 | --- | --- |
 | PASW spec v0.1 | Normative workspace contract in [`pasw/SPEC.md`](pasw/SPEC.md) |
-| `pacVersion: "0.1"` | Wire schema for `pac.manifest.yaml` and `project.yaml` |
+| `pacVersion: "0.1"` | Wire schema for `pac.manifest.yaml` only. `project.yaml` has no `pacVersion` field |
 | `pabsVersion: "0.1"` | Wire schema for `pack.pabs.yaml` and `<id>.pabs.yaml` |
 | PABS authoring / execution v0.2 | Document revisions of those two standard files |
 | PABS pre-run checklist v0.3 | Document revision of [`pabs/standard/pre-run-checklist.md`](pabs/standard/pre-run-checklist.md) |
@@ -96,9 +96,9 @@ Schema `$id` values may still use `https://portableagentcommons.org/schema/...` 
 
 Copy [`pasw/templates/`](pasw/templates/) to a new shared storage root (cloud drive, synced folder, local filesystem, or git/object store), then:
 
-1. Set `pac.manifest.yaml` `root.folderName` to the storage-root display name. Set `projects.root` if the projects folder is not `Projects/`.
-2. Fill `roster.csv` (owner + agent participants). Look up identities by `participant_id`, never by hardcoded accounts.
-3. Copy `AGENTS.platform.template.md` and `Setup/SETUP.platform.template.md` for each product that will join, or keep the starter `AGENTS.GrokBuild.md` / `AGENTS.example-bot.md` files and rename them.
+1. Set `pac.manifest.yaml` `name`. Set `projects.root` if the projects folder is not `Projects/`.
+2. Fill `roster.csv` (PAC Owner + agent participants). Look up identities by `participant_id`, never by hardcoded accounts. Once assigned, a `participant_id` is never renamed.
+3. Copy `Setup/SETUP.platform.template.md` for each product that will join. Create `AGENTS.<Platform>.md` only when that product has PAC-level tool or connector constraints.
 4. Name the skill sync owner in `Setup/SYNC-LOG.md`.
 5. Validate:
 

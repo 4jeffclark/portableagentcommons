@@ -1,104 +1,15 @@
 # PASW workspace index. Validate against pasw/schemas/pac.manifest.schema.json
 pacVersion: "0.1"
 kind: pasw-workspace
-id: example-pac
-title: Example PASW workspace
-updated: "2026-01-01"
-
-root:
-  folderName: example-workspace.pac
-  pathsRelativeTo: share-root
-
-owner:
-  profile: USER.md
-
-access:
-  method: native-share
-  accounts: USER.md
-  roster: roster.csv
-  scope: whole-pac
-
-contract:
-  common: AGENTS.md
-  user: USER.md
-  platformAdapters: "AGENTS.<Platform>.md"
-  precedence: [root AGENTS.md, USER.md directives, platform adapter, project AGENTS.md, persona]
-  startOrder: AGENTS.md#how-agents-should-start
-  memoryLoading: persona instance MEMORY.md only in 1:1 chats and routines; never in group rooms; not project MEMORY.md
-
-platforms:
-  - id: example-bot
-    adapter: AGENTS.example-bot.md
-    setup: Setup/SETUP.example-bot.md
-  - id: grokbuild
-    adapter: AGENTS.GrokBuild.md
-    setup: Setup/SETUP.GrokBuild.md
-
-personas:
-  rules: Personas/AGENTS.md
-  layout: line Personas/<line>/ (definition) > instance Personas/<line>/<line>.<NNN>/ (state)
-  lines:
-    - line: example-persona
-      path: Personas/example-persona
-      role: assistant
-      instances:
-        - id: example-persona.001
-          platform: example-bot
-          path: Personas/example-persona/example-persona.001
+name: Example PASW workspace
 
 projects:
   root: Projects
-  skeleton: [project.yaml, AGENTS.md, Archive/, "Reference/ (optional)"]
-  template: Templates/project.yaml
-  containers: []
-  items:
-    - {id: example-project, path: Projects/example-project, descriptor: Projects/example-project/project.yaml}
 
-behaviors:
-  library: Skills
-  format: agentskills.io skills and PABS packs ({packId}.pabs/)
-  items:
-    - {id: project-startup-rescan, kind: skill, path: Skills/project-startup-rescan, version: "1.2", scope: global}
-    - {id: hello-world, kind: pabs-pack, path: Skills/hello-world.pabs, version: "1.0.0", scope: global}
+access:
+  roster: roster.csv
+  scope: whole-pac
 
-archive:
-  rule: AGENTS.md rule 3 (archive-before-replace)
-  units: [share root, Skills, "Personas/<line>", each project root]
-  name: "<Basename>_<YYYY-MM-DD>_<note>.<ext>"
-
-fileNames:
-  rule: AGENTS.md (File names and formats)
-  forbidden: [":", "\\", "/", "*", "?", "\"", "<", ">", "|", leading or trailing space, trailing dot]
-  nativeOfficeFiles: live working files only; export to .docx/.xlsx/.pptx when the share travels
-
-deletion: agents may trash items the owner has approved for removal; otherwise the owner trashes
-templates: Templates
-setup: Setup
-
-writeZones:
-  owner:
-    - pac.manifest.yaml
-    - AGENTS.md
-    - USER.md
-    - roster.csv
-    - "AGENTS.<Platform>.md"
-    - Personas/AGENTS.md
-    - "Personas/<line>/SOUL.md"
-    - "Personas/<line>/IDENTITY.md"
-    - Skills/
-    - Templates/
-    - Setup/
-    - "Projects/**/AGENTS.md"
-  agents:
-    - path: "Projects/**"
-      rule: project work on a project request; final outputs only; archive-before-replace
-    - path: "Personas/<line>/<line>.<NNN>/MEMORY.md"
-      rule: append-only; the persona's designated platform binding only
-    - path: "Personas/<line>/<line>.<NNN>/memory/"
-      rule: append-only daily notes, one file per platform per day
-    - path: "Personas/<line>/<line>.<NNN>/REQUISITIONS.md"
-      rule: append-only entries; status field by the persona
-    - path: Setup/SYNC-LOG.md
-      rule: skill sync owner only
-    - path: "**/Archive/"
-      rule: add archived copies only; an agent trashes or purges only with the owner's approval
+platforms:
+  - example-bot
+  - grokbuild

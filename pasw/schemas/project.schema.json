@@ -2,85 +2,19 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://portableagentcommons.org/schema/v0.1/project.schema.json",
   "title": "PASW Project Descriptor",
-  "description": "Schema for <projects.root>/<project>/project.yaml. On-disk format is YAML; parse to JSON before validation. repo is an owner/repo slug, an https URL, or null.",
+  "description": "Schema for <projects.root>/<project>/project.yaml. On-disk format is YAML; parse to JSON before validation. Fields are title, sensitivity, and repo only. This file has no pacVersion field; pacVersion belongs to pac.manifest.yaml.",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "id",
-    "kind",
-    "path",
-    "title",
-    "container",
-    "agents",
-    "archive",
-    "reference",
-    "personas",
-    "sensitivity",
-    "repo"
-  ],
+  "required": ["title", "sensitivity", "repo"],
   "properties": {
-    "id": {
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9-]*$"
-    },
-    "kind": {
-      "type": "string",
-      "const": "project"
-    },
-    "path": {
-      "type": "string",
-      "minLength": 1,
-      "description": "Path of this project folder relative to the storage root, under projects.root."
-    },
     "title": {
       "type": "string",
       "minLength": 1
     },
-    "container": {
-      "description": "Grouping folder path relative to the storage root, or null when the project sits directly under projects.root.",
-      "anyOf": [
-        {
-          "type": "string",
-          "minLength": 1
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "agents": {
-      "type": "string",
-      "minLength": 1,
-      "description": "Project contract filename, typically AGENTS.md."
-    },
-    "archive": {
-      "type": "string",
-      "pattern": "^Archive/?$",
-      "description": "Unit-root archive folder for this project."
-    },
-    "reference": {
-      "description": "Reference/ when the project keeps third-party reference material; otherwise null.",
-      "anyOf": [
-        {
-          "type": "string",
-          "minLength": 1
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "personas": {
-      "description": "Persona instances that usually work here (not an access limit).",
-      "type": "array",
-      "items": {
-        "type": "string",
-        "minLength": 1
-      }
-    },
     "sensitivity": {
       "type": "string",
-      "enum": ["standard", "private"]
+      "enum": ["standard", "private"],
+      "description": "Agent-behavior rule under whole-pac access, not an access-control boundary. private: keep facts from this project inside this folder."
     },
     "repo": {
       "description": "Git repository as an owner/repo slug, an https URL, or null when the project has none.",

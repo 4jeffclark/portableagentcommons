@@ -6,7 +6,7 @@ A PASW instance is a **shared storage root** (cloud drive, synced folder, local 
 
 | Document | Contents |
 | --- | --- |
-| [`SPEC.md`](SPEC.md) | Normative specification v0.1 (RFC 2119): roster and access, start order, precedence, layout, personas, Skills library, configurable `projects.root`, ten shared work patterns |
+| [`SPEC.md`](SPEC.md) | Normative specification v0.1 (RFC 2119): roster and access, PAC Owner, start order, precedence, layout, personas, Skills library, configurable `projects.root`, shared work patterns including irreversible-action approval and PAC sovereignty |
 | [`templates/`](templates/) | Copy-ready starter kit to bootstrap a new PAC |
 | [Filled example](../examples/example-workspace/) | Openable PASW workspace instance |
 | [`schemas/`](schemas/) | JSON Schema for `pac.manifest.yaml`, `project.yaml`, and `roster.csv` |
@@ -17,7 +17,7 @@ A PASW instance is a **shared storage root** (cloud drive, synced folder, local 
 ## Bootstrap a new workspace
 
 1. Copy [`templates/`](templates/) to a new shared storage root.
-2. Fill `pac.manifest.yaml` (`root.folderName`, and `projects.root` if the projects folder is not `Projects/`) and `roster.csv` (owner and agent participants, keyed by `participant_id`). Keep `platforms[]` aligned with the adapter files you keep or add.
+2. Fill `pac.manifest.yaml` (`name`, and `projects.root` if the projects folder is not `Projects/`) and `roster.csv` (PAC Owner and agent participants, keyed by `participant_id`). Optional `platforms` lists platform ids used on this PAC.
 3. Name the skill sync owner in `Setup/SYNC-LOG.md` by `participant_id`.
 4. Onboard each platform with `Setup/SETUP.<Platform>.md`, resolving identities from `roster.csv` by `participant_id` and the share root from `pac.manifest.yaml`.
 5. Validate this tree:
