@@ -57,7 +57,6 @@ REQUIRED_TEMPLATE_FILES = [
     TEMPLATES / "Personas" / "example-persona" / "SOUL.md",
     TEMPLATES / "Personas" / "example-persona" / "IDENTITY.md",
     TEMPLATES / "Personas" / "example-persona" / "Archive" / ".gitkeep",
-    TEMPLATES / "Personas" / "example-persona" / "example-persona.001" / "BINDING.md",
     TEMPLATES / "Personas" / "example-persona" / "example-persona.001" / "MEMORY.md",
     TEMPLATES / "Personas" / "example-persona" / "example-persona.001" / "memory" / ".gitkeep",
     TEMPLATES
@@ -75,6 +74,7 @@ REQUIRED_TEMPLATE_FILES = [
 
 FORBIDDEN_TEMPLATE_FILES = [
     TEMPLATES / "Personas" / "example-persona" / "AGENTS.md",
+    TEMPLATES / "Personas" / "example-persona" / "example-persona.001" / "BINDING.md",
 ]
 
 LEAKAGE_SCAN_ROOTS = [COMMONS_ROOT]
@@ -262,6 +262,9 @@ def validate_roster_schema_file(Draft202012Validator) -> list[str]:
     return errors
 
 
+INSTANCE_ID_RE = re.compile(r"^[a-z][a-z0-9-]*\.[0-9]{3}$")
+
+
 def validate_persona_agents_md(workspace: Path) -> list[str]:
     errors: list[str] = []
     personas = workspace / "Personas"
@@ -273,6 +276,70 @@ def validate_persona_agents_md(workspace: Path) -> list[str]:
             errors.append(
                 f"{path}: AGENTS.md is forbidden inside a persona line or instance folder"
             )
+    return errors
+
+
+def _instance_folders_on_disk(workspace: Path) -> list[Path]:
+    personas = workspace / "Personas"
+    if not personas.is_dir():
+        return []
+    folders: list[Path] = []
+    for line_dir in sorted(p for p in personas.iterdir() if p.is_dir()):
+        for child in sorted(p for p in line_dir.iterdir() if p.is_dir()):
+            if INSTANCE_ID_RE.fullmatch(child.name):
+                folders.append(child)
+    return folders
+
+
+def _instance_paths_from_manifest(workspace: Path, manifest: dict) -> list[tuple[str, Path]]:
+    listed: list[tuple[str, Path]] = []
+    personas = manifest.get("personas")
+    lines = personas.get("lines") if isinstance(personas, dict) else []
+    if not isinstance(lines, list):
+        return listed
+    for line in lines:
+        if not isinstance(line, dict):
+            continue
+        instances = line.get("instances") or []
+        if not isinstance(instances, list):
+            continue
+        for instance in instances:
+            if not isinstance(instance, dict):
+                continue
+            rel = str(instance.get("path") or "").strip()
+            if rel:
+                listed.append((rel, workspace / rel))
+    return listed
+
+
+def validate_persona_instance_state(
+    workspace: Path, manifest: dict | None = None
+) -> list[str]:
+    """Instance folders hold MEMORY.md, memory/, and optional REQUISITIONS.md."""
+    errors: list[str] = []
+    seen: set[Path] = set()
+
+    if manifest is not None:
+        for rel, path in _instance_paths_from_manifest(workspace, manifest):
+            resolved = path.resolve()
+            seen.add(resolved)
+            if not path.is_dir():
+                errors.append(
+                    f"{workspace / rel}: persona instance path is missing or not a directory"
+                )
+                continue
+            if not (path / "MEMORY.md").is_file():
+                errors.append(f"{path}: instance state missing MEMORY.md")
+            if not (path / "memory").is_dir():
+                errors.append(f"{path}: instance state missing memory/")
+
+    for path in _instance_folders_on_disk(workspace):
+        if path.resolve() in seen:
+            continue
+        if not (path / "MEMORY.md").is_file():
+            errors.append(f"{path}: instance state missing MEMORY.md")
+        if not (path / "memory").is_dir():
+            errors.append(f"{path}: instance state missing memory/")
     return errors
 
 
@@ -381,6 +448,7 @@ def validate_workspace(
         validate_roster_file(roster_path, min_rows=2 if kit_mode else 1)
     )
     errors.extend(validate_persona_agents_md(workspace))
+    errors.extend(validate_persona_instance_state(workspace, manifest))
 
     if kit_mode:
         template_project = workspace / "Templates" / "project.yaml"

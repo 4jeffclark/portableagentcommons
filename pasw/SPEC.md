@@ -232,7 +232,7 @@ Root `AGENTS.md` **MUST** state this start order (platform-neutral):
 2. Read `roster.csv`. Look up this participant by `participant_id`. If that id is not on the roster, stop: this agent is not a member of this PAC. Every project in this storage root is open to every participant on the roster; persona, role, and the request decide which projects to work in.
 3. Read the common `AGENTS.md`, then `USER.md`.
 4. Read the matching `AGENTS.<Platform>.md` if it exists.
-5. If the agent has a persona: read `Personas/AGENTS.md`, then the line `Personas/<line>/SOUL.md` → `IDENTITY.md`, then the instance `Personas/<line>/<line>.<NNN>/BINDING.md` → persona instance `MEMORY.md` (**only** in 1:1 chats and routines; never group rooms; this skip rule does **not** apply to project `MEMORY.md`) → `memory/` for today and yesterday (`memory/YYYY-MM-DD.<platform>.md`, all platforms). Optional `REQUISITIONS.md` for personas that take a work queue.
+5. If the agent has a persona: read `Personas/AGENTS.md`, then the line `Personas/<line>/SOUL.md` → `IDENTITY.md`, then the instance `Personas/<line>/<line>.<NNN>/MEMORY.md` (**only** in 1:1 chats and routines; never group rooms; this skip rule does **not** apply to project `MEMORY.md`) → `memory/` for today and yesterday (`memory/YYYY-MM-DD.<platform>.md`, all platforms). Optional `REQUISITIONS.md` for personas that take a work queue.
 6. For each project the agent works in, read that project-root `AGENTS.md` (if present), then that project’s `MEMORY.md` if present, and note skills in `Skills/` whose scope covers this persona line or those projects. If `project.yaml` `sensitivity` is `private`, keep facts from that project inside that folder.
 7. Apply precedence (§7), then do the requested work (archive-before-replace, workspace boundary, edit-scope).
 
@@ -287,23 +287,24 @@ Do not copy a live `USER.md` into a public repository.
 
 ## 10. Personas
 
-`Personas/AGENTS.md` plus one **line** folder per persona.
+`Personas/AGENTS.md` plus one **line** folder per persona. A line folder holds the persona definition. Each `Personas/<line>/<line>.<NNN>/` folder holds **instance state** for one agent instance.
+
+Binding an agent to a PAC and persona is done on the client or agent side. The adapter pointer **MUST** name `participant_id`, the PAC root, and a persona only when that participant has one. Membership, platform, owner, and role live in `roster.csv`. Access scope is `pac.manifest.yaml` `access.scope: whole-pac`.
 
 | Path | Role |
 | --- | --- |
 | `Personas/<line>/SOUL.md` | Persona, tone, values, boundaries (owner writes; agent may propose) |
 | `Personas/<line>/IDENTITY.md` | Name, vibe, emoji; role title only when no project `AGENTS.md` lists the role |
 | `Personas/<line>/Archive/` | Replaced line and instance files |
-| `Personas/<line>/<line>.<NNN>/BINDING.md` | Instance start notes; points at the line `IDENTITY.md`; does not duplicate it |
 | `Personas/<line>/<line>.<NNN>/MEMORY.md` | Curated durable lessons (see §11) |
 | `Personas/<line>/<line>.<NNN>/memory/YYYY-MM-DD.<platform>.md` | Daily working notes, one file per platform per day |
 | `Personas/<line>/<line>.<NNN>/REQUISITIONS.md` | Optional request queue (append-only) for personas that take work requests |
 
 **Forbidden** in a persona line folder or instance folder: `AGENTS.md` (the context chain owns that name), `USER.md` (one shared file at the storage root), `TOOLS` / `HEARTBEAT` / `BOOT` / `BOOTSTRAP` (platform matters → `AGENTS.<Platform>.md` or omitted). Persona-scoped skills live in the share library `Skills/` with scope metadata, not under the persona folder.
 
-`BINDING.md` **MUST** use the whole-PAC model (`Projects: any under projects.root`). It is start notes, not an access-control list. Formal per-project binding is not required. The projects folder name comes from `pac.manifest.yaml` `projects.root` (default `Projects/`).
+A persona instance folder **MUST** contain instance state only: `MEMORY.md`, `memory/`, and optional `REQUISITIONS.md`. Line definition lives in `Personas/<line>/IDENTITY.md` (with `SOUL.md`). Start order and memory-loading rules live in `Personas/AGENTS.md`. An instance folder is not an access-control list. Formal per-project binding is not required. The projects folder name comes from `pac.manifest.yaml` `projects.root` (default `Projects/`).
 
-Any number of agent instances **MAY** use the same persona line. They share `Personas/<line>/` for the line definition (`SOUL.md`, `IDENTITY.md`) and use distinct `Personas/<line>/<line>.<NNN>/` folders for individual instances. A persona **MAY** serve several projects.
+Any number of agent instances **MAY** use the same persona line. They share `Personas/<line>/` for the line definition (`SOUL.md`, `IDENTITY.md`) and use distinct `Personas/<line>/<line>.<NNN>/` folders for individual instance state. A persona **MAY** serve several projects.
 
 ## 11. Persona instance `MEMORY.md` loading
 

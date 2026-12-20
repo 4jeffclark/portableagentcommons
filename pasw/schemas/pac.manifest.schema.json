@@ -391,11 +391,8 @@
         },
         "path": {
           "type": "string",
-          "minLength": 1
-        },
-        "binding": {
-          "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Persona instance folder relative to the storage root. Holds instance state: MEMORY.md, memory/, optional REQUISITIONS.md."
         }
       }
     },

@@ -36,7 +36,7 @@ platforms:
 
 personas:
   rules: Personas/AGENTS.md
-  layout: line Personas/<line>/ (definition) > instance Personas/<line>/<line>.<NNN>/ (start and state)
+  layout: line Personas/<line>/ (definition) > instance Personas/<line>/<line>.<NNN>/ (state)
   lines:
     - line: example-persona
       path: Personas/example-persona
@@ -45,7 +45,6 @@ personas:
         - id: example-persona.001
           platform: example-bot
           path: Personas/example-persona/example-persona.001
-          binding: Personas/example-persona/example-persona.001/BINDING.md
 
 projects:
   root: Projects
