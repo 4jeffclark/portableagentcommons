@@ -14,7 +14,7 @@ PABS version numbers are independent axes. Wire schema `pabsVersion` `"0.1"`, au
 | --- | --- | --- | --- |
 | Wire schema `pabsVersion` `"0.1"` | `pack.pabs.yaml` and `<id>.pabs.yaml`; const in [`standard/pack.manifest.schema.json`](standard/pack.manifest.schema.json) and [`standard/playbook.manifest.schema.json`](standard/playbook.manifest.schema.json) | Manifest wire format | The JSON Schema `pabsVersion` const changes |
 | Authoring standard v0.2 | Title of [`standard/pabs-authoring.md`](standard/pabs-authoring.md) | Authoring rules (layout, layers, manifests, outcomes) | That file’s normative content changes |
-| Execution guide v0.2 | Title of [`standard/pabs-execution.md`](standard/pabs-execution.md) | Execution procedure (refresh, bind, run, verify) | That file’s normative content changes |
+| Execution guide v0.3 | Title of [`standard/pabs-execution.md`](standard/pabs-execution.md) | Execution procedure (refresh, bind, run, verify) | That file’s normative content changes |
 | Pre-run checklist v0.3 | Title of [`standard/pre-run-checklist.md`](standard/pre-run-checklist.md) | Pre-run refresh and closure contract | That file’s checklist contract changes |
 | Post-run checklist v0.4 | Title of [`standard/post-run-checklist.md`](standard/post-run-checklist.md) | Post-run self-verification contract | That file’s checklist contract changes |
 | Pack `version` | `pack.pabs.yaml` `version` | That pack instance | That pack’s published behavior changes |
