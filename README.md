@@ -41,7 +41,7 @@ PABS `layer1-skills/` and PASW `Skills/<skill-name>/` follow [Agent Skills](http
 | `{packId}.pabs/` | PABS pack instance |
 | `.pac.zip` / `.pac.gz` / `.pacx` | PAC archive files. Do **not** use a bare `.pac` file extension (Proxy Auto-Config clash) |
 
-Root [`SPEC.md`](SPEC.md) is the **archive** specification only. The workspace contract is [`pasw/SPEC.md`](pasw/SPEC.md).
+Root [`SPEC.md`](SPEC.md) is the **archive** specification and the Multi-PAC composition model. The workspace contract is [`pasw/SPEC.md`](pasw/SPEC.md).
 
 ## Read by role
 
@@ -81,7 +81,7 @@ Archive layout: [`SPEC.md`](SPEC.md). Unpacked archive example: [`examples/examp
 | [`examples/example-workspace/`](examples/example-workspace/) | Filled PASW workspace example |
 | [`examples/hello-world-in-pasw/`](examples/hello-world-in-pasw/) | Walkthrough: run Hello World inside a PASW project |
 | [`examples/example-archive/`](examples/example-archive/) | Unpacked PAC archive example |
-| [`SPEC.md`](SPEC.md) | PAC archive / container |
+| [`SPEC.md`](SPEC.md) | PAC archive / container; Multi-PAC composition |
 | [`AGENTS.md`](AGENTS.md) | Contributor notes for agents working in this repo |
 
 ## Versions
