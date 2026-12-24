@@ -17,4 +17,4 @@ Manifests are **YAML on disk**; schemas are **JSON** for validation tooling.
 
 Published packs: [`../../examples/`](../../examples/). Product guide: [`../documentation/pabs-workbench-guide.md`](../documentation/pabs-workbench-guide.md).
 
-`pabsVersion: "0.1"` on manifests is the wire schema version. Document titles (`v0.2`, `v0.3`, `v0.4`) are independent document revisions.
+Independent version axes (`pabsVersion` vs document titles): [Versioning](../README.md#versioning).

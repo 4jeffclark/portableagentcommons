@@ -6,13 +6,18 @@ Entry point for the workbench. Defines the PABS format. **Not** a PABS distribut
 
 A published pack is `README.md` plus `{packId}.pabs/` at that pack’s root. This repository hosts reference packs under [`../examples/`](../examples/).
 
-### Versions
+## Versioning
 
-| Label | What it is |
-| --- | --- |
-| `pabsVersion: "0.1"` | **Wire schema** version on `pack.pabs.yaml` and `<id>.pabs.yaml`. Required by [`standard/pack.manifest.schema.json`](standard/pack.manifest.schema.json) and [`standard/playbook.manifest.schema.json`](standard/playbook.manifest.schema.json). Do not change it without a schema revision. |
-| Document title (`v0.2`, `v0.3`, …) | **Document revision** of an individual standard file (`pabs-authoring.md`, `pabs-execution.md`, checklists). Independent of `pabsVersion`. |
-| Pack `version` | Semver of that pack instance (for example Hello World `1.0.0`, PortfolioCoach `4.1.0`). |
+PABS version numbers are independent axes. Wire schema `pabsVersion` `"0.1"`, authoring standard v0.2, pre-run checklist v0.3, and post-run checklist v0.4 each version a different contract.
+
+| Axis | Where it lives | What it versions | Bumps when |
+| --- | --- | --- | --- |
+| Wire schema `pabsVersion` `"0.1"` | `pack.pabs.yaml` and `<id>.pabs.yaml`; const in [`standard/pack.manifest.schema.json`](standard/pack.manifest.schema.json) and [`standard/playbook.manifest.schema.json`](standard/playbook.manifest.schema.json) | Manifest wire format | The JSON Schema `pabsVersion` const changes |
+| Authoring standard v0.2 | Title of [`standard/pabs-authoring.md`](standard/pabs-authoring.md) | Authoring rules (layout, layers, manifests, outcomes) | That file’s normative content changes |
+| Execution guide v0.2 | Title of [`standard/pabs-execution.md`](standard/pabs-execution.md) | Execution procedure (refresh, bind, run, verify) | That file’s normative content changes |
+| Pre-run checklist v0.3 | Title of [`standard/pre-run-checklist.md`](standard/pre-run-checklist.md) | Pre-run refresh and closure contract | That file’s checklist contract changes |
+| Post-run checklist v0.4 | Title of [`standard/post-run-checklist.md`](standard/post-run-checklist.md) | Post-run self-verification contract | That file’s checklist contract changes |
+| Pack `version` | `pack.pabs.yaml` `version` | That pack instance | That pack’s published behavior changes |
 
 ---
 
