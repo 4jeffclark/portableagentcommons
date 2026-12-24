@@ -1,26 +1,41 @@
 # Portable Agent Commons (PAC)
 
-Open-standards umbrella for **portable agent behavior packs** and **shared workspaces**.
+Open namespace and discovery layer for **portable agent standards**. PAC hosts first-party `PA*`-prefixed specifications, references adopted third-party standards without forking them, and publishes non-normative platform and tool adapters.
 
 | | |
 | --- | --- |
 | Umbrella | **PAC** — Portable Agent Commons |
+| Role | Namespace and discovery layer: first-party `PA*` specs, adopted third-party standards, informative adapters |
 | License | [Apache-2.0](LICENSE) |
 
-PAC defines two subspecs. Subspec names are four letters starting with **PA**, never `PAC*`.
+PAC is the umbrella only. First-party subspec names are four letters starting with **PA**, never `PAC*`.
+
+## Extensibility
+
+| Kind | What it is | In this tree |
+| --- | --- | --- |
+| First-party `PA*` specs | Normative contracts authored here | **PABS**, **PASW** |
+| Adopted third-party standards | External contracts PAC composes; referenced, not forked | [Agent Skills](https://agentskills.io/specification) (`agentskills.io`) |
+| Non-normative adapters | Informative platform and storage bindings | [`pasw/adapters/`](pasw/adapters/) |
+
+Additional third-party standards slot in by **reference** from a `PA*` spec or an adapter. PAC does not duplicate, fork, or re-host those contracts.
 
 | Subspec | Expansion | Extension | Role |
 | --- | --- | --- | --- |
 | **PABS** | Portable Agent Behaviors Stack | `.pabs` | Portable behavior packs (workflows, skills, overlays, playbooks, contracts) |
 | **PASW** | Portable Agent Shared Workspace | `.pasw` | Shared workspace for hosted agents, private agents, and humans |
 
+PABS `layer1-skills/` and PASW `Skills/<skill-name>/` follow [Agent Skills](https://agentskills.io/specification). PABS composes that format; it does not define an alternate skill format.
+
 ## Naming map
 
 | Token | What it is |
 | --- | --- |
-| **PAC** | Umbrella name for the standards, and the archive bundle that can carry instances together |
+| **PAC** | Open namespace and discovery layer for portable agent standards, and the archive bundle that can carry instances together |
 | **PASW** | The shared-workspace contract. Spec: [`pasw/SPEC.md`](pasw/SPEC.md) |
 | **PABS** | The behavior-pack contract. Spec: [`pabs/standard/`](pabs/standard/) |
+| **Agent Skills** | Adopted third-party skill format ([agentskills.io](https://agentskills.io/specification)). Used by PABS `layer1-skills/` and PASW `Skills/<skill-name>/` |
+| Adapters | Informative platform and storage bindings. [`pasw/adapters/`](pasw/adapters/) |
 | `*.pac` folder | Conventional **storage-root display name** for a live PASW workspace (for example `example-workspace.pac`). A folder, not an archive file |
 | `{id}.pasw/` | Packed PASW instance folder inside a PAC archive |
 | `{packId}.pabs/` | PABS pack instance |
@@ -60,6 +75,7 @@ Archive layout: [`SPEC.md`](SPEC.md). Unpacked archive example: [`examples/examp
 | --- | --- |
 | [`pabs/`](pabs/) | PABS standards workbench (authoring/execution standard, schemas, validator) |
 | [`pasw/`](pasw/) | PASW specification, starter kit, schemas, and informative adapters |
+| [`pasw/adapters/`](pasw/adapters/) | Informative (non-normative) platform and storage bindings |
 | [`examples/hello-world/`](examples/hello-world/) | Minimal published PABS pack |
 | [`examples/portfolio-coach/`](examples/portfolio-coach/) | PortfolioCoach published PABS pack |
 | [`examples/example-workspace/`](examples/example-workspace/) | Filled PASW workspace example |
