@@ -5,7 +5,7 @@ Normative PABS standard files.
 | File | Purpose |
 | --- | --- |
 | [`pabs-authoring.md`](pabs-authoring.md) | Authoring standard — layout, layers, execution outcomes |
-| [`pabs-execution.md`](pabs-execution.md) | Execution guide — refresh, bind, run, verify (operational) |
+| [`pabs-execution.md`](pabs-execution.md) | Execution guide — refresh, bind, run, verify; [threat model](pabs-execution.md#threat-model) |
 | [`pre-run-checklist.md`](pre-run-checklist.md) | Contract checklist for pre-run refresh (workbench and pack) |
 | [`post-run-checklist.md`](post-run-checklist.md) | Contract checklist for post-run self-verification |
 | [`pack.manifest.schema.json`](pack.manifest.schema.json) | JSON Schema for `pack.pabs.yaml` |

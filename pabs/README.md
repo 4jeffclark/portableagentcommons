@@ -58,7 +58,7 @@ my-product-app/                                   pack.pabs.yaml
 | --- | --- |
 | [`README.md`](README.md) | Workbench identity, layout, vocabulary, agent instructions (this file) |
 | [`standard/pabs-authoring.md`](standard/pabs-authoring.md) | Authoring standard — layout, layers, execution outcomes |
-| [`standard/pabs-execution.md`](standard/pabs-execution.md) | Execution guide — refresh, bind, run, pre/post verification |
+| [`standard/pabs-execution.md`](standard/pabs-execution.md) | Execution guide — refresh, bind, run, pre/post verification; [threat model](standard/pabs-execution.md#threat-model) |
 | [`standard/pre-run-checklist.md`](standard/pre-run-checklist.md) | Contract checklist before execution (workbench and pack refresh) |
 | [`standard/post-run-checklist.md`](standard/post-run-checklist.md) | Contract checklist after execution |
 | [`standard/pack.manifest.schema.json`](standard/pack.manifest.schema.json) | JSON Schema for `pack.pabs.yaml` |

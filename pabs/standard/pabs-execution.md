@@ -1,4 +1,4 @@
-# PABS Execution Guide v0.2
+# PABS Execution Guide v0.3
 
 Operational guide for **execution agents** running PABS stacks. Normative format rules live in [`pabs-authoring.md`](pabs-authoring.md). This document defines how to **open** and **close** a run with the same rigor authors expect when writing packs.
 
@@ -13,7 +13,7 @@ Pack `README.md` is lightweight user documentation. It is not authoritative for 
 | Step | Read | Purpose |
 | --- | --- | --- |
 | 1 | [`pabs-authoring.md`](pabs-authoring.md) | Format grammar — layers, manifests, contracts, outcomes |
-| 2 | This file | Operational steps — refresh, bind, execute, verify |
+| 2 | This file | Operational steps — refresh, bind, execute, verify; [threat model](#threat-model) |
 | 3 | [`pre-run-checklist.md`](pre-run-checklist.md) | Pre-run refresh verification — workbench and pack updates before execution |
 | 4 | Distribution repo `README.md` | Pack index (optional human context) |
 | 5 | `{packId}.pabs/pack.pabs.yaml` | Bind pack inputs; discover playbooks |
@@ -223,7 +223,7 @@ Same playbook inputs and datastore state should yield **structurally consistent*
 
 ### Platform enforcement (optional)
 
-Hosts may enforce closure with sandboxes, read-only datastore views, or ignore rules for `{userDatastore}/reports/`. PABS defines **behavior and attestation**; platform mechanics are **platform scope**. See [Workbench guide](../documentation/pabs-workbench-guide.md#execution-closure-platform-patterns) for non-normative patterns.
+Hosts may enforce closure with sandboxes, read-only datastore views, or ignore rules for `{userDatastore}/reports/`. PABS defines **behavior and attestation**; platform mechanics are **platform scope**. See [Workbench guide](../documentation/pabs-workbench-guide.md#execution-closure-platform-patterns) for non-normative patterns. Trust boundary and pack blast radius: [Threat Model](#threat-model).
 
 ---
 
@@ -312,6 +312,50 @@ Gate clearance remains self-attested unless a pack contract defines machine-chec
 
 ---
 
+## Threat Model
+
+A PABS pack is natural-language instructions plus optional scripts, executed by an agent that already holds host tools. The **trust boundary** is the host platform: sandboxing, tool and connector grants, and human approval. PABS and PASW conventions are behavioral contracts. They do not confine a pack to declared paths.
+
+### Blast radius
+
+A buggy or malicious pack can attempt to **read, modify, or exfiltrate** anything reachable by the agent's bound tools:
+
+- `{userDatastore}` (PASW: `<projects.root>/<project>/`) and any other filesystem the host exposes
+- `{agentWorkspace}` and pack-bundled scripts invoked with those paths
+- External connectors, web fetches, and outbound messages the agent is authorized to use
+- On a PASW root (`access.scope: whole-pac`): other projects, persona files, `USER.md`, and the rest of the share
+
+Prompt injection in untrusted datastore files, prior reports, or external `skillRef` targets (`git`, `registry`, `url`) can steer the same tools. Reach is the agent's, not the pack's declared `layoutContract`.
+
+### Conventions vs enforcement
+
+Manifest validation, gates, `layoutContract`, execution closure, PASW `sensitivity: private`, the irreversible-action approval gate, and PAC sovereignty **state intended behavior**. They are not cryptographic isolation, OS sandboxing, or storage ACLs.
+
+| Convention | Effect |
+| --- | --- |
+| JSON Schema and `validate-manifests.py` | Pack YAML shape and layout |
+| Gates and pre/post-run checklists | Self-attested steps |
+| `layoutContract` and closure set | Declared read/write paths |
+| `sensitivity: private` | Agent-behavior rule: keep facts in that project; not an access wall ([PASW §3](../../pasw/SPEC.md#3-access-and-roster), [§9](../../pasw/SPEC.md#9-projects)) |
+| Irreversible-action approval | Agent-behavior rule in root `AGENTS.md` ([PASW §13](../../pasw/SPEC.md#13-shared-work-patterns)) |
+| PAC sovereignty | Agent-behavior rule: do not carry facts across PACs ([PASW §3.4](../../pasw/SPEC.md#34-pac-sovereignty)) |
+
+A pack, injected instruction, or compromised `skillRef` may ignore these contracts. Attestation and `sensitivity: private` are not a sandbox.
+
+### Host-platform responsibilities
+
+Isolation is **platform scope**. Hosts and operators:
+
+- Scope tools and connectors to the minimum filesystem, `{userDatastore}`, workspace, and outbound reach the run needs.
+- Apply OS or container sandboxing (and optional read-only datastore views) around execution.
+- Require human-in-the-loop approval for irreversible and external actions, matching the PASW irreversible-action gate.
+- Pin external `skillRef` `version` to an immutable commit or tag; treat unpinned `git`, `url`, and `registry` targets as untrusted.
+- Audit third-party packs before binding them to a sensitive `{userDatastore}` or PASW storage root.
+
+PASW `roster.csv` and provider sharing decide **who** may open the workspace. They do not limit what a member agent's tools can do once bound.
+
+---
+
 ## Version
 
-PABS execution guide **document revision** v0.2. Pairs with PABS authoring standard v0.2. Manifest `pabsVersion: "0.1"` remains the wire schema version.
+PABS execution guide **document revision** v0.3. Pairs with PABS authoring standard v0.2. Manifest `pabsVersion: "0.1"` remains the wire schema version.
