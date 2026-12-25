@@ -14,13 +14,13 @@ Illustrative names in this document (`example-workspace.pac`, `example-project`,
 
 PASW is a **shared storage root** that agents and humans treat as the durable work tree for one Portable Agent Commons (PAC) workspace.
 
-Naming: **PAC** is the umbrella and the optional archive. **PASW** is this workspace contract. A live storage root **MAY** use a display name ending in `.pac`; that name is a folder. A packed instance in an archive **MAY** use `{id}.pasw/`. Archive files are `.pac.zip`, `.pac.gz`, or `.pacx`.
+Naming: **PAC** is the umbrella namespace, discovery, and composition layer (member standards, Multi-PAC, and optional archive packaging; see [`../SPEC.md`](../SPEC.md)). **PASW** is this workspace contract. A live storage root **MAY** use a display name ending in `.pac`; that name is a folder. A packed instance in an archive **MAY** use `{id}.pasw/`. Archive files are `.pac.zip`, `.pac.gz`, or `.pacx`.
 
 A PASW instance:
 
 - **MUST** be addressable as a single storage root (cloud drive folder, synced folder, local filesystem directory, or a tree in a git or object store).
 - **MUST** hold the canonical root files in §4 at that storage root.
-- **MAY** travel alone (copied or published as its own tree) or inside a PAC archive (`.pac.zip`, `.pac.gz`, or `.pacx`; see [`../SPEC.md`](../SPEC.md)).
+- **MAY** travel alone (copied or published as its own tree) or inside a PAC archive (`.pac.zip`, `.pac.gz`, or `.pacx`; see [`../SPEC.md`](../SPEC.md#transport-and-archive-packaging)).
 - **MUST NOT** be identified by a bare `.pac` *file* extension. A storage-root *display name* MAY end in `.pac` (for example `example-workspace.pac`); that name is a folder, not a PAC archive file.
 
 When packed for a PAC archive, a PASW instance **MAY** be stored as `{id}.pasw/`. Unpackaged instances **MAY** use any storage-root display name the owner chooses. The workspace display name in `pac.manifest.yaml` is `name`. The storage root is the folder that contains `pac.manifest.yaml`.
@@ -175,6 +175,8 @@ An agent that belongs to more than one PAC **MUST** keep each PAC’s content, f
 
 When cross-PAC context would help the current request, the agent **MUST** offer the PAC Owner the ability to explicitly override this rule for that request, and **MUST NOT** apply the override unless the PAC Owner consents.
 
+Multi-PAC mounting, symbol union, adapter-layer composition, and scope-based precedence are defined in [`../SPEC.md#multi-pac`](../SPEC.md#multi-pac).
+
 ## 4. Root layout
 
 The storage root **MUST** contain:
@@ -213,7 +215,7 @@ Required fields for `kind: pasw-workspace`:
 | Field | Role |
 | --- | --- |
 | `pacVersion` | Wire schema version for this file (`"0.1"` for this specification) |
-| `kind` | `pasw-workspace` at a PASW root; `archive` at a PAC archive root (see [`../SPEC.md`](../SPEC.md)) |
+| `kind` | `pasw-workspace` at a PASW root; `archive` at a PAC archive root (see [`../SPEC.md`](../SPEC.md#transport-and-archive-packaging)) |
 | `name` | Workspace display name |
 | `projects.root` | Folder at the storage root that holds project trees (default `Projects/` when a live tree uses that name) |
 | `access.scope` | `whole-pac` |

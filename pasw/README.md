@@ -6,13 +6,14 @@ A PASW instance is a **shared storage root** (cloud drive, synced folder, local 
 
 | Document | Contents |
 | --- | --- |
-| [`SPEC.md`](SPEC.md) | Normative specification v0.1 (RFC 2119): roster and access, PAC Owner, start order, precedence, layout, personas, Skills library, configurable `projects.root`, shared work patterns including irreversible-action approval and PAC sovereignty |
+| [`SPEC.md`](SPEC.md) | Normative **PASW** specification v0.1 (RFC 2119): roster and access, PAC Owner, start order, precedence, layout, personas, Skills library, configurable `projects.root`, shared work patterns including irreversible-action approval and PAC sovereignty |
 | [`templates/`](templates/) | Copy-ready starter kit to bootstrap a new PAC |
 | [Filled example](../examples/example-workspace/) | Openable PASW workspace instance |
 | [`schemas/`](schemas/) | JSON Schema for `pac.manifest.yaml`, `project.yaml`, and `roster.csv` |
 | [`adapters/`](adapters/) | Informative platform and storage bindings (not core spec) |
 | [`scripts/validate-pasw.py`](scripts/validate-pasw.py) | Validate templates, schemas, roster grammar, leakage, hashes, kit-example drift, and links; optional workspace root argument |
-| [PAC umbrella](../README.md) | How PASW instances travel alone or in a `.pac.zip` / `.pac.gz` / `.pacx` archive |
+| [`../SPEC.md`](../SPEC.md) | Umbrella PAC specification: member standards, Multi-PAC composition, and archive packaging |
+| [`../README.md`](../README.md) | PAC naming map and reader paths |
 
 ## Bootstrap a new workspace
 

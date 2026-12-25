@@ -338,7 +338,7 @@ Manifest validation, gates, `layoutContract`, execution closure, PASW `sensitivi
 | `layoutContract` and closure set | Declared read/write paths |
 | `sensitivity: private` | Agent-behavior rule: keep facts in that project; not an access wall ([PASW §3](../../pasw/SPEC.md#3-access-and-roster), [§9](../../pasw/SPEC.md#9-projects)) |
 | Irreversible-action approval | Agent-behavior rule in root `AGENTS.md` ([PASW §13](../../pasw/SPEC.md#13-shared-work-patterns)) |
-| PAC sovereignty | Agent-behavior rule: do not carry facts across PACs ([PASW §3.4](../../pasw/SPEC.md#34-pac-sovereignty)) |
+| PAC sovereignty | Agent-behavior rule: do not carry facts across PACs ([PASW §3.4](../../pasw/SPEC.md#34-pac-sovereignty), [PAC Multi-PAC](../../SPEC.md#multi-pac)) |
 
 A pack, injected instruction, or compromised `skillRef` may ignore these contracts. Attestation and `sensitivity: private` are not a sandbox.
 

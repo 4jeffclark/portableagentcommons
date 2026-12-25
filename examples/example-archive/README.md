@@ -1,6 +1,6 @@
 # Example PAC archive (unpacked)
 
-Unpacked PAC archive. A live archive file would be `.pac.zip`, `.pac.gz`, or `.pacx`. Do not use a bare `.pac` file extension.
+Unpacked PAC archive (optional transport). A live archive file would be `.pac.zip`, `.pac.gz`, or `.pacx`. Do not use a bare `.pac` file extension.
 
 | Entry | Role |
 | --- | --- |
@@ -10,4 +10,4 @@ Unpacked PAC archive. A live archive file would be `.pac.zip`, `.pac.gz`, or `.p
 
 The packed workspace folder uses the `.pasw` suffix. The same workspace, when live, uses storage-root display name `example-workspace.pac`. Those are different forms of one workspace. Workspace display name is `pac.manifest.yaml` `name`.
 
-Archive spec: [`../../SPEC.md`](../../SPEC.md).
+Umbrella PAC specification: [`../../SPEC.md`](../../SPEC.md). Archive packaging: [`../../SPEC.md#transport-and-archive-packaging`](../../SPEC.md#transport-and-archive-packaging).

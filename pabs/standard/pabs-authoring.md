@@ -408,6 +408,6 @@ JSON may be used at tool or API boundaries later; YAML remains the canonical for
 
 ## Version
 
-PABS authoring standard **document revision** v0.2.
+PABS authoring standard **document revision** v0.2. Pairs with PABS execution guide v0.3.
 
 Pack and playbook manifests declare `pabsVersion: "0.1"` — that is the **wire schema** version (`pack.manifest.schema.json` / `playbook.manifest.schema.json`), not this document’s revision. Do not change `pabsVersion` without a matching schema change. Pack `version` is the pack’s own semver.

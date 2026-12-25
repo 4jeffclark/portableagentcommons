@@ -2,13 +2,13 @@
 
 Entry point for the workbench. Defines the PABS format. **Not** a PABS distribution tree.
 
-**PABS** (Portable Agent Behaviors Stack) — portable capability stacks for agent execution.
+**PABS** (Portable Agent Behaviors Stack) is a first-party `PA*` member standard of Portable Agent Commons ([`../SPEC.md`](../SPEC.md)) — portable capability stacks for agent execution.
 
 A published pack is `README.md` plus `{packId}.pabs/` at that pack’s root. This repository hosts reference packs under [`../examples/`](../examples/).
 
 ## Versioning
 
-PABS version numbers are independent axes. Wire schema `pabsVersion` `"0.1"`, authoring standard v0.2, pre-run checklist v0.3, and post-run checklist v0.4 each version a different contract.
+PABS version numbers are independent axes. Wire schema `pabsVersion` `"0.1"`, authoring standard v0.2, execution guide v0.3, pre-run checklist v0.3, and post-run checklist v0.4 each version a different contract.
 
 | Axis | Where it lives | What it versions | Bumps when |
 | --- | --- | --- | --- |

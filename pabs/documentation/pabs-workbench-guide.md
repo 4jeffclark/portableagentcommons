@@ -15,7 +15,7 @@ Execution agents learn PABS from [`../standard/pabs-authoring.md`](../standard/p
 
 ## What PABS is
 
-**Portable Agent Behaviors Stack** (PABS) is a portable, runtime-neutral format for domain workflows that agents discover and execute.
+**Portable Agent Behaviors Stack** (PABS) is a first-party `PA*` member standard of Portable Agent Commons ([`../../SPEC.md`](../../SPEC.md)): a portable, runtime-neutral format for domain workflows that agents discover and execute.
 
 A pack describes:
 
