@@ -37,7 +37,9 @@ A session can mount more than one PAC. Typical composition:
 
 Settled content (private agent personas, a shared skills library) can live in one PAC and be mounted into a session without repeating it across workspaces. Collaborators keep their own vendors and subscriptions. Joining a project PAC adds that share to the session; private PACs stay unmounted unless the adapter lists them.
 
-Normative Multi-PAC rules, including the adapter startup contract: [`SPEC.md#multi-pac`](SPEC.md#multi-pac).
+A PAC travels as an archive, a downloadable folder, or a remote URL, then becomes live when an agent mounts it in place or installs a read-only copy. Each mount is `ro` (read-only) or `rw` (read-write). A PABS pack stays read-only during execution even inside a writable PAC. You can mount a PABS pack PAC from Git on its own and return outputs in the platform's native channel, or mount it beside a personal or team PASW workspace when you need durable shared files.
+
+Normative Multi-PAC rules, including mount modes and the adapter startup contract: [`SPEC.md#multi-pac`](SPEC.md#multi-pac).
 
 ## Read by role
 

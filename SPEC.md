@@ -27,7 +27,11 @@ Additional third-party standards slot in by **reference** from a member standard
 
 A session **MAY** mount more than one PAC. Each mounted PAC is a complete, independent PAC instance. A mounted PAC **MAY** be owned by the session's user, by another person, or by a team. It **MAY** expose PASW workspace units, PABS packs, or any combination of standard units.
 
-A PAC **MAY** travel as a PAC archive.
+### Transmission and live session
+
+A PAC's **transmission form** is how it travels: a PAC archive (`.pac.zip`, `.pac.gz`, or `.pacx`), a downloadable folder, or a remote repository or URL.
+
+A PAC's **live session form** is how an agent uses it in a session: mounted in place as `ro` or `rw`, or materialized (installed) read-only into the agent's local workspace.
 
 ### Adapter startup contract
 
@@ -36,17 +40,36 @@ The participant's **adapter** is a user-authored prompt or configuration entry p
 | Input | Required | Role |
 | --- | --- | --- |
 | Mounted PAC locators | Yes | Storage roots or equivalent locators for every PAC this session mounts |
+| Mount mode | Yes, per locator | `ro` or `rw` for that PAC |
 | `participant_id` | Yes, on each mounted PAC that uses a roster | This participant's identity on that PAC |
 | Persona line | When that participant uses a persona | Selects the persona line in use |
 | Working project | No | Usual project as working focus |
 
 The agent **MUST** resolve each mounted PAC from those locators, then follow that PAC's member-standard start order. A named working project **MUST NOT** be treated as an access limit.
 
-Composition **MUST** happen only at this adapter. Every PAC remains independent and **MUST NOT** reference or depend on another PAC. Shared or public PACs **MUST NOT** reveal private PAC names or paths.
+Composition of PACs **MUST** happen only at this adapter. Every PAC remains independent. A PAC **MUST NOT** reference or depend on another PAC. A PASW workspace **MUST NOT** reference or depend on another PASW workspace. Shared or public PACs **MUST NOT** reveal private PAC names or paths.
+
+### Mount modes
+
+Each mounted PAC locator **MUST** carry a mount mode: `ro` (read-only) or `rw` (read-write).
+
+Effective access is the stricter of the mount mode and the unit's own contract. A PABS pack is always read-only during execution, including when its containing PAC is mounted `rw`. A PASW workspace **MAY** be mounted `rw` or `ro`.
+
+A PAC materialized into an agent's local workspace **MUST** be treated as `ro`.
+
+### Locators and URI references
+
+Standard URIs (`https://`, `file://`, and relative paths for inline units beside `pac.manifest.yaml`) **SHOULD** be used wherever the storage backend supports them. An adapter **MAY** use a backend-native logical path when a platform connector requires one.
+
+A PAC manifest **MAY** declare read-only external units (such as PABS packs) by URI reference rather than bundling them inline. Refresh semantics defer to the member standard (such as PABS pre-run refresh) unless the manifest pins a ref or version.
+
+### Mount and materialization validation
+
+Before executing work, the agent **MUST** verify reachability and required `ro`/`rw` access for every mounted PAC locator and referenced unit. If a required mount or reference is unreachable or lacks the declared mode, the agent **MUST** fail closed and report the locator and missing access mode.
 
 ### Composable building blocks
 
-Each PAC declares whichever standard units it holds. Those units **MAY** include PASW workspace units, PABS packs, or any combination of standard units. There is no partial-PAC category.
+Each PAC declares whichever standard units it holds. Those units **MAY** include PASW workspace units, PABS packs, or any combination of standard units.
 
 ### Superset of symbols
 
@@ -66,11 +89,19 @@ The **working PAC** is the mounted PAC that holds the project in focus. The **pe
 
 Only explicitly mounted PACs are in scope for a session. A session **MAY** mount a PAC owned by another person or team. Sovereignty remains strict against unmounted PACs. Private-scoped project data stays inside its project; it **MUST NOT** leak into shared persona memory. Member standards define the concrete schema fields. For PASW, that field is `sensitivity: private` ([`pasw/SPEC.md`](pasw/SPEC.md)).
 
-Multi-PAC composition is a conceptual target under iteration. The active wire schema remains `pacVersion: "0.1"` (single-root validation) pending a future `pacVersion: "0.2"` refactor.
+### Boundaries of flexibility
+
+A valid PAC **MUST** declare at least one member-standard unit (inline or referenced). A PASW workspace is optional.
+
+When a session mounts no `rw` PASW workspace, the PAC provides no shared file-level datastore. The agent **MAY** write outputs locally and deliver them through the platform's native channel.
+
+When multiple mounted PACs expose the same symbol name (project, persona line, or skill), the agent **MUST** disambiguate explicitly by PAC locator or name, or by asking the user.
+
+Multi-PAC mounting, URI-referenced external units, and non-PASW live PAC manifests are conceptual targets under iteration. The active wire schema remains `pacVersion: "0.1"` (single-root validation) pending a future `pacVersion: "0.2"` refactor.
 
 ## Transport and archive packaging
 
-A PABS pack (`{packId}.pabs/`) or a PASW workspace tree **MAY** travel without an archive. The archive is optional packaging when instances travel together, or when a single instance should be hashed or transported as one file.
+A PABS pack (`{packId}.pabs/`) or a PASW workspace tree **MAY** travel without an archive. The archive is optional packaging when instances travel together, or when a single instance should be hashed or transported as one file. Those files and folders, and remote repositories or URLs, are transmission forms. Live session mounting is defined in [Multi-PAC](#multi-pac).
 
 | Extension | Meaning |
 | --- | --- |
