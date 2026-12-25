@@ -1,5 +1,13 @@
 # Portable Agent Commons (PAC)
 
+AI platforms trap project context, memory, personas, and reusable workflows in proprietary silos. Switching tools or running several agents on one project produces vendor lock-in, duplicated setup, and constant re-explaining.
+
+PAC is a vendor-neutral, plain-file commons on storage the owner already controls (cloud drive, git, or local filesystem):
+
+- Any AI product, agent, or human can join the same projects
+- Shared governance travels with the files, not with a vendor
+- Portable building blocks compose without lock-in or repetition
+
 Open namespace and discovery layer for **portable agent standards**. PAC hosts first-party `PA*`-prefixed specifications, references adopted third-party standards without forking them, and publishes non-normative platform and tool adapters.
 
 | | |
@@ -41,7 +49,7 @@ PABS `layer1-skills/` and PASW `Skills/<skill-name>/` follow [Agent Skills](http
 | `{packId}.pabs/` | PABS pack instance |
 | `.pac.zip` / `.pac.gz` / `.pacx` | PAC archive files. Do **not** use a bare `.pac` file extension (Proxy Auto-Config clash) |
 
-Root [`SPEC.md`](SPEC.md) is the **archive** specification and the Multi-PAC composition model. The workspace contract is [`pasw/SPEC.md`](pasw/SPEC.md).
+Root [`SPEC.md`](SPEC.md) is the **umbrella PAC specification**: umbrella model, member standards, Multi-PAC composition, and archive packaging. The workspace contract is [`pasw/SPEC.md`](pasw/SPEC.md).
 
 ## Read by role
 
@@ -67,7 +75,7 @@ They may also travel **together** inside a **PAC archive**:
 | `.pac.gz` | PAC archive (gzip) |
 | `.pacx` | Single-extension alternative for the same archive |
 
-Archive layout: [`SPEC.md`](SPEC.md). Unpacked archive example: [`examples/example-archive/`](examples/example-archive/).
+Archive packaging: [`SPEC.md`](SPEC.md#transport-and-archive-packaging). Unpacked archive example: [`examples/example-archive/`](examples/example-archive/).
 
 ## Layout
 
@@ -81,7 +89,7 @@ Archive layout: [`SPEC.md`](SPEC.md). Unpacked archive example: [`examples/examp
 | [`examples/example-workspace/`](examples/example-workspace/) | Filled PASW workspace example |
 | [`examples/hello-world-in-pasw/`](examples/hello-world-in-pasw/) | Walkthrough: run Hello World inside a PASW project |
 | [`examples/example-archive/`](examples/example-archive/) | Unpacked PAC archive example |
-| [`SPEC.md`](SPEC.md) | PAC archive / container; Multi-PAC composition |
+| [`SPEC.md`](SPEC.md) | Umbrella PAC specification: member standards, Multi-PAC composition, and archive packaging |
 | [`AGENTS.md`](AGENTS.md) | Contributor notes for agents working in this repo |
 
 ## Versions
@@ -91,7 +99,8 @@ Archive layout: [`SPEC.md`](SPEC.md). Unpacked archive example: [`examples/examp
 | PASW spec v0.1 | Normative workspace contract in [`pasw/SPEC.md`](pasw/SPEC.md) |
 | `pacVersion: "0.1"` | Wire schema for `pac.manifest.yaml` only. `project.yaml` has no `pacVersion` field |
 | `pabsVersion: "0.1"` | Wire schema for `pack.pabs.yaml` and `<id>.pabs.yaml` |
-| PABS authoring / execution v0.2 | Document revisions of those two standard files |
+| PABS authoring v0.2 | Document revision of [`pabs/standard/pabs-authoring.md`](pabs/standard/pabs-authoring.md) |
+| PABS execution v0.3 | Document revision of [`pabs/standard/pabs-execution.md`](pabs/standard/pabs-execution.md) |
 | PABS pre-run checklist v0.3 | Document revision of [`pabs/standard/pre-run-checklist.md`](pabs/standard/pre-run-checklist.md) |
 | PABS post-run checklist v0.4 | Document revision of [`pabs/standard/post-run-checklist.md`](pabs/standard/post-run-checklist.md) |
 | Pack `version` | Semver of one pack instance |
