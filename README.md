@@ -22,7 +22,11 @@ PAC is the namespace, discovery, and composition layer for portable agent standa
 | **PABS** | Behavior-pack member standard ([`pabs/README.md`](pabs/README.md)). Extension: `.pabs` |
 | **Agent Skills** | Adopted third-party skill format ([agentskills.io](https://agentskills.io/specification)). Used by PABS `layer1-skills/` and PASW `Skills/<skill-name>/` |
 | Adapter | User-authored prompt or configuration entry point that names this participant and the PACs to mount. Templates and examples: [`pasw/adapters/`](pasw/adapters/) |
-| `*.pac` folder | Conventional storage-root display name for a live PASW workspace (a folder). Archive files are `.pac.zip`, `.pac.gz`, or `.pacx` |
+| `pac.manifest.yaml` | Root index for a live PAC or PAC archive. Schema and `kind` rules: [`SPEC.md#artifact-pac-manifest-pacmanifestyaml`](SPEC.md#artifact-pac-manifest-pacmanifestyaml) |
+| `roster.csv` | PASW participant roster mapping `participant_id` values to human collaborators and their agents ([`pasw/SPEC.md`](pasw/SPEC.md)) |
+| `AGENTS.md` | PASW root governance and agent start-order instructions ([`pasw/SPEC.md`](pasw/SPEC.md)) |
+| `*.pac` folder | Conventional storage-root display name for a live PAC (a folder) |
+| `.pac.zip` / `.pac.gz` / `.pacx` | PAC archive files. Rules: [`SPEC.md#artifact-pac-archive-paczip--pacgz--pacx`](SPEC.md#artifact-pac-archive-paczip--pacgz--pacx) |
 | `{id}.pasw/` | Packed PASW instance folder inside a PAC archive |
 | `{packId}.pabs/` | PABS pack instance |
 

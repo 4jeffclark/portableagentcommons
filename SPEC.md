@@ -113,6 +113,17 @@ instances:
 
 Packed PASW folders inside an archive use the `.pasw` suffix. Unpacked example: [`examples/example-archive/`](examples/example-archive/). Copy-ready workspace manifest: [`pasw/templates/pac.manifest.yaml`](pasw/templates/pac.manifest.yaml).
 
+## Artifact: Member-Standard Units (PASW and PABS)
+
+A PAC declares member-standard units in `pac.manifest.yaml` (inline or by URI reference). Each unit is subject to PAC mount and validation rules. Internal layout is defined by that unit's own specification.
+
+| Unit | Form | Mount | Role |
+| --- | --- | --- | --- |
+| **PASW workspace** | `{id}.pasw/` inside an archive, or a live storage-root tree | `rw` or `ro` | Owns workspace artifacts, including `roster.csv`, root `AGENTS.md`, projects, personas, and skills. Full contract: [`pasw/SPEC.md`](pasw/SPEC.md) |
+| **PABS pack** | `{packId}.pabs/`, inline or declared by URI reference | Always `ro` during execution | Read-only behavior tree (workflows, skills, overlays, playbooks, contracts). Full contract: [`pabs/standard/`](pabs/standard/) |
+
+Additional first-party or adopted third-party member-standard units **MAY** be declared in `pac.manifest.yaml`. When declared, they **MUST** follow PAC mount and validation rules. Internal layout is defined by their own specification.
+
 ## Artifact: PAC Archive (.pac.zip / .pac.gz / .pacx)
 
 A PABS pack (`{packId}.pabs/`) or a PASW workspace tree **MAY** travel without an archive. The archive is optional packaging when instances travel together, or when a single instance should be hashed or transported as one file. Those files and folders, and remote repositories or URLs, are transmission forms. Live session mounting is defined in [Architecture and lifecycle](#architecture-and-lifecycle) and [Multi-PAC session rules](#multi-pac-session-rules).
