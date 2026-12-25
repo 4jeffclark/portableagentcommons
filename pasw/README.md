@@ -12,7 +12,7 @@ A PAC **MAY** be one person's workspace or a project/team share. Collaborating h
 | [`templates/`](templates/) | Copy-ready starter kit to bootstrap a new PAC |
 | [Filled example](../examples/example-workspace/) | Openable PASW workspace instance |
 | [`schemas/`](schemas/) | JSON Schema for `pac.manifest.yaml`, `project.yaml`, and `roster.csv` |
-| [`adapters/`](adapters/) | Informative platform and storage bindings (not core spec) |
+| [`adapters/`](adapters/) | Adapter templates and examples: user-authored prompt/configuration entry points. Real adapters are written by users |
 | [`scripts/validate-pasw.py`](scripts/validate-pasw.py) | Validate templates, schemas, roster grammar, leakage, hashes, kit-example drift, and links; optional workspace root argument |
 | [`../SPEC.md`](../SPEC.md) | PAC specification: member standards, Multi-PAC composition, and archive packaging |
 | [`../README.md`](../README.md) | PAC naming map and reader paths |
@@ -22,7 +22,7 @@ A PAC **MAY** be one person's workspace or a project/team share. Collaborating h
 1. Copy [`templates/`](templates/) to a new shared storage root.
 2. Fill `pac.manifest.yaml` (`name`, and `projects.root` if the projects folder is not `Projects/`) and `roster.csv` (PAC Owner, collaborating humans, and each human's agents, keyed by `participant_id`). Optional `platforms` lists platform ids used on this PAC.
 3. Name the skill sync owner in `Setup/SYNC-LOG.md` by `participant_id`.
-4. Onboard each platform with `Setup/SETUP.<Platform>.md`, resolving identities from `roster.csv` by `participant_id` and the share root from `pac.manifest.yaml`.
+4. Onboard each platform with `Setup/SETUP.<Platform>.md`, resolving identities from `roster.csv` by `participant_id` and the share root from `pac.manifest.yaml`. Author each agent's adapter from a template under [`adapters/`](adapters/).
 5. Validate this tree:
 
 ```bash

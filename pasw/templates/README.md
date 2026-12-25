@@ -56,7 +56,7 @@ The starter kit already includes `AGENTS.example-bot.md`, `AGENTS.GrokBuild.md`,
 5. Resolve PAC Owner and agent identities from `roster.csv` by `participant_id`. **Do not hardcode accounts.**
 6. Walk the four steps and three verification checks in that setup guide.
 
-Informative platform notes: [`../adapters/`](../adapters/).
+Adapter templates and examples (user-authored prompt and configuration entry points): [`../adapters/`](../adapters/). Real adapters are written by users and combine PACs as needed.
 
 ## Validate (from this repository)
 

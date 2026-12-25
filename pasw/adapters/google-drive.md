@@ -1,6 +1,6 @@
-# Google Drive storage binding (informative)
+# Google Drive storage binding (example)
 
-This file is an informative storage binding for connecting a PASW workspace to **Google Drive**. The PASW contract is [`../SPEC.md`](../SPEC.md).
+This file is a template/example of a user-authored storage binding for connecting a PASW workspace to **Google Drive**. Real bindings are written by users. The PASW contract is [`../SPEC.md`](../SPEC.md).
 
 *Using Drive as the share?* Follow the shared-folder model below. *Connecting a client?* Use a [platform adapter](README.md); return here for Drive sharing, trash, and OAuth notes.
 

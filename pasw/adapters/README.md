@@ -1,14 +1,18 @@
-# PASW adapters (informative)
+# PASW adapters (templates and examples)
 
-Files in this directory are **informative** platform and storage bindings. The PASW contract is [`../SPEC.md`](../SPEC.md).
+Adapters are **user-authored prompt or configuration entry points**. They name this participant and the PACs to mount for a session. They are not runtime code.
 
-The product pointer field **MUST** state `participant_id` so the agent can verify its own `roster.csv` row per [`../SPEC.md`](../SPEC.md) §3.2. Include `Persona: <line>` only when that participant has a persona. Instance state is then `Personas/<line>/<participant_id>/`. Identities **MUST** be resolved from `roster.csv` by `participant_id` (`platform` is not a unique lookup key). The share root **MUST** be the folder that contains `pac.manifest.yaml`. The projects folder **MUST** be read from `pac.manifest.yaml` `projects.root` (default `Projects/`).
+Files in this directory are **templates and examples**. Copy one and rewrite it for the PACs you actually mount. Real adapters are written by users; this repository does not ship canonical adapters.
 
-`AGENTS.<Platform>.md` is optional and **MUST NOT** contain `participant_id` or duplicated standing rules.
+The Multi-PAC startup contract is [`../../SPEC.md#adapter-startup-contract`](../../SPEC.md#adapter-startup-contract). The PASW workspace contract is [`../SPEC.md`](../SPEC.md).
+
+The product pointer field states `participant_id` so the agent can verify its own `roster.csv` row per [`../SPEC.md`](../SPEC.md) §3.2. Include `Persona: <line>` only when that participant has a persona. Instance state is then `Personas/<line>/<participant_id>/`. Identities resolve from `roster.csv` by `participant_id` (`platform` is not a unique lookup key). The share root is the folder that contains `pac.manifest.yaml`. The projects folder is read from `pac.manifest.yaml` `projects.root` (default `Projects/`).
+
+`AGENTS.<Platform>.md` is optional. Rules for that file are in [`../SPEC.md`](../SPEC.md) §14.
 
 ## Platform adapters
 
-Read a **platform adapter** to connect a client to a PASW workspace, or to author that product’s workspace files. Each file is self-contained for operators joining an existing share; skip **Workspace files to create** unless you are bootstrapping a new workspace.
+Read a **platform adapter** example to connect a client to a PASW workspace, or to author that product’s workspace files. Each file is self-contained for operators joining an existing share; skip **Workspace files to create** unless you are bootstrapping a new workspace.
 
 | File | Product | Pointer | `participant_id` shape |
 | --- | --- | --- | --- |
@@ -19,7 +23,7 @@ Read a **platform adapter** to connect a client to a PASW workspace, or to autho
 
 ## Storage bindings
 
-Read a **storage binding** when the PAC root lives on that provider. Storage is independent of which client you connect: sharing, work identity, and provider-specific trash or OAuth notes live here.
+Read a **storage binding** example when the PAC root lives on that provider. Storage is independent of which client you connect: sharing, work identity, and provider-specific trash or OAuth notes live here.
 
 | File | Binding |
 | --- | --- |

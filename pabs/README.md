@@ -2,7 +2,7 @@
 
 Entry point for the PABS Standards Workbench. Published packs live under [`../examples/`](../examples/).
 
-**PABS** (Portable Agent Behaviors Stack) is a first-party `PA*` member standard of Portable Agent Commons ([`../SPEC.md`](../SPEC.md)) — portable capability stacks for agent execution.
+**PABS** (Portable Agent Behaviors Stack) is a first-party member standard of Portable Agent Commons ([`../SPEC.md`](../SPEC.md)) — portable capability stacks for agent execution.
 
 A published pack is `README.md` plus `{packId}.pabs/` at that pack’s root. This repository hosts reference packs under [`../examples/`](../examples/).
 

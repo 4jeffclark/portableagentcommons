@@ -2,7 +2,7 @@
 
 Portable Agent Shared Workspace (PASW) is the Portable Agent Commons member standard for a **shared workspace** used by hosted agents, private agents, and humans. Extension: `.pasw`. A workspace **MAY** be one person's PAC or a project/team PAC that several humans share, each bringing agents from the platforms they already use.
 
-This document is the **normative** PASW contract. Informative platform and storage bindings live under [`adapters/`](adapters/). A copy-ready starter kit lives under [`templates/`](templates/). Machine contracts: [`schemas/pac.manifest.schema.json`](schemas/pac.manifest.schema.json), [`schemas/project.schema.json`](schemas/project.schema.json), and [`schemas/roster.schema.json`](schemas/roster.schema.json).
+This document is the **normative** PASW contract. A copy-ready starter kit lives under [`templates/`](templates/). Adapter templates and examples (user-authored prompt and configuration entry points) live under [`adapters/`](adapters/). Machine contracts: [`schemas/pac.manifest.schema.json`](schemas/pac.manifest.schema.json), [`schemas/project.schema.json`](schemas/project.schema.json), and [`schemas/roster.schema.json`](schemas/roster.schema.json).
 
 ## Conventions
 
@@ -33,7 +33,7 @@ PASW is defined over **any shared storage root**. Access **MUST** be granted wit
 
 The shared storage root is the **only** work tree for PASW files. Agents **MUST NOT** write PASW artifacts to a private home directory, a personal drive root, or any other tree and treat that copy as canonical.
 
-Google Drive is one informative storage binding ([`adapters/google-drive.md`](adapters/google-drive.md)). Other providers **MAY** publish bindings under [`adapters/`](adapters/).
+Google Drive is one storage-binding example ([`adapters/google-drive.md`](adapters/google-drive.md)). Other providers **MAY** publish bindings under [`adapters/`](adapters/).
 
 Exact permission roles (viewer, commenter, editor, manager), group versus individual ACLs, and account identifiers are storage-provider concerns.
 
@@ -176,7 +176,7 @@ An agent that belongs to more than one PAC **MUST** keep each PAC’s content, f
 
 When cross-PAC context would help the current request, the agent **MUST** offer the PAC Owner the ability to explicitly override this rule for that request, and **MUST NOT** apply the override unless the PAC Owner consents.
 
-Multi-PAC mounting, symbol union, adapter-layer composition, and scope-based precedence are defined in [`../SPEC.md#multi-pac`](../SPEC.md#multi-pac).
+Multi-PAC mounting, the adapter startup contract, symbol union, and scope-based precedence are defined in [`../SPEC.md#multi-pac`](../SPEC.md#multi-pac).
 
 ## 4. Root layout
 
@@ -423,7 +423,7 @@ Each platform **MAY** provide:
 
 Setup-guide identities **MUST** be resolved from `roster.csv` by `participant_id` (`participant_name`, `share_identity`, `platform`, `role`). The share root **MUST** be the folder that contains `pac.manifest.yaml`. The projects folder **MUST** be read from `pac.manifest.yaml` `projects.root` (default `Projects/`). Setup guides **MUST NOT** hardcode accounts or identities. Setup guides **MUST NOT** look up a participant by `platform` alone.
 
-Informative adapter text and vendor workarounds live under [`adapters/`](adapters/). They are not part of this core contract.
+Adapter templates and examples live under [`adapters/`](adapters/). The adapter startup contract is [`../SPEC.md#adapter-startup-contract`](../SPEC.md#adapter-startup-contract).
 
 Cloud or hosted agents that cannot mount the shared storage root **MUST** receive project practice only through the launch brief. They **MUST NOT** be granted storage credentials for the shared root unless the PAC Owner explicitly provisions a work identity on the roster.
 

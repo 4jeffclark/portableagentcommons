@@ -79,4 +79,4 @@ Test-only exception to “no scratch on the share”:
 ## Notes
 
 - Identities always come from `roster.csv` by `participant_id`; the share root is the folder that contains `pac.manifest.yaml`.
-- Platform-specific connector notes belong in `pasw/adapters/` of the standards repo, not as hardcoded accounts in this file.
+- Adapter templates and examples (user-authored prompt and configuration entry points) live under `pasw/adapters/` in the standards repo. Do not hardcode accounts in this file.
