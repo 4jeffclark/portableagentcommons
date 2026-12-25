@@ -1,6 +1,6 @@
 # PABS Workbench Guide
 
-Human-facing guide for users, contributors, and pack authors. **Not** the PABS execution standard.
+Human-facing guide for users, contributors, and pack authors. Execution agents use [`../standard/`](../standard/).
 
 | Need | Read |
 | --- | --- |
@@ -9,7 +9,7 @@ Human-facing guide for users, contributors, and pack authors. **Not** the PABS e
 | See working instances | [`../../examples/`](../../examples/) |
 | Workbench map | [`../README.md`](../README.md) |
 
-Execution agents learn PABS from [`../standard/pabs-authoring.md`](../standard/pabs-authoring.md) and [`../standard/pabs-execution.md`](../standard/pabs-execution.md), then consume pack instances from a **published pack** (`README.md` + `{packId}.pabs/` at that pack’s root). Published packs in this repository live under [`../../examples/`](../../examples/). This document does not define runtime bootstrap or engine integration.
+Execution agents learn PABS from [`../standard/pabs-authoring.md`](../standard/pabs-authoring.md) and [`../standard/pabs-execution.md`](../standard/pabs-execution.md), then consume pack instances from a **published pack** (`README.md` + `{packId}.pabs/` at that pack’s root). Published packs in this repository live under [`../../examples/`](../../examples/).
 
 ---
 
@@ -26,13 +26,13 @@ A pack describes:
 
 PABS is **fire-and-forget**: it supplies behavioral instructions for execution agents. It has no ongoing involvement after primary outputs are written. Execution tracking is out of scope.
 
-PABS is not a replacement for [Agent Skills](https://agentskills.io), MCP, a runtime orchestrator, or an application framework.
+PABS composes [Agent Skills](https://agentskills.io). Packs run beside MCP, host runtimes, and application frameworks.
 
 ---
 
 ## Workbench layout
 
-The `pabs/` tree in Portable Agent Commons is the **PABS Standards Workbench** — format definition and reference material. It is **not** a published pack.
+The `pabs/` tree in Portable Agent Commons is the **PABS Standards Workbench** — format definition and reference material. Published packs live under [`../../examples/`](../../examples/).
 
 ```text
 pabs/
@@ -197,4 +197,4 @@ python standard/validate-manifests.py path/to/pack.pabs.yaml path/to/hello-world
 
 ## Distribution
 
-A Pack Store or registry is not part of the current standard. A published pack is a tree with `README.md` and one or more `{packId}.pabs/` folders.
+A published pack is a tree with `README.md` and one or more `{packId}.pabs/` folders.

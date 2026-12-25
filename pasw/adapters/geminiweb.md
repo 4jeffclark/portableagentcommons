@@ -1,6 +1,6 @@
 # Gemini web adapter (informative)
 
-This file is an informative platform reference for connecting **Gemini web** to a PASW workspace. It is not part of the core PASW spec ([`../SPEC.md`](../SPEC.md)).
+This file is an informative platform reference for connecting **Gemini web** to a PASW workspace. The PASW contract is [`../SPEC.md`](../SPEC.md).
 
 *Joining an existing workspace?* Follow **Connect this client** below (skip the workspace-authoring section). *Setting up a brand-new workspace?* Also see **Workspace files to create**.
 

@@ -1,45 +1,46 @@
 # Portable Agent Commons (PAC)
 
-AI platforms trap project context, memory, personas, and reusable workflows in proprietary silos. Switching tools or running several agents on one project produces vendor lock-in, duplicated setup, and constant re-explaining.
+AI platforms trap project context, memory, personas, and reusable workflows in proprietary silos. That lock-in hits a person switching tools or running several of their own agents on one project. It also hits a team whose members each bring agents on the platforms they already subscribe to. Shared work then means joining someone else's vendor, duplicating setup, re-explaining the project, or leaking private context into the room.
 
-PAC is a vendor-neutral, plain-file commons on storage the owner already controls (cloud drive, git, or local filesystem):
+PAC is a vendor-neutral, plain-file commons on storage collaborators already control (cloud drive, git, or local filesystem):
 
-- Any AI product, agent, or human can join the same projects
-- Shared governance travels with the files, not with a vendor
+- Any AI product, agent, or human can join the same project or team PAC
+- Each collaborator keeps their vendor, subscription, and private PACs
+- Shared governance lives in the files: `roster.csv`, ownership, and per-participant instance state
 - Portable building blocks compose without lock-in or repetition
 
-Open namespace and discovery layer for **portable agent standards**. PAC hosts first-party `PA*`-prefixed specifications, references adopted third-party standards without forking them, and publishes non-normative platform and tool adapters.
+PAC is the namespace, discovery, and composition layer for portable agent standards. It hosts first-party `PA*`-prefixed specifications, composes adopted third-party standards by reference, and publishes informative platform and tool adapters.
 
 | | |
 | --- | --- |
-| Umbrella | **PAC** — Portable Agent Commons |
-| Role | Namespace and discovery layer: first-party `PA*` specs, adopted third-party standards, informative adapters |
+| Commons | **PAC** — Portable Agent Commons |
+| Role | Namespace, discovery, and composition: first-party `PA*` specs, adopted third-party standards, informative adapters |
 | License | [Apache-2.0](LICENSE) |
 
-PAC is the umbrella only. First-party subspec names are four letters starting with **PA**, never `PAC*`.
+First-party member-standard names are four letters starting with **PA**, such as **PASW** and **PABS**.
 
 ## Extensibility
 
 | Kind | What it is | In this tree |
 | --- | --- | --- |
 | First-party `PA*` specs | Normative contracts authored here | **PABS**, **PASW** |
-| Adopted third-party standards | External contracts PAC composes; referenced, not forked | [Agent Skills](https://agentskills.io/specification) (`agentskills.io`) |
-| Non-normative adapters | Informative platform and storage bindings | [`pasw/adapters/`](pasw/adapters/) |
+| Adopted third-party standards | External contracts PAC composes by reference | [Agent Skills](https://agentskills.io/specification) (`agentskills.io`) |
+| Informative adapters | Platform and storage bindings | [`pasw/adapters/`](pasw/adapters/) |
 
-Additional third-party standards slot in by **reference** from a `PA*` spec or an adapter. PAC does not duplicate, fork, or re-host those contracts.
+Additional third-party standards slot in by **reference** from a `PA*` spec or an adapter.
 
 | Subspec | Expansion | Extension | Role |
 | --- | --- | --- | --- |
 | **PABS** | Portable Agent Behaviors Stack | `.pabs` | Portable behavior packs (workflows, skills, overlays, playbooks, contracts) |
 | **PASW** | Portable Agent Shared Workspace | `.pasw` | Shared workspace for hosted agents, private agents, and humans |
 
-PABS `layer1-skills/` and PASW `Skills/<skill-name>/` follow [Agent Skills](https://agentskills.io/specification). PABS composes that format; it does not define an alternate skill format.
+PABS `layer1-skills/` and PASW `Skills/<skill-name>/` use [Agent Skills](https://agentskills.io/specification) as the skill format.
 
 ## Naming map
 
 | Token | What it is |
 | --- | --- |
-| **PAC** | Open namespace and discovery layer for portable agent standards, and the archive bundle that can carry instances together |
+| **PAC** | Namespace, discovery, and composition layer for portable agent standards, and the archive bundle that can carry instances together |
 | **PASW** | The shared-workspace contract. Spec: [`pasw/SPEC.md`](pasw/SPEC.md) |
 | **PABS** | The behavior-pack contract. Spec: [`pabs/standard/`](pabs/standard/) |
 | **Agent Skills** | Adopted third-party skill format ([agentskills.io](https://agentskills.io/specification)). Used by PABS `layer1-skills/` and PASW `Skills/<skill-name>/` |
@@ -49,13 +50,14 @@ PABS `layer1-skills/` and PASW `Skills/<skill-name>/` follow [Agent Skills](http
 | `{packId}.pabs/` | PABS pack instance |
 | `.pac.zip` / `.pac.gz` / `.pacx` | PAC archive files. Do **not** use a bare `.pac` file extension (Proxy Auto-Config clash) |
 
-Root [`SPEC.md`](SPEC.md) is the **umbrella PAC specification**: umbrella model, member standards, Multi-PAC composition, and archive packaging. The workspace contract is [`pasw/SPEC.md`](pasw/SPEC.md).
+Root [`SPEC.md`](SPEC.md) is the PAC specification: member standards, Multi-PAC composition, and archive packaging. The workspace contract is [`pasw/SPEC.md`](pasw/SPEC.md).
 
 ## Read by role
 
 | You are | Start here |
 | --- | --- |
 | Owner creating a PAC | Copy [`pasw/templates/`](pasw/templates/), then follow [`pasw/README.md`](pasw/README.md) |
+| Collaborator joining a shared PAC | Get storage access, confirm your `participant_id` on `roster.csv`, then follow root `AGENTS.md`. Keep private PACs unmounted |
 | Agent joining a PAC | Open the storage root, rescan `pac.manifest.yaml`, read `roster.csv`, then follow root `AGENTS.md` |
 | Pack author | [`pabs/README.md`](pabs/README.md), then [`pabs/standard/pabs-authoring.md`](pabs/standard/pabs-authoring.md) |
 | Pack runner | [`pabs/standard/pabs-execution.md`](pabs/standard/pabs-execution.md), then a published pack under [`examples/`](examples/) |
@@ -83,13 +85,13 @@ Archive packaging: [`SPEC.md`](SPEC.md#transport-and-archive-packaging). Unpacke
 | --- | --- |
 | [`pabs/`](pabs/) | PABS standards workbench (authoring/execution standard, schemas, validator) |
 | [`pasw/`](pasw/) | PASW specification, starter kit, schemas, and informative adapters |
-| [`pasw/adapters/`](pasw/adapters/) | Informative (non-normative) platform and storage bindings |
+| [`pasw/adapters/`](pasw/adapters/) | Informative platform and storage bindings |
 | [`examples/hello-world/`](examples/hello-world/) | Minimal published PABS pack |
 | [`examples/portfolio-coach/`](examples/portfolio-coach/) | PortfolioCoach published PABS pack |
 | [`examples/example-workspace/`](examples/example-workspace/) | Filled PASW workspace example |
 | [`examples/hello-world-in-pasw/`](examples/hello-world-in-pasw/) | Walkthrough: run Hello World inside a PASW project |
 | [`examples/example-archive/`](examples/example-archive/) | Unpacked PAC archive example |
-| [`SPEC.md`](SPEC.md) | Umbrella PAC specification: member standards, Multi-PAC composition, and archive packaging |
+| [`SPEC.md`](SPEC.md) | PAC specification: member standards, Multi-PAC composition, and archive packaging |
 | [`AGENTS.md`](AGENTS.md) | Contributor notes for agents working in this repo |
 
 ## Versions
@@ -122,7 +124,7 @@ Schema `$id` values may still use `https://portableagentcommons.org/schema/...` 
 Copy [`pasw/templates/`](pasw/templates/) to a new shared storage root (cloud drive, synced folder, local filesystem, or git/object store), then:
 
 1. Set `pac.manifest.yaml` `name`. Set `projects.root` if the projects folder is not `Projects/`.
-2. Fill `roster.csv` (PAC Owner + agent participants). Look up identities by `participant_id`, never by hardcoded accounts. Once assigned, a `participant_id` is never renamed.
+2. Fill `roster.csv` with the PAC Owner, collaborating humans, and each human's agents. Look up identities by `participant_id`, never by hardcoded accounts. Once assigned, a `participant_id` is never renamed.
 3. Copy `Setup/SETUP.platform.template.md` for each product that will join. Create `AGENTS.<Platform>.md` only when that product has PAC-level tool or connector constraints.
 4. Name the skill sync owner in `Setup/SYNC-LOG.md`.
 5. Validate:

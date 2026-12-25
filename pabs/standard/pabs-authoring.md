@@ -298,7 +298,7 @@ Execution agents self-attest pre-run refresh per [`pre-run-checklist.md`](pre-ru
 
 ## Layer 1 — Skills
 
-`layer1-skills/` directories are [agentskills.io](https://agentskills.io/specification) Agent Skills. PABS composes skills; it does not define an alternate skill format.
+`layer1-skills/` directories are [agentskills.io](https://agentskills.io/specification) Agent Skills. PABS uses that skill format.
 
 ```text
 layer1-skills/<skill-id>/
@@ -385,7 +385,7 @@ Packs may add a dedicated `contracts/execution-datastore-read-scope.md` when lay
 | `pack` | `pack.pabs.yaml` | [`pack.manifest.schema.json`](pack.manifest.schema.json) |
 | `playbook` | `<playbook-id>.pabs.yaml` | [`playbook.manifest.schema.json`](playbook.manifest.schema.json) |
 
-PABS does not use a `skill` manifest kind. Skills use agentskills.io `SKILL.md`.
+Skills use agentskills.io `SKILL.md`.
 
 ### Manifest format and validation
 

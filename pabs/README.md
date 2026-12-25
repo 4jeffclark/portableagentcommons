@@ -1,6 +1,6 @@
 # Portable Agent Behaviors Stack — PABS Standards Workbench
 
-Entry point for the workbench. Defines the PABS format. **Not** a PABS distribution tree.
+Entry point for the PABS Standards Workbench. Published packs live under [`../examples/`](../examples/).
 
 **PABS** (Portable Agent Behaviors Stack) is a first-party `PA*` member standard of Portable Agent Commons ([`../SPEC.md`](../SPEC.md)) — portable capability stacks for agent execution.
 

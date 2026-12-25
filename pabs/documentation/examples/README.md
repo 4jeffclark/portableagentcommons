@@ -1,8 +1,8 @@
 # PABS Reference Instances
 
-Published packs live under [`../../../examples/`](../../../examples/). This folder is an index only — it does not duplicate pack trees.
+Published packs live under [`../../../examples/`](../../../examples/). This folder is an index.
 
-**Not execution targets from this path.** To run a pack, use the published tree:
+To run a pack, use the published tree:
 
 | Instance | Scope | Path |
 | --- | --- | --- |

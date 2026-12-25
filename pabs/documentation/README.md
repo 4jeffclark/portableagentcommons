@@ -1,6 +1,6 @@
 # Documentation
 
-Human-facing product documentation. **Not** the PABS execution standard.
+Human-facing product documentation. Execution agents use [`../standard/`](../standard/).
 
 ## Authoring path
 

@@ -1,6 +1,6 @@
 # PASW adapters (informative)
 
-Files in this directory are **informative** platform and storage bindings. They are not part of the normative core spec ([`../SPEC.md`](../SPEC.md)).
+Files in this directory are **informative** platform and storage bindings. The PASW contract is [`../SPEC.md`](../SPEC.md).
 
 The product pointer field **MUST** state `participant_id` so the agent can verify its own `roster.csv` row per [`../SPEC.md`](../SPEC.md) §3.2. Include `Persona: <line>` only when that participant has a persona. Instance state is then `Personas/<line>/<participant_id>/`. Identities **MUST** be resolved from `roster.csv` by `participant_id` (`platform` is not a unique lookup key). The share root **MUST** be the folder that contains `pac.manifest.yaml`. The projects folder **MUST** be read from `pac.manifest.yaml` `projects.root` (default `Projects/`).
 

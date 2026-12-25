@@ -1,6 +1,6 @@
 # Hello World inside a PASW project
 
-End-to-end: file the Hello World pack in a PAC `Skills/` library, bind a project folder as `{userDatastore}`, run the playbook, and write the report under that project.
+End-to-end: file the Hello World pack in a PAC `Skills/` library, bind a project folder as `{userDatastore}`, run the playbook, and write the report under that project. The same layout works for a personal PAC or a project/team PAC whose `roster.csv` lists several humans and the agents they bring.
 
 This walkthrough uses the filled workspace copy in [`workspace/`](workspace/). The published pack source is [`../hello-world/`](../hello-world/).
 

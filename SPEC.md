@@ -2,13 +2,15 @@
 
 ## Purpose and scope
 
-This document is the umbrella Portable Agent Commons (PAC) specification: the namespace, discovery, and composition contract for portable agent building blocks. PAC places first-party `PA*` member standards, adopted third-party standards composed by reference, Multi-PAC composition, and optional archive packaging on storage the owner already controls, so agents and humans can share project context, memory, personas, and reusable workflows without vendor lock-in. This specification does not define a runtime.
+Portable Agent Commons (PAC) is the namespace, discovery, and composition contract for portable agent building blocks. It specifies first-party `PA*` member standards, adopted third-party standards composed by reference, Multi-PAC composition, and optional archive packaging on storage collaborators already control. Humans and their agents share project context, memory, personas, and reusable workflows across vendors: one person across their own tools, or several humans each bringing agents from the platforms they already use.
+
+PAC specifies files, composition, and packaging. Member standards specify workspace and pack contracts.
 
 The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** in this document are to be interpreted as described in [RFC 2119](https://datatracker.ietf.org/doc/html/rfc2119).
 
-## Umbrella model and member standards
+## Namespace and member standards
 
-PAC is the umbrella only. First-party subspec names **MUST** be four letters starting with **PA**. They **MUST NOT** use a `PAC*` prefix.
+First-party member-standard names **MUST** be four letters starting with **PA**. They **MUST NOT** use a `PAC*` prefix.
 
 ### First-party `PA*` member standards
 
@@ -21,17 +23,23 @@ PAC is the umbrella only. First-party subspec names **MUST** be four letters sta
 
 PAC composes external contracts **by reference**. It **MUST NOT** fork, duplicate, or re-host those contracts.
 
-Current adopted third-party standard: [Agent Skills](https://agentskills.io/specification). PABS `layer1-skills/` and PASW `Skills/<skill-name>/` follow that specification. PABS composes that format; it does not define an alternate skill format.
+Current adopted third-party standard: [Agent Skills](https://agentskills.io/specification). PABS `layer1-skills/` and PASW `Skills/<skill-name>/` use that specification as the skill format.
 
 Additional third-party standards slot in by **reference** from a `PA*` spec or an adapter.
 
-### Non-normative adapters
+### Informative adapters
 
-Informative platform and storage bindings live under [`pasw/adapters/`](pasw/adapters/). They are not part of this normative specification.
+Platform and storage bindings live under [`pasw/adapters/`](pasw/adapters/).
 
 ## Multi-PAC
 
-A session **MAY** mount more than one PAC. Each mounted PAC is a complete, independent PAC instance. A mounted PAC **MAY** expose PASW workspace units, PABS packs, or any combination of standard units. A PAC **MAY** travel as a PAC archive.
+A session **MAY** mount more than one PAC. Each mounted PAC is a complete, independent PAC instance. A mounted PAC **MAY** be owned by the session's user, by another person, or by a team. It **MAY** expose PASW workspace units, PABS packs, or any combination of standard units.
+
+A **project or team PAC** is a shared workspace among human collaborators. Each human appears on that PAC's `roster.csv` and **MAY** bring agents on the platforms they already use. The PAC Owner governs sharing, roster, and framework files. Per-participant instance state lives under `Personas/<line>/<participant_id>/`. Collaborators keep their own vendors and subscriptions.
+
+A **private PAC** (personas, private projects, personal skills) **MAY** stay unmounted from a shared room. Collaborators keep those private PACs on their own storage and mount them only in sessions that list them.
+
+A PAC **MAY** travel as a PAC archive.
 
 ### Composable building blocks
 
@@ -43,7 +51,7 @@ An agent that mounts multiple PACs in a session works with the **union** (supers
 
 ### No PAC dependencies
 
-Every PAC remains completely independent and **MUST NOT** reference or depend on another PAC. Composition **MUST** happen only at the user-tailored adapter pointer, which lists the PACs to mount for that session. Shared or public PACs **MUST NOT** reveal private PAC names or paths.
+Every PAC remains completely independent and **MUST NOT** reference or depend on another PAC. Composition **MUST** happen only at the participant's adapter pointer, which lists the PACs to mount for that session. Shared or public PACs **MUST NOT** reveal private PAC names or paths.
 
 ### Scope-based precedence
 
@@ -57,7 +65,7 @@ The **working PAC** is the mounted PAC that holds the project in focus. The **pe
 
 ### Sovereignty and privacy
 
-Only explicitly mounted PACs are in scope for a session. Sovereignty remains strict against unmounted PACs. `sensitivity: private` project facts stay inside their project; they **MUST NOT** leak into shared persona memory.
+Only explicitly mounted PACs are in scope for a session. A collaborator **MAY** mount a project or team PAC owned by another person or team while leaving private persona and project PACs unmounted. Sovereignty remains strict against unmounted PACs. `sensitivity: private` project facts stay inside their project; they **MUST NOT** leak into shared persona memory.
 
 Multi-PAC composition is a conceptual target under iteration. The active wire schema remains `pacVersion: "0.1"` (single-root validation) pending a future `pacVersion: "0.2"` refactor.
 
@@ -83,7 +91,7 @@ Archive root index file:
 pac.manifest.yaml
 ```
 
-YAML on disk. This name identifies the bundle as a PAC archive (umbrella PAC, not a `PAC*` subspec).
+YAML on disk. This filename is the archive index.
 
 Field schema: [`pasw/schemas/pac.manifest.schema.json`](pasw/schemas/pac.manifest.schema.json) (`pacVersion: "0.1"`). A PASW **workspace** uses the same filename at the storage root with `kind: pasw-workspace` (see [`pasw/SPEC.md`](pasw/SPEC.md)). A PAC **archive** uses `kind: archive`.
 
@@ -114,7 +122,7 @@ At archive root, after decompressing:
 | `pac.manifest.yaml` | Yes, when using the archive form | Index; `kind: archive` |
 | `{packId}.pabs/` | Optional | One or more PABS pack instances ([`pabs/standard/pabs-authoring.md`](pabs/standard/pabs-authoring.md)) |
 | `{id}.pasw/` or a PASW storage-root tree | Optional | PASW instance ([`pasw/SPEC.md`](pasw/SPEC.md)) |
-| `README.md` | Optional | Human index; not execution authority |
+| `README.md` | Optional | Human index; execution authority is the manifests and member-standard files |
 
 An archive **MAY** contain only PABS instances, only a PASW instance, or both. It **MUST NOT** rely on a bare `.pac` filename for identification.
 

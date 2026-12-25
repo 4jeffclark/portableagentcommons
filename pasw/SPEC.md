@@ -1,6 +1,6 @@
 # PASW specification v0.1
 
-Portable Agent Shared Workspace (PASW) is the Portable Agent Commons subspec for a **shared workspace** used by hosted agents, private agents, and humans. Extension: `.pasw`.
+Portable Agent Shared Workspace (PASW) is the Portable Agent Commons member standard for a **shared workspace** used by hosted agents, private agents, and humans. Extension: `.pasw`. A workspace **MAY** be one person's PAC or a project/team PAC that several humans share, each bringing agents from the platforms they already use.
 
 This document is the **normative** PASW contract. Informative platform and storage bindings live under [`adapters/`](adapters/). A copy-ready starter kit lives under [`templates/`](templates/). Machine contracts: [`schemas/pac.manifest.schema.json`](schemas/pac.manifest.schema.json), [`schemas/project.schema.json`](schemas/project.schema.json), and [`schemas/roster.schema.json`](schemas/roster.schema.json).
 
@@ -14,7 +14,7 @@ Illustrative names in this document (`example-workspace.pac`, `example-project`,
 
 PASW is a **shared storage root** that agents and humans treat as the durable work tree for one Portable Agent Commons (PAC) workspace.
 
-Naming: **PAC** is the umbrella namespace, discovery, and composition layer (member standards, Multi-PAC, and optional archive packaging; see [`../SPEC.md`](../SPEC.md)). **PASW** is this workspace contract. A live storage root **MAY** use a display name ending in `.pac`; that name is a folder. A packed instance in an archive **MAY** use `{id}.pasw/`. Archive files are `.pac.zip`, `.pac.gz`, or `.pacx`.
+**PAC** is the namespace, discovery, and composition layer (member standards, Multi-PAC, and optional archive packaging; see [`../SPEC.md`](../SPEC.md)). **PASW** is this workspace contract. A live storage root **MAY** use a display name ending in `.pac`; that name is a folder. A packed instance in an archive **MAY** use `{id}.pasw/`. Archive files are `.pac.zip`, `.pac.gz`, or `.pacx`.
 
 A PASW instance:
 
@@ -25,7 +25,7 @@ A PASW instance:
 
 When packed for a PAC archive, a PASW instance **MAY** be stored as `{id}.pasw/`. Unpackaged instances **MAY** use any storage-root display name the owner chooses. The workspace display name in `pac.manifest.yaml` is `name`. The storage root is the folder that contains `pac.manifest.yaml`.
 
-PASW is not a runtime. Behavior packs remain PABS (`{packId}.pabs/`). PASW is the shared place those packs and project data live when several agents and humans work together.
+PASW is the shared storage root where PABS packs (`{packId}.pabs/`) and project data live when several humans and their agents work together.
 
 ## 2. Storage
 
@@ -33,9 +33,9 @@ PASW is defined over **any shared storage root**. Access **MUST** be granted wit
 
 The shared storage root is the **only** work tree for PASW files. Agents **MUST NOT** write PASW artifacts to a private home directory, a personal drive root, or any other tree and treat that copy as canonical.
 
-Google Drive is one informative storage binding ([`adapters/google-drive.md`](adapters/google-drive.md)), not the definition of PASW. Other providers **MAY** publish bindings under [`adapters/`](adapters/).
+Google Drive is one informative storage binding ([`adapters/google-drive.md`](adapters/google-drive.md)). Other providers **MAY** publish bindings under [`adapters/`](adapters/).
 
-Exact permission roles (viewer, commenter, editor, manager), group versus individual ACLs, and account identifiers are storage-provider concerns. This spec does not enumerate them.
+Exact permission roles (viewer, commenter, editor, manager), group versus individual ACLs, and account identifiers are storage-provider concerns.
 
 ## 3. Access and roster
 
@@ -53,9 +53,9 @@ Project files remain sovereign: they **MUST NOT** be rewritten to name other pro
 
 ### 3.1 PAC Owner
 
-Every PAC **MUST** have exactly one **PAC Owner**: the storage-root owner who governs `roster.csv`, sharing, trashing, and framework edits.
+Every PAC **MUST** have exactly one **PAC Owner**: the storage-root owner who governs `roster.csv`, sharing, trashing, and framework edits. A mounted PAC **MAY** be owned by another person or team than the agents working in the current session.
 
-`USER.md` at the storage root is that PAC Owner’s profile and applies PAC-wide. Collaborating humans **MAY** appear on `roster.csv` (and bring their own agents) without separate profile files.
+`USER.md` at the storage root is that PAC Owner’s profile and applies PAC-wide. A PAC **MAY** include multiple Human rows. Each collaborating human **MAY** bring agents on the platforms they already use; those agent rows **MUST** set `owner` to that human’s `participant_id`.
 
 The PAC Owner row on `roster.csv` **MUST** be encoded as:
 
@@ -144,7 +144,7 @@ Examples:
 
 | Form | Example |
 | --- | --- |
-| Singleton on the platform | `owner-example.grokbuild`, `owner-example.grokweb`, `owner-example.geminiweb` |
+| Singleton on the platform | `owner-example.grokbuild`, `owner-example.grokweb`, `owner-example.geminiweb`, `jane-doe.grokweb` |
 | Named or additional agents | `owner-example.grokbot.assistant`, `owner-example.teamfoundry.morgan-001`, `owner-example.teamfoundry.morgan-002` |
 
 Persona instance folders are `Personas/<line>/<participant_id>/`. They are not roster fields. Do not put a persona line id in `participant_id`.
@@ -161,17 +161,18 @@ owner-example.geminiweb,Gemini Web,Agent,geminiweb,owner@example.com,owner-examp
 owner-example.grokbot.assistant,Assistant,Agent-Team,grokbot,assistant@example.com,owner-example,Lead
 owner-example.teamfoundry.morgan-001,Morgan 001,Agent,teamfoundry,morgan-001@example.com,owner-example,Line Morgan instance 001
 owner-example.teamfoundry.morgan-002,Morgan 002,Agent,teamfoundry,morgan-002@example.com,owner-example,Line Morgan instance 002
+jane-doe.grokweb,Jane Grok Web,Agent,grokweb,jane@example.com,jane-doe,Project chat on Jane's subscription
 ```
 
 ### 3.3 Operating workflow
 
-The PAC Owner edits the roster, then tells the lead agent to read `roster.csv` and pass each bot its adapter pointer as needed. The pointer **MUST** state `participant_id` for that row, and PAC = the storage root that holds `roster.csv`. If that participant uses a persona, the pointer **MUST** also state `Persona: <line>`. The instance state path is then deterministic: `Personas/<line>/<participant_id>/`. Agents **MUST** verify their own row on `roster.csv` by `participant_id`.
+The PAC Owner edits the roster. Each human collaborator’s agents then read `roster.csv` and receive an adapter pointer for their own row. The pointer **MUST** state `participant_id` for that row, and PAC = the storage root that holds `roster.csv`. If that participant uses a persona, the pointer **MUST** also state `Persona: <line>`. The instance state path is then deterministic: `Personas/<line>/<participant_id>/`. Agents **MUST** verify their own row on `roster.csv` by `participant_id`.
 
 PAC-wide access is the default: `pac.manifest.yaml` **MUST** declare `access.scope: whole-pac` and `access.roster: roster.csv`.
 
 ### 3.4 PAC sovereignty
 
-An agent that belongs to more than one PAC **MUST** keep each PAC’s content, files, and memory strictly inside that PAC. The agent **MUST NOT** silently carry or reference facts learned in one PAC while working in another.
+An agent that belongs to more than one PAC **MUST** keep each PAC’s content, files, and memory strictly inside that PAC. The agent **MUST NOT** silently carry or reference facts learned in one PAC while working in another. A collaborator **MAY** mount this PAC while leaving private persona and project PACs unmounted.
 
 When cross-PAC context would help the current request, the agent **MUST** offer the PAC Owner the ability to explicitly override this rule for that request, and **MUST NOT** apply the override unless the PAC Owner consents.
 
