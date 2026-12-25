@@ -7,7 +7,7 @@ This repository is the Portable Agent Commons (PAC) standards tree: PAC, PABS, P
 | Need | Read |
 | --- | --- |
 | Naming map and reader paths | [`README.md`](README.md) |
-| PAC specification | [`SPEC.md`](SPEC.md) (member standards, Multi-PAC, archive packaging) |
+| PAC specification | [`SPEC.md`](SPEC.md) (architecture, session rules, named artifacts) |
 | PABS (behavior packs) | [`pabs/README.md`](pabs/README.md), then `pabs/standard/` |
 | PASW (shared workspace) | [`pasw/SPEC.md`](pasw/SPEC.md), starter kit in [`pasw/templates/`](pasw/templates/) |
 | Filled PASW example | [`examples/example-workspace/`](examples/example-workspace/) |

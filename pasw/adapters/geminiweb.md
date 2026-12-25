@@ -1,6 +1,6 @@
 # Gemini web adapter (example)
 
-This file is a template/example of a user-authored adapter: a prompt or configuration entry point for connecting **Gemini web** to a PASW workspace. Real adapters are written by users and combine PACs as needed. The PASW contract is [`../SPEC.md`](../SPEC.md). The Multi-PAC startup contract is [`../../SPEC.md#adapter-startup-contract`](../../SPEC.md#adapter-startup-contract).
+This file is a template/example of a user-authored adapter: a prompt or configuration entry point for connecting **Gemini web** to a PASW workspace. Real adapters are written by users and combine PACs as needed. The PASW contract is [`../SPEC.md`](../SPEC.md). The session adapter is [`../../SPEC.md#artifact-session-adapter`](../../SPEC.md#artifact-session-adapter).
 
 *Joining an existing workspace?* Follow **Connect this client** below (skip the workspace-authoring section). *Setting up a brand-new workspace?* Also see **Workspace files to create**.
 

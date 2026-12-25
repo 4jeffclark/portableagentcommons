@@ -39,7 +39,16 @@ Settled content (private agent personas, a shared skills library) can live in on
 
 A PAC travels as an archive, a downloadable folder, or a remote URL, then becomes live when an agent mounts it in place or installs a read-only copy. Each mount is `ro` (read-only) or `rw` (read-write). A PABS pack stays read-only during execution even inside a writable PAC. You can mount a PABS pack PAC from Git on its own and return outputs in the platform's native channel, or mount it beside a personal or team PASW workspace when you need durable shared files.
 
-Normative Multi-PAC rules, including mount modes and the adapter startup contract: [`SPEC.md#multi-pac`](SPEC.md#multi-pac).
+Normative Multi-PAC rules, including mount modes: [`SPEC.md#multi-pac-session-rules`](SPEC.md#multi-pac-session-rules). Session adapter: [`SPEC.md#artifact-session-adapter`](SPEC.md#artifact-session-adapter).
+
+## How instances travel
+
+PABS packs and PASW workspaces may travel alone, or together in a PAC archive (`.pac.zip`, `.pac.gz`, or `.pacx`). Archive rules: [`SPEC.md#artifact-pac-archive-paczip--pacgz--pacx`](SPEC.md#artifact-pac-archive-paczip--pacgz--pacx). Unpacked example: [`examples/example-archive/`](examples/example-archive/).
+
+## Getting started
+
+- **PASW workspace:** copy [`pasw/templates/`](pasw/templates/) and follow [`pasw/README.md`](pasw/README.md).
+- **PABS pack:** start at [`pabs/README.md`](pabs/README.md).
 
 ## Read by role
 
@@ -52,11 +61,7 @@ Normative Multi-PAC rules, including mount modes and the adapter startup contrac
 | Pack runner | [`pabs/standard/pabs-execution.md`](pabs/standard/pabs-execution.md), then a published pack under [`examples/`](examples/) |
 | Running a pack inside a PAC | [`examples/hello-world-in-pasw/README.md`](examples/hello-world-in-pasw/README.md) |
 
-## How instances travel
-
-PABS packs and PASW workspaces may travel alone, or together in a PAC archive (`.pac.zip`, `.pac.gz`, or `.pacx`). Archive rules: [`SPEC.md#transport-and-archive-packaging`](SPEC.md#transport-and-archive-packaging). Unpacked example: [`examples/example-archive/`](examples/example-archive/).
-
-## Layout
+## Repository layout
 
 | Path | What it is |
 | --- | --- |
@@ -68,7 +73,7 @@ PABS packs and PASW workspaces may travel alone, or together in a PAC archive (`
 | [`examples/example-workspace/`](examples/example-workspace/) | Filled PASW workspace example |
 | [`examples/hello-world-in-pasw/`](examples/hello-world-in-pasw/) | Walkthrough: run Hello World inside a PASW project |
 | [`examples/example-archive/`](examples/example-archive/) | Unpacked PAC archive example |
-| [`SPEC.md`](SPEC.md) | PAC specification: member standards, Multi-PAC composition, and archive packaging |
+| [`SPEC.md`](SPEC.md) | PAC specification: architecture, session rules, and named artifacts |
 | [`AGENTS.md`](AGENTS.md) | Contributor notes for agents working in this repo |
 
 ## Versions
@@ -95,8 +100,3 @@ Canonical published sources (GitHub raw paths until a dedicated site exists):
 - PABS playbook schema: `https://raw.githubusercontent.com/4jeffclark/portableagentcommons/main/pabs/standard/playbook.manifest.schema.json`
 
 Schema `$id` values may still use `https://portableagentcommons.org/schema/...` as identifiers. Fetch the GitHub raw paths above.
-
-## Getting started
-
-- **PASW workspace:** copy [`pasw/templates/`](pasw/templates/) and follow [`pasw/README.md`](pasw/README.md).
-- **PABS pack:** start at [`pabs/README.md`](pabs/README.md).

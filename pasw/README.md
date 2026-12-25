@@ -18,7 +18,7 @@ A PAC can be one person's workspace or a project/team share. Collaborating human
 | [`schemas/`](schemas/) | JSON Schema for `pac.manifest.yaml`, `project.yaml`, and `roster.csv` |
 | [`adapters/`](adapters/) | Adapter templates and examples: user-authored prompt/configuration entry points |
 | [`scripts/validate-pasw.py`](scripts/validate-pasw.py) | Validate templates, schemas, roster grammar, leakage, hashes, kit-example drift, and links; optional workspace root argument |
-| [`../SPEC.md`](../SPEC.md) | PAC specification: member standards, Multi-PAC composition, and archive packaging |
+| [`../SPEC.md`](../SPEC.md) | PAC specification: architecture, session rules, and named artifacts |
 | [`../README.md`](../README.md) | PAC naming map and reader paths |
 
 ## Bootstrap a new workspace
