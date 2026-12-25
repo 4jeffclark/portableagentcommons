@@ -4,7 +4,7 @@ Adapters are **user-authored prompt or configuration entry points**. They name t
 
 Files in this directory are **templates and examples**. Copy one and rewrite it for the PACs you actually mount. Real adapters are written by users; this repository does not ship canonical adapters.
 
-The session adapter is [`../../SPEC.md#artifact-session-adapter`](../../SPEC.md#artifact-session-adapter). The PASW workspace contract is [`../SPEC.md`](../SPEC.md).
+The session adapter is [`../../SPEC.md#session-adapter`](../../SPEC.md#session-adapter). The PASW workspace contract is [`../SPEC.md`](../SPEC.md).
 
 The product pointer field states `participant_id` so the agent can verify its own `roster.csv` row per [`../SPEC.md`](../SPEC.md) §3.2. Include `Persona: <line>` only when that participant has a persona. Instance state is then `Personas/<line>/<participant_id>/`. Identities resolve from `roster.csv` by `participant_id` (`platform` is not a unique lookup key). The share root is the folder that contains `pac.manifest.yaml`. The projects folder is read from `pac.manifest.yaml` `projects.root` (default `Projects/`).
 

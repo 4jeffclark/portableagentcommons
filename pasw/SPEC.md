@@ -20,7 +20,7 @@ A PASW instance:
 
 - **MUST** be addressable as a single storage root (cloud drive folder, synced folder, local filesystem directory, or a tree in a git or object store).
 - **MUST** hold the canonical root files in §4 at that storage root.
-- **MAY** travel alone (copied or published as its own tree) or inside a PAC archive (`.pac.zip`, `.pac.gz`, or `.pacx`; see [`../SPEC.md`](../SPEC.md#artifact-pac-archive-paczip--pacgz--pacx)).
+- **MAY** travel alone (copied or published as its own tree) or inside a PAC archive (`.pac.zip`, `.pac.gz`, or `.pacx`; see [`../SPEC.md`](../SPEC.md#pac-archive-paczip--pacgz--pacx)).
 - **MUST NOT** be identified by a bare `.pac` *file* extension. A storage-root *display name* MAY end in `.pac` (for example `example-workspace.pac`); that name is a folder, not a PAC archive file.
 
 When packed for a PAC archive, a PASW instance **MAY** be stored as `{id}.pasw/`. Unpackaged instances **MAY** use any storage-root display name the owner chooses. The workspace display name in `pac.manifest.yaml` is `name`. The storage root is the folder that contains `pac.manifest.yaml`.
@@ -176,7 +176,7 @@ An agent that belongs to more than one PAC **MUST** keep each PAC’s content, f
 
 When cross-PAC context would help the current request, the agent **MUST** offer the PAC Owner the ability to explicitly override this rule for that request, and **MUST NOT** apply the override unless the PAC Owner consents.
 
-Multi-PAC session rules (mount modes, symbol union, precedence, and sovereignty) are defined in [`../SPEC.md#multi-pac-session-rules`](../SPEC.md#multi-pac-session-rules). The session adapter is [`../SPEC.md#artifact-session-adapter`](../SPEC.md#artifact-session-adapter).
+Multi-PAC session rules (mount modes, symbol union, precedence, and sovereignty) are defined in [`../SPEC.md#multi-pac-session-rules`](../SPEC.md#multi-pac-session-rules). The session adapter is [`../SPEC.md#session-adapter`](../SPEC.md#session-adapter).
 
 ## 4. Root layout
 
@@ -216,7 +216,7 @@ Required fields for `kind: pasw-workspace`:
 | Field | Role |
 | --- | --- |
 | `pacVersion` | Wire schema version for this file (`"0.1"` for this specification) |
-| `kind` | `pasw-workspace` at a PASW root; `archive` at a PAC archive root (see [`../SPEC.md`](../SPEC.md#artifact-pac-manifest-pacmanifestyaml)) |
+| `kind` | `pasw-workspace` at a PASW root; `archive` at a PAC archive root (see [`../SPEC.md`](../SPEC.md#pac-manifest-pacmanifestyaml)) |
 | `name` | Workspace display name |
 | `projects.root` | Folder at the storage root that holds project trees (default `Projects/` when a live tree uses that name) |
 | `access.scope` | `whole-pac` |
@@ -423,7 +423,7 @@ Each platform **MAY** provide:
 
 Setup-guide identities **MUST** be resolved from `roster.csv` by `participant_id` (`participant_name`, `share_identity`, `platform`, `role`). The share root **MUST** be the folder that contains `pac.manifest.yaml`. The projects folder **MUST** be read from `pac.manifest.yaml` `projects.root` (default `Projects/`). Setup guides **MUST NOT** hardcode accounts or identities. Setup guides **MUST NOT** look up a participant by `platform` alone.
 
-Adapter templates and examples live under [`adapters/`](adapters/). The session adapter is [`../SPEC.md#artifact-session-adapter`](../SPEC.md#artifact-session-adapter).
+Adapter templates and examples live under [`adapters/`](adapters/). The session adapter is [`../SPEC.md#session-adapter`](../SPEC.md#session-adapter).
 
 Cloud or hosted agents that cannot mount the shared storage root **MUST** receive project practice only through the launch brief. They **MUST NOT** be granted storage credentials for the shared root unless the PAC Owner explicitly provisions a work identity on the roster.
 

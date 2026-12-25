@@ -75,7 +75,9 @@ Only explicitly mounted PACs are in scope for a session. A session **MAY** mount
 
 When a session mounts no `rw` PASW workspace, the PAC provides no shared file-level datastore. The agent **MAY** write outputs locally and deliver them through the platform's native channel.
 
-## Artifact: Session Adapter
+## Artifacts
+
+### Session Adapter
 
 The participant's **adapter** is a user-authored prompt or configuration entry point. It **MUST** supply:
 
@@ -93,7 +95,7 @@ Standard URIs (`https://`, `file://`, and relative paths for inline units beside
 
 Composition of PACs **MUST** happen only at this adapter. Every PAC remains independent. A PAC **MUST NOT** reference or depend on another PAC. A PASW workspace **MUST NOT** reference or depend on another PASW workspace. Shared or public PACs **MUST NOT** reveal private PAC names or paths.
 
-## Artifact: PAC Manifest (pac.manifest.yaml)
+### PAC Manifest (pac.manifest.yaml)
 
 The root index filename is `pac.manifest.yaml` (`pacVersion: "0.1"`). Field schema: [`pasw/schemas/pac.manifest.schema.json`](pasw/schemas/pac.manifest.schema.json). A PAC **archive** uses `kind: archive`. A PASW **workspace** uses the same filename with `kind: pasw-workspace` (see [`pasw/SPEC.md`](pasw/SPEC.md)).
 
@@ -113,7 +115,7 @@ instances:
 
 Packed PASW folders inside an archive use the `.pasw` suffix. Unpacked example: [`examples/example-archive/`](examples/example-archive/). Copy-ready workspace manifest: [`pasw/templates/pac.manifest.yaml`](pasw/templates/pac.manifest.yaml).
 
-## Artifact: Member-Standard Units (PASW and PABS)
+### Member-Standard Units (PASW and PABS)
 
 A PAC declares member-standard units in `pac.manifest.yaml` (inline or by URI reference). Each unit is subject to PAC mount and validation rules. Internal layout is defined by that unit's own specification.
 
@@ -124,7 +126,7 @@ A PAC declares member-standard units in `pac.manifest.yaml` (inline or by URI re
 
 Additional first-party or adopted third-party member-standard units **MAY** be declared in `pac.manifest.yaml`. When declared, they **MUST** follow PAC mount and validation rules. Internal layout is defined by their own specification.
 
-## Artifact: PAC Archive (.pac.zip / .pac.gz / .pacx)
+### PAC Archive (.pac.zip / .pac.gz / .pacx)
 
 A PABS pack (`{packId}.pabs/`) or a PASW workspace tree **MAY** travel without an archive. The archive is optional packaging when instances travel together, or when a single instance should be hashed or transported as one file. Those files and folders, and remote repositories or URLs, are transmission forms. Live session mounting is defined in [Architecture and lifecycle](#architecture-and-lifecycle) and [Multi-PAC session rules](#multi-pac-session-rules).
 

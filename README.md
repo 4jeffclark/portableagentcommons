@@ -22,11 +22,11 @@ PAC is the namespace, discovery, and composition layer for portable agent standa
 | **PABS** | Behavior-pack member standard ([`pabs/README.md`](pabs/README.md)). Extension: `.pabs` |
 | **Agent Skills** | Adopted third-party skill format ([agentskills.io](https://agentskills.io/specification)). Used by PABS `layer1-skills/` and PASW `Skills/<skill-name>/` |
 | Adapter | User-authored prompt or configuration entry point that names this participant and the PACs to mount. Templates and examples: [`pasw/adapters/`](pasw/adapters/) |
-| `pac.manifest.yaml` | Root index for a live PAC or PAC archive. Schema and `kind` rules: [`SPEC.md#artifact-pac-manifest-pacmanifestyaml`](SPEC.md#artifact-pac-manifest-pacmanifestyaml) |
+| `pac.manifest.yaml` | Root index for a live PAC or PAC archive. Schema and `kind` rules: [`SPEC.md#pac-manifest-pacmanifestyaml`](SPEC.md#pac-manifest-pacmanifestyaml) |
 | `roster.csv` | PASW participant roster mapping `participant_id` values to human collaborators and their agents ([`pasw/SPEC.md`](pasw/SPEC.md)) |
 | `AGENTS.md` | PASW root governance and agent start-order instructions ([`pasw/SPEC.md`](pasw/SPEC.md)) |
 | `*.pac` folder | Conventional storage-root display name for a live PAC (a folder) |
-| `.pac.zip` / `.pac.gz` / `.pacx` | PAC archive files. Rules: [`SPEC.md#artifact-pac-archive-paczip--pacgz--pacx`](SPEC.md#artifact-pac-archive-paczip--pacgz--pacx) |
+| `.pac.zip` / `.pac.gz` / `.pacx` | PAC archive files. Rules: [`SPEC.md#pac-archive-paczip--pacgz--pacx`](SPEC.md#pac-archive-paczip--pacgz--pacx) |
 | `{id}.pasw/` | Packed PASW instance folder inside a PAC archive |
 | `{packId}.pabs/` | PABS pack instance |
 
@@ -43,11 +43,11 @@ Settled content (private agent personas, a shared skills library) can live in on
 
 A PAC travels as an archive, a downloadable folder, or a remote URL, then becomes live when an agent mounts it in place or installs a read-only copy. Each mount is `ro` (read-only) or `rw` (read-write). A PABS pack stays read-only during execution even inside a writable PAC. You can mount a PABS pack PAC from Git on its own and return outputs in the platform's native channel, or mount it beside a personal or team PASW workspace when you need durable shared files.
 
-Normative Multi-PAC rules, including mount modes: [`SPEC.md#multi-pac-session-rules`](SPEC.md#multi-pac-session-rules). Session adapter: [`SPEC.md#artifact-session-adapter`](SPEC.md#artifact-session-adapter).
+Normative Multi-PAC rules, including mount modes: [`SPEC.md#multi-pac-session-rules`](SPEC.md#multi-pac-session-rules). Session adapter: [`SPEC.md#session-adapter`](SPEC.md#session-adapter).
 
 ## How instances travel
 
-PABS packs and PASW workspaces may travel alone, or together in a PAC archive (`.pac.zip`, `.pac.gz`, or `.pacx`). Archive rules: [`SPEC.md#artifact-pac-archive-paczip--pacgz--pacx`](SPEC.md#artifact-pac-archive-paczip--pacgz--pacx). Unpacked example: [`examples/example-archive/`](examples/example-archive/).
+PABS packs and PASW workspaces may travel alone, or together in a PAC archive (`.pac.zip`, `.pac.gz`, or `.pacx`). Archive rules: [`SPEC.md#pac-archive-paczip--pacgz--pacx`](SPEC.md#pac-archive-paczip--pacgz--pacx). Unpacked example: [`examples/example-archive/`](examples/example-archive/).
 
 ## Getting started
 
