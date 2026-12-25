@@ -75,7 +75,7 @@ Only explicitly mounted PACs are in scope for a session. A session **MAY** mount
 
 When a session mounts no `rw` PASW workspace, the PAC provides no shared file-level datastore. The agent **MAY** write outputs locally and deliver them through the platform's native channel.
 
-## Artifacts
+## Artifact Specifications
 
 ### Session Adapter
 
