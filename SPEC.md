@@ -56,15 +56,15 @@ An agent that mounts multiple PACs in a session works with the **union** (supers
 
 | Scope | Governs |
 | --- | --- |
-| Each PAC's root `AGENTS.md` | Writes, archiving, and access inside that PAC's own folder |
+| Each PAC's root governance rules | Writes, archiving, and access inside that PAC's own folder |
 | The working PAC | Project rules and project memory |
 | The persona PAC | Persona voice and private agent memory |
 
-The **working PAC** is the mounted PAC that holds the project in focus. The **persona PAC** is the mounted PAC that holds the persona line in use.
+The **working PAC** is the mounted PAC that holds the project in focus. The **persona PAC** is the mounted PAC that holds the persona line in use. Member standards define the concrete governance files. For PASW, that file is root `AGENTS.md` ([`pasw/SPEC.md`](pasw/SPEC.md)).
 
 ### Sovereignty and privacy
 
-Only explicitly mounted PACs are in scope for a session. A session **MAY** mount a PAC owned by another person or team. Sovereignty remains strict against unmounted PACs. `sensitivity: private` project facts stay inside their project; they **MUST NOT** leak into shared persona memory.
+Only explicitly mounted PACs are in scope for a session. A session **MAY** mount a PAC owned by another person or team. Sovereignty remains strict against unmounted PACs. Private-scoped project data stays inside its project; it **MUST NOT** leak into shared persona memory. Member standards define the concrete schema fields. For PASW, that field is `sensitivity: private` ([`pasw/SPEC.md`](pasw/SPEC.md)).
 
 Multi-PAC composition is a conceptual target under iteration. The active wire schema remains `pacVersion: "0.1"` (single-root validation) pending a future `pacVersion: "0.2"` refactor.
 

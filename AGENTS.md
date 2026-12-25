@@ -17,6 +17,8 @@ This repository is the Portable Agent Commons (PAC) standards tree: PAC, PABS, P
 
 - Do not use a bare `.pac` extension (Proxy Auto-Config clash). Archives are `.pac.zip`, `.pac.gz`, or `.pacx`.
 - PASW is a **normative specification** plus a copy-ready starter kit. Maintain [`pasw/SPEC.md`](pasw/SPEC.md), [`pasw/templates/`](pasw/templates/), [`pasw/schemas/`](pasw/schemas/), and adapter templates under [`pasw/adapters/`](pasw/adapters/).
+- Treat [`pabs/standard/`](pabs/standard/) as the PABS contract. When `standard/` and an example disagree, update the example.
+- Sketch-Then-Materialize: do not create whole example trees unless explicitly requested.
 - This repository is **public**. No personal emails, account ids, hostnames, IPs, or secrets.
 - Validate after pack, schema, or PASW edits:
 

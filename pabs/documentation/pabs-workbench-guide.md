@@ -7,7 +7,7 @@ Human-facing guide for users, contributors, and pack authors. Execution agents u
 | Author or validate pack structure | [`../standard/pabs-authoring.md`](../standard/pabs-authoring.md) and JSON Schemas in [`../standard/`](../standard/) |
 | Execute a pack | [`../standard/pabs-execution.md`](../standard/pabs-execution.md), [`../standard/pre-run-checklist.md`](../standard/pre-run-checklist.md), and [`../standard/post-run-checklist.md`](../standard/post-run-checklist.md) |
 | See working instances | [`../../examples/`](../../examples/) |
-| Workbench map | [`../README.md`](../README.md) |
+| PABS front door | [`../README.md`](../README.md) |
 
 Execution agents learn PABS from [`../standard/pabs-authoring.md`](../standard/pabs-authoring.md) and [`../standard/pabs-execution.md`](../standard/pabs-execution.md), then consume pack instances from a **published pack** (`README.md` + `{packId}.pabs/` at that pack’s root). Published packs in this repository live under [`../../examples/`](../../examples/).
 

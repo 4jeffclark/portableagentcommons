@@ -19,9 +19,9 @@ PAC is the namespace, discovery, and composition layer for portable agent standa
 | --- | --- |
 | **PAC** | Namespace, discovery, and composition for portable agent standards; optional archive when instances travel together |
 | **PASW** | Shared-workspace member standard ([`pasw/SPEC.md`](pasw/SPEC.md)). Extension: `.pasw` |
-| **PABS** | Behavior-pack member standard ([`pabs/standard/`](pabs/standard/)). Extension: `.pabs` |
+| **PABS** | Behavior-pack member standard ([`pabs/README.md`](pabs/README.md)). Extension: `.pabs` |
 | **Agent Skills** | Adopted third-party skill format ([agentskills.io](https://agentskills.io/specification)). Used by PABS `layer1-skills/` and PASW `Skills/<skill-name>/` |
-| Adapter | User-authored prompt or configuration entry point that names this participant and the PACs to mount. Files under [`pasw/adapters/`](pasw/adapters/) are **templates and examples**, not canonical adapters |
+| Adapter | User-authored prompt or configuration entry point that names this participant and the PACs to mount. Templates and examples: [`pasw/adapters/`](pasw/adapters/) |
 | `*.pac` folder | Conventional storage-root display name for a live PASW workspace (a folder). Archive files are `.pac.zip`, `.pac.gz`, or `.pacx` |
 | `{id}.pasw/` | Packed PASW instance folder inside a PAC archive |
 | `{packId}.pabs/` | PABS pack instance |
@@ -36,8 +36,6 @@ A session can mount more than one PAC. Typical composition:
 - A **private PAC** for personas, private projects, or personal skills. Collaborators keep those on their own storage and mount them only in sessions that list them.
 
 Settled content (private agent personas, a shared skills library) can live in one PAC and be mounted into a session without repeating it across workspaces. Collaborators keep their own vendors and subscriptions. Joining a project PAC adds that share to the session; private PACs stay unmounted unless the adapter lists them.
-
-The **adapter** is that entry point: a prompt or configuration field, not runtime code. Real adapters are user-authored and combine PACs in ways this repository cannot enumerate. Copy from [`pasw/adapters/`](pasw/adapters/) and rewrite for the PACs you actually mount.
 
 Normative Multi-PAC rules, including the adapter startup contract: [`SPEC.md#multi-pac`](SPEC.md#multi-pac).
 
@@ -60,7 +58,7 @@ PABS packs and PASW workspaces may travel alone, or together in a PAC archive (`
 
 | Path | What it is |
 | --- | --- |
-| [`pabs/`](pabs/) | PABS standards workbench (authoring/execution standard, schemas, validator) |
+| [`pabs/`](pabs/) | PABS member standard (authoring/execution, schemas, validator) |
 | [`pasw/`](pasw/) | PASW specification, starter kit, schemas, and adapter templates/examples |
 | [`pasw/adapters/`](pasw/adapters/) | Adapter templates and examples (user-authored prompt/configuration entry points) |
 | [`examples/hello-world/`](examples/hello-world/) | Minimal published PABS pack |
@@ -87,8 +85,8 @@ PABS packs and PASW workspaces may travel alone, or together in a PAC archive (`
 Canonical published sources (GitHub raw paths until a dedicated site exists):
 
 - Repository: `https://github.com/4jeffclark/portableagentcommons`
-- Workbench authoring: `https://raw.githubusercontent.com/4jeffclark/portableagentcommons/main/pabs/standard/pabs-authoring.md`
-- Workbench execution: `https://raw.githubusercontent.com/4jeffclark/portableagentcommons/main/pabs/standard/pabs-execution.md`
+- PABS authoring: `https://raw.githubusercontent.com/4jeffclark/portableagentcommons/main/pabs/standard/pabs-authoring.md`
+- PABS execution: `https://raw.githubusercontent.com/4jeffclark/portableagentcommons/main/pabs/standard/pabs-execution.md`
 - PASW workspace schema: `https://raw.githubusercontent.com/4jeffclark/portableagentcommons/main/pasw/schemas/pac.manifest.schema.json`
 - PASW project schema: `https://raw.githubusercontent.com/4jeffclark/portableagentcommons/main/pasw/schemas/project.schema.json`
 - PABS pack schema: `https://raw.githubusercontent.com/4jeffclark/portableagentcommons/main/pabs/standard/pack.manifest.schema.json`
@@ -96,32 +94,7 @@ Canonical published sources (GitHub raw paths until a dedicated site exists):
 
 Schema `$id` values may still use `https://portableagentcommons.org/schema/...` as identifiers. Fetch the GitHub raw paths above.
 
-## Bootstrap a PASW workspace
+## Getting started
 
-Copy [`pasw/templates/`](pasw/templates/) to a new shared storage root (cloud drive, synced folder, local filesystem, or git/object store), then:
-
-1. Set `pac.manifest.yaml` `name`. Set `projects.root` if the projects folder is not `Projects/`.
-2. Fill `roster.csv` with the PAC Owner, collaborating humans, and each human's agents ([`pasw/SPEC.md`](pasw/SPEC.md) §3).
-3. Copy `Setup/SETUP.platform.template.md` for each product that will join. Create `AGENTS.<Platform>.md` only when that product has PAC-level tool or connector constraints.
-4. Name the skill sync owner in `Setup/SYNC-LOG.md`.
-5. Author the adapter (prompt or configuration entry point) for each agent from a template under [`pasw/adapters/`](pasw/adapters/).
-6. Validate:
-
-```bash
-pip install -r pabs/standard/requirements.txt
-python pasw/scripts/validate-pasw.py
-```
-
-Workspace contract: [`pasw/SPEC.md`](pasw/SPEC.md). Adapter templates: [`pasw/adapters/`](pasw/adapters/). Filled example: [`examples/example-workspace/`](examples/example-workspace/).
-
-## Validate PABS
-
-Start at [`pabs/README.md`](pabs/README.md). Normative files live in `pabs/standard/`.
-
-```bash
-pip install -r pabs/standard/requirements.txt
-python pabs/standard/validate-manifests.py
-python pabs/standard/validate-manifests.py $(find examples -name '*.pabs.yaml' | sort)
-```
-
-A published PABS pack is `README.md` plus one or more `{packId}.pabs/` folders. This repository hosts reference packs under [`examples/`](examples/).
+- **PASW workspace:** copy [`pasw/templates/`](pasw/templates/) and follow [`pasw/README.md`](pasw/README.md).
+- **PABS pack:** start at [`pabs/README.md`](pabs/README.md).
