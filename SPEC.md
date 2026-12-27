@@ -32,6 +32,12 @@ A PAC's **transmission form** is how it travels: a PAC archive (`.pac.zip`, `.pa
 
 A PAC's **live session form** is how an agent uses it in a session: mounted in place as `ro` or `rw`, or materialized (installed) read-only into the agent's local workspace.
 
+A PAC is a transmission and composition bundle. Internal folder layout inside a PAC is **arbitrary**. `pac.manifest.json` (`units[].path` / `uri`) is the sole index of declared units.
+
+Unit delivery form — literal bundled copy (`source: "inline"`) versus pointer to join an already-live unit (`source: "uri"`) — is orthogonal to `ro`/`rw` access mode.
+
+A PAC **MUST NOT** auto-mutate co-packaged units on mount. Sibling units **MUST** compose at session level by default. Permanently installing a sibling unit into a co-packaged PASW **MUST** occur only when the user explicitly requests it. PASW join and unpack behavior is defined in [`pasw/SPEC.md`](pasw/SPEC.md) §1.1.
+
 ### Composable building blocks
 
 Each PAC declares whichever standard units it holds in `pac.manifest.json` `units`. Those units **MAY** include Persona units, PASW workspace units, PABS packs, adopted third-party units, or any combination. A valid PAC **MUST** declare at least one member-standard unit (inline or referenced).
@@ -130,7 +136,7 @@ Each unit **MUST** declare:
 | `source` | `"inline"` or `"uri"` |
 | `access` | `"ro"` or `"rw"` |
 
-When `source` is `"inline"`, the unit **MUST** include `path`: a relative folder path inside the PAC (for example `"example-persona.persona"`, `"example-workspace.pasw"`, `"hello-world.pabs"`). When `source` is `"uri"`, the unit **MUST** include `uri` as an `https://` or `file://` URI, and **MAY** include `ref` and `packPath`.
+When `source` is `"inline"`, the unit **MUST** include `path`: a relative folder path inside the PAC (for example `"example-persona.persona"`, `"example-workspace.pasw"`, `"hello-world.pabs"`). When `source` is `"uri"`, the unit **MUST** include `uri` as an `https://` or `file://` URI, and **MAY** include `ref` and `packPath`. `source` (delivery form) and `access` (mount mode) are independent. Folder names inside the PAC are otherwise unconstrained; `units[].path` / `uri` is the sole index.
 
 A PAC manifest **MAY** declare read-only external units (such as PABS packs) by URI reference rather than bundling them inline. Refresh semantics defer to the member standard (such as PABS pre-run refresh) unless the manifest pins a `ref`.
 
@@ -171,7 +177,7 @@ Unpacked example: [`examples/example-archive/`](examples/example-archive/).
 
 ### Member-standard units
 
-A PAC declares member-standard units in `pac.manifest.json`. Each unit is subject to PAC mount and validation rules. Internal layout is defined by that unit's own specification.
+A PAC declares member-standard units in `pac.manifest.json`. Each unit is subject to PAC mount and validation rules. Placement inside the PAC is solely the `path` or `uri` on that unit's `units[]` entry. Each unit's internal layout is defined by that unit's own specification.
 
 | Unit | Form | Mount | Role |
 | --- | --- | --- | --- |
@@ -195,10 +201,8 @@ Archive files **MUST** use one of those extensions. A bare `.pac` file extension
 
 | Entry | Required | Notes |
 | --- | --- | --- |
-| `pac.manifest.json` | Yes, when using the archive form | Index; `kind` is `"archive"` when packed, `"pac"` when live or unzipped |
-| `{id}.persona/` | Optional | Persona units ([`persona/SPEC.md`](persona/SPEC.md)) |
-| `{packId}.pabs/` | Optional | PABS pack instances ([`pabs/standard/pabs-authoring.md`](pabs/standard/pabs-authoring.md)) |
-| `{id}.pasw/` | Optional | PASW instance ([`pasw/SPEC.md`](pasw/SPEC.md)) |
+| `pac.manifest.json` | Yes, when using the archive form | Sole index; `kind` is `"archive"` when packed, `"pac"` when live or unzipped |
+| Declared unit trees | Per `units[]` | Inline units **MUST** exist at `units[].path`. Pointer units **MUST** use `units[].uri`. Conventional names (`{id}.persona/`, `{packId}.pabs/`, `{id}.pasw/`) **MAY** be used. |
 | `README.md` | Optional | Human index |
 
 An archive **MAY** contain any non-empty combination of declared units.

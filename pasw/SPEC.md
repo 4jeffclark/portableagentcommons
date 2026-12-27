@@ -20,12 +20,30 @@ A PASW instance:
 
 - **MUST** be addressable as a single storage root (cloud drive folder, synced folder, local filesystem directory, or a tree in a git or object store).
 - **MUST** hold the canonical root files in §4 at that storage root.
-- **MAY** travel alone (copied or published as its own tree) or inside a PAC archive (`.pac.zip`, `.pac.gz`, or `.pacx`; see [`../SPEC.md`](../SPEC.md#pac-archive-paczip--pacgz--pacx)).
+- **MAY** travel alone (copied or published as its own tree) or as a PAC unit (see §1.1).
 - **MUST** use a storage-root display name ending in `.pasw` (for example `example-workspace.pasw`). That name is a folder, not a PAC archive file.
 
-When packed for a PAC archive, a PASW instance **MUST** be stored as `{id}.pasw/`. The workspace display name in `pasw.manifest.json` is `name`. The storage root is the folder that contains `pasw.manifest.json`.
+The workspace display name in `pasw.manifest.json` is `name`. The storage root is the folder that contains `pasw.manifest.json`. When declared as an inline PAC unit, that folder **MUST** be the path in `units[].path`.
 
 PASW is the shared storage root where projects, hosted Persona lines, skills, and optionally installed PABS packs live when several humans and their agents work together. A sibling PABS unit **MAY** also be composed in the same PAC (see §12).
+
+### 1.1 Transmission and joining via a PAC
+
+A PASW unit in a PAC (`pac.manifest.json` `units[]` with `standard: "pasw"`) has two orthogonal axes:
+
+1. **Delivery form** (`source`): `"inline"` (literal bundled copy) or `"uri"` (pointer to an already-live workspace).
+2. **Access mode** (`access`): `"ro"` or `"rw"`. Effective access follows [`../SPEC.md#mount-modes`](../SPEC.md#mount-modes).
+
+| Delivery form | Access | Behavior |
+| --- | --- | --- |
+| Literal (`source: "inline"`) | `ro` | Inspect or review the bundled workspace snapshot. The agent **MUST NOT** write that snapshot. |
+| Literal (`source: "inline"`) | `rw` | Unpack (materialize) an independent writable copy into this participant's own storage root. Edits **MUST NOT** affect the sender's original. Typical uses: migration, backup restore, template handoff. |
+| Pointer / Join (`source: "uri"`) | `ro` | Join the already-live shared PASW as a read-only observer or auditor. The agent **MUST** verify `participant_id` on `roster.csv` (§3.2). |
+| Pointer / Join (`source: "uri"`) | `rw` | Join the already-live shared PASW as an active collaborator. The agent **MUST** verify `participant_id` on `roster.csv` (§3.2). |
+
+A PASW whose content is bundled in a PAC **MUST** use `source: "inline"`. A `source: "uri"` PASW unit **MUST** refer to an already-live workspace.
+
+On mount, a PAC **MUST NOT** mutate a co-packaged PASW. Sibling PAC units (for example a `pabs` or `persona` unit declared beside a `pasw` unit in the same `pac.manifest.json`) **MUST** compose at session level by default. Permanently installing or importing a sibling unit into this workspace's `Skills/` or `Personas/` **MUST** happen only when the user explicitly requests it, and **MUST** record a `Setup/SYNC-LOG.md` entry (§12).
 
 ## 2. Storage
 
@@ -335,7 +353,7 @@ A persona instance folder **MUST** contain instance state only: `MEMORY.md`, `me
 
 Any number of agent participants **MAY** use the same persona line. They share `Personas/<line>/` for the line definition and use distinct `Personas/<line>/<participant_id>/` folders for individual instance state. A persona **MAY** serve several projects.
 
-A standalone `{id}.persona/` unit **MAY** also be composed as a sibling PAC unit (see [`../SPEC.md`](../SPEC.md)). Hosted `Personas/<line>/` folders remain the workspace copy used during PASW runs.
+A standalone `{id}.persona/` unit **MAY** also be composed as a sibling PAC unit (see [`../SPEC.md`](../SPEC.md)). Hosted `Personas/<line>/` folders remain the workspace copy used during PASW runs. Importing a sibling Persona unit into `Personas/` **MUST** follow §1.1 (explicit user request and a `Setup/SYNC-LOG.md` entry).
 
 ## 11. Persona instance `MEMORY.md` loading
 
@@ -363,7 +381,7 @@ From `Personas/AGENTS.md` and the root start order:
 - The shared storage root is canonical. `SKILL.md` is the portable core (capability language, not one platform’s tool names). Platform mechanics **MUST** go in `references/platform-<platform>.md`.
 - Each skill **MUST** declare `metadata.version` as `x.y` and **MUST** bump that version on every change. `metadata.portability` **MUST** be `core` or `platform`. `metadata.platforms` **SHOULD** be a comma-separated list of platform ids. `metadata.scope` **MUST** be `global`, `persona:<line>`, or `project:<path>`.
 - Platform-only skills **SHOULD** live in the same `Skills/<skill-name>/` tree with `metadata.portability: platform`. `Skills/_platform/<Platform>/` **MUST** be used only when overriding a core skill.
-- Inbound PABS packs **MUST** be either (a) filed as `Skills/<packId>.pabs/` (pinned version, **read-only**) on this workspace, or (b) composed as a sibling read-only PABS unit in the same PAC (`pac.manifest.json` `units` entry with `standard: "pabs"` and `access: "ro"`). Both forms are valid. A workspace **MUST NOT** require a pack to exist in both places. When a pack is installed under `Skills/`, record source, version, and hash in `Setup/SYNC-LOG.md`. When a pack is only a sibling PAC unit, PASW runs **MAY** bind that unit as the execution copy.
+- Inbound PABS packs **MUST** be either (a) filed as `Skills/<packId>.pabs/` (pinned version, **read-only**) on this workspace, or (b) composed as a sibling read-only PABS unit in the same PAC (`pac.manifest.json` `units` entry with `standard: "pabs"` and `access: "ro"`). Both forms are valid. A workspace **MUST NOT** require a pack to exist in both places. Installing a sibling PAC pack into `Skills/` **MUST** follow §1.1 (explicit user request). When a pack is installed under `Skills/`, record source, version, and hash in `Setup/SYNC-LOG.md`. When a pack is only a sibling PAC unit, PASW runs **MAY** bind that unit as the execution copy.
 - Closure: name the skill version and sources treated as authoritative. Attestation line on outputs: `ran with skill <name> v<N> on project <project> (<date>, <platform>)`.
 
 A global startup skill, if present, **MUST** tell the agent to load `references/platform-<platform>.md` if present, rescan from `pasw.manifest.json`, and follow the root `AGENTS.md` start order (the skill **MUST NOT** restate that order).

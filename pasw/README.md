@@ -10,9 +10,11 @@ A PASW instance is a **shared storage root**. Access is granted with the storage
 
 A workspace can be one person's or a project/team share. Collaborating humans join on `roster.csv` and each can bring agents from the platforms they already use. Private persona or project PACs stay unmounted from that share.
 
+A PASW may travel as a literal snapshot inside a PAC (`source: "inline"`) or be joined as an already-live share (`source: "uri"`). Delivery form and `ro`/`rw` access are independent. Normative table: [`SPEC.md` §1.1](SPEC.md#11-transmission-and-joining-via-a-pac).
+
 | Document | Contents |
 | --- | --- |
-| [`SPEC.md`](SPEC.md) | Normative **PASW** specification v0.2 (RFC 2119): roster and access, PASW Owner, start order, precedence, layout, personas, Skills library, configurable `projects.root`, shared work patterns including irreversible-action approval and PAC sovereignty |
+| [`SPEC.md`](SPEC.md) | Normative **PASW** specification v0.2 (RFC 2119): roster and access, PASW Owner, start order, precedence, layout, personas, Skills library, configurable `projects.root`, transmission and joining via a PAC, shared work patterns including irreversible-action approval and PAC sovereignty |
 | [`templates/`](templates/) | Copy-ready starter kit to bootstrap a new workspace |
 | [Filled example](../examples/example-workspace/) | Openable PASW workspace instance |
 | [`schemas/`](schemas/) | JSON Schema for `pasw.manifest.json`, `project.json`, and `roster.csv` |
