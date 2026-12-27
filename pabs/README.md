@@ -8,16 +8,16 @@ PABS is a Portable Agent Commons member standard ([`../SPEC.md`](../SPEC.md)). E
 
 ## Versioning
 
-PABS version numbers are independent axes. Wire schema `pabsVersion` `"0.1"`, authoring standard v0.2, execution guide v0.3, pre-run checklist v0.3, and post-run checklist v0.4 each version a different contract.
+PABS version numbers are independent axes. Wire schema `pabsVersion` `"0.2"`, authoring standard v0.2, execution guide v0.3, pre-run checklist v0.3, and post-run checklist v0.4 each version a different contract.
 
 | Axis | Where it lives | What it versions | Bumps when |
 | --- | --- | --- | --- |
-| Wire schema `pabsVersion` `"0.1"` | `pack.pabs.yaml` and `<id>.pabs.yaml`; const in [`standard/pack.manifest.schema.json`](standard/pack.manifest.schema.json) and [`standard/playbook.manifest.schema.json`](standard/playbook.manifest.schema.json) | Manifest wire format | The JSON Schema `pabsVersion` const changes |
+| Wire schema `pabsVersion` `"0.2"` | `pack.pabs.json` and `<id>.pabs.json`; const in [`standard/pack.manifest.schema.json`](standard/pack.manifest.schema.json) and [`standard/playbook.manifest.schema.json`](standard/playbook.manifest.schema.json) | Manifest wire format | The JSON Schema `pabsVersion` const changes |
 | Authoring standard v0.2 | Title of [`standard/pabs-authoring.md`](standard/pabs-authoring.md) | Authoring rules (layout, layers, manifests, outcomes) | That file’s normative content changes |
 | Execution guide v0.3 | Title of [`standard/pabs-execution.md`](standard/pabs-execution.md) | Execution procedure (refresh, bind, run, verify) | That file’s normative content changes |
 | Pre-run checklist v0.3 | Title of [`standard/pre-run-checklist.md`](standard/pre-run-checklist.md) | Pre-run refresh and closure contract | That file’s checklist contract changes |
 | Post-run checklist v0.4 | Title of [`standard/post-run-checklist.md`](standard/post-run-checklist.md) | Post-run self-verification contract | That file’s checklist contract changes |
-| Pack `version` | `pack.pabs.yaml` `version` | That pack instance | That pack’s published behavior changes |
+| Pack `version` | `pack.pabs.json` `version` | That pack instance | That pack’s published behavior changes |
 
 ## Layout
 
@@ -32,7 +32,7 @@ pabs/
 
 ```text
 Published pack                                    Pack instance ({packId}.pabs/)
-my-product-app/                                   pack.pabs.yaml
+my-product-app/                                   pack.pabs.json
   README.md                                       README.md
   {packId}.pabs/                                   layer0-workflows/
                                                   layer1-skills/
@@ -57,8 +57,8 @@ my-product-app/                                   pack.pabs.yaml
 | [`standard/pabs-execution.md`](standard/pabs-execution.md) | Execution guide — refresh, bind, run, pre/post verification; [threat model](standard/pabs-execution.md#threat-model) |
 | [`standard/pre-run-checklist.md`](standard/pre-run-checklist.md) | Contract checklist before execution |
 | [`standard/post-run-checklist.md`](standard/post-run-checklist.md) | Contract checklist after execution |
-| [`standard/pack.manifest.schema.json`](standard/pack.manifest.schema.json) | JSON Schema for `pack.pabs.yaml` |
-| [`standard/playbook.manifest.schema.json`](standard/playbook.manifest.schema.json) | JSON Schema for `<playbook-id>.pabs.yaml` |
+| [`standard/pack.manifest.schema.json`](standard/pack.manifest.schema.json) | JSON Schema for `pack.pabs.json` |
+| [`standard/playbook.manifest.schema.json`](standard/playbook.manifest.schema.json) | JSON Schema for `<playbook-id>.pabs.json` |
 | [`standard/README.md`](standard/README.md) | Standard folder label |
 | [`documentation/examples/`](documentation/examples/) | Pointer to published packs under [`../examples/`](../examples/) |
 | [`documentation/pabs-workbench-guide.md`](documentation/pabs-workbench-guide.md) | Product guide for users, contributors, and authors |
@@ -71,7 +71,7 @@ From the repository root:
 ```bash
 pip install -r pabs/standard/requirements.txt
 python pabs/standard/validate-manifests.py
-python pabs/standard/validate-manifests.py $(find examples -name '*.pabs.yaml' | sort)
+python pabs/standard/validate-manifests.py $(find examples -name '*.pabs.json' | sort)
 ```
 
 With no arguments, `validate-manifests.py` discovers packs under repo-root `examples/`.

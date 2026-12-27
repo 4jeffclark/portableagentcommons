@@ -1,7 +1,0 @@
-pacVersion: "0.1"
-kind: archive
-instances:
-  pabs:
-    - hello-world.pabs
-  pasw:
-    - example-workspace.pasw

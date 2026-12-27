@@ -69,12 +69,12 @@ Only `README.md` and `*.pabs/` folders at that pack’s root.
 
 ```text
 {packId}.pabs/
-  pack.pabs.yaml          entry manifest
+  pack.pabs.json          entry manifest
   README.md              user welcome (not execution authority)
   layer0-workflows/
   layer1-skills/
   layer2-overlays/
-  layer3-playbooks/<id>/          playbook manifests only (<id>.pabs.yaml)
+  layer3-playbooks/<id>/          playbook manifests only (<id>.pabs.json)
   contracts/
 ```
 
@@ -92,7 +92,7 @@ Same shape in [`../../examples/`](../../examples/) and in any published pack.
 | Workflow | Shared lifecycle step — markdown under `layer0-workflows/` |
 | Overlay | Optional augmentation — markdown under `layer2-overlays/`; referenced from playbook manifest `overlays:` |
 | Contract | Durable data, artifact, or naming rule — markdown under `contracts/` |
-| Gate | Playbook precondition — declared on `<playbook-id>.pabs.yaml`; cleared by workflows |
+| Gate | Playbook precondition — declared on `<playbook-id>.pabs.json`; cleared by workflows |
 | `{userDatastore}` | User persistent data; bound at execution; never in PABS repos |
 | `{agentWorkspace}` | Optional ephemeral working area; execution agent chooses when not supplied; cleaned up after the run |
 | **Execution closure** | The set of pack artifacts and datastore paths authorized as inputs for one run; default denies prior reports and other runs' workspace |
@@ -160,8 +160,8 @@ Every playbook defines **core output** that runs without optional overlays. Over
 | --- | --- |
 | Product name | Portable Agent Behaviors Stack; shorthand **PABS** |
 | Pack folder | `{packId}.pabs/` (kebab-case `packId`) |
-| Pack manifest | `pack.pabs.yaml` |
-| Playbook manifest | `layer3-playbooks/<playbook-id>/<playbook-id>.pabs.yaml` |
+| Pack manifest | `pack.pabs.json` |
+| Playbook manifest | `layer3-playbooks/<playbook-id>/<playbook-id>.pabs.json` |
 | Skill directory | `layer1-skills/<skill-id>/` matching `SKILL.md` frontmatter `name` |
 | Overlay file | `layer2-overlays/<overlay-id>.md` (kebab-case; referenced from playbook manifest `overlays:`) |
 | Playbook / gate ids | kebab-case |
@@ -172,14 +172,14 @@ Every playbook defines **core output** that runs without optional overlays. Over
 
 1. Read [`../standard/pabs-authoring.md`](../standard/pabs-authoring.md).
 2. Study [`../../examples/hello-world/hello-world.pabs/`](../../examples/hello-world/hello-world.pabs/) for minimal layer coverage.
-3. Create `{packId}.pabs/` with `pack.pabs.yaml` as entry.
+3. Create `{packId}.pabs/` with `pack.pabs.json` as entry.
 4. Add layer 0–3 artifacts and `contracts/`; reference them from manifests.
 5. Write pack `README.md` as user welcome content — examples and narrative, not a manifest duplicate.
 6. Validate manifests:
 
 ```bash
 pip install -r standard/requirements.txt
-python standard/validate-manifests.py path/to/pack.pabs.yaml path/to/hello-world.pabs.yaml
+python standard/validate-manifests.py path/to/pack.pabs.json path/to/hello-world.pabs.json
 ```
 
 7. Publish as `README.md` + `*.pabs/` only. Example: [`../../examples/hello-world/`](../../examples/hello-world/).

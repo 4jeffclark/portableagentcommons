@@ -1,4 +1,4 @@
-# Validate PABS manifests, example packs, and PASW.
+# Validate PAC, Persona, PASW, and PABS 0.2 JSON contracts.
 name: validate
 
 on:
@@ -16,16 +16,22 @@ jobs:
           python-version: "3.12"
       - name: Install validator dependencies
         run: python -m pip install --upgrade pip && pip install -r pabs/standard/requirements.txt
+      - name: Validate example PAC
+        run: python scripts/validate-pac.py examples/example-archive
+      - name: Validate Persona template
+        run: python persona/scripts/validate-persona.py
+      - name: Persona unit tests
+        run: python -m unittest discover -s persona/tests -q
       - name: Validate PABS workbench reference instances
         run: python pabs/standard/validate-manifests.py
       - name: Validate example pack manifests
         run: |
           set -euo pipefail
-          mapfile -t files < <(find examples -name '*.pabs.yaml' | sort)
+          mapfile -t files < <(find examples -name '*.pabs.json' | sort)
           python pabs/standard/validate-manifests.py "${files[@]}"
-      - name: PASW roster grammar unit tests
+      - name: PASW roster grammar and workspace unit tests
         run: python -m unittest discover -s pasw/tests -q
-      - name: Validate PASW templates, schemas, leakage, hashes, archive index, kit-example drift, and links
+      - name: Validate PASW templates, schemas, leakage, hashes, kit-example drift, and links
         run: python pasw/scripts/validate-pasw.py
       - name: Validate filled PASW example workspace
         run: python pasw/scripts/validate-pasw.py examples/example-workspace

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://portableagentcommons.org/schema/v0.1/project.schema.json",
+  "$id": "https://portableagentcommons.org/schema/v0.2/project.schema.json",
   "title": "PASW Project Descriptor",
-  "description": "Schema for <projects.root>/<project>/project.yaml. On-disk format is YAML; parse to JSON before validation. Fields are title, sensitivity, and repo only. This file has no pacVersion field; pacVersion belongs to pac.manifest.yaml.",
+  "description": "Schema for <projects.root>/<project>/project.json. On-disk format is JSON. Fields are title, sensitivity, and repo only. This file has no paswVersion field; paswVersion belongs to pasw.manifest.json.",
   "type": "object",
   "additionalProperties": false,
   "required": ["title", "sensitivity", "repo"],
@@ -14,7 +14,7 @@
     "sensitivity": {
       "type": "string",
       "enum": ["standard", "private"],
-      "description": "Agent-behavior rule under whole-pac access, not an access-control boundary. private: keep facts from this project inside this folder."
+      "description": "Agent-behavior rule under whole-workspace access, not an access-control boundary. private: keep facts from this project inside this folder."
     },
     "repo": {
       "description": "Git repository as an owner/repo slug, an https URL, or null when the project has none.",

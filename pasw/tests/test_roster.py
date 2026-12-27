@@ -57,7 +57,7 @@ HUMAN = _row(
     "human",
     "owner@example.com",
     "",
-    "PAC Owner",
+    "PASW Owner",
 )
 GROKBUILD = _row(
     "owner-example.grokbuild",
@@ -242,7 +242,7 @@ class PacOwnerTests(unittest.TestCase):
             "Collaborator",
         )
         errors = _errors([collaborator, GROKBUILD])
-        self.assertTrue(any("exactly one PAC Owner" in e for e in errors))
+        self.assertTrue(any("exactly one PASW Owner" in e for e in errors))
 
     def test_two_pac_owners_fail(self) -> None:
         other = _row(
@@ -252,16 +252,16 @@ class PacOwnerTests(unittest.TestCase):
             "human",
             "other@example.com",
             "",
-            "PAC Owner",
+            "PASW Owner",
         )
         errors = _errors([HUMAN, other, GROKBUILD])
-        self.assertTrue(any("exactly one PAC Owner" in e for e in errors))
+        self.assertTrue(any("exactly one PASW Owner" in e for e in errors))
 
     def test_owner_equal_to_pid_is_not_pac_owner(self) -> None:
         bad = dict(HUMAN)
         bad["owner"] = "owner-example"
         errors = _errors([bad, GROKBUILD])
-        self.assertTrue(any("exactly one PAC Owner" in e for e in errors))
+        self.assertTrue(any("exactly one PASW Owner" in e for e in errors))
 
     def test_empty_owner_on_non_owner_human_fails(self) -> None:
         jane = _row(

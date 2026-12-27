@@ -6,7 +6,7 @@ Files in this directory are **templates and examples**. Copy one and rewrite it 
 
 The session adapter is [`../../SPEC.md#session-adapter`](../../SPEC.md#session-adapter). The PASW workspace contract is [`../SPEC.md`](../SPEC.md).
 
-The product pointer field states `participant_id` so the agent can verify its own `roster.csv` row per [`../SPEC.md`](../SPEC.md) §3.2. Include `Persona: <line>` only when that participant has a persona. Instance state is then `Personas/<line>/<participant_id>/`. Identities resolve from `roster.csv` by `participant_id` (`platform` is not a unique lookup key). The share root is the folder that contains `pac.manifest.yaml`. The projects folder is read from `pac.manifest.yaml` `projects.root` (default `Projects/`).
+The product pointer field states `participant_id` so the agent can verify its own `roster.csv` row per [`../SPEC.md`](../SPEC.md) §3.2. Include `Persona: <line>` only when that participant has a persona. Instance state is then `Personas/<line>/<participant_id>/`. Identities resolve from `roster.csv` by `participant_id` (`platform` is not a unique lookup key). The share root is the folder that contains `pasw.manifest.json`. The projects folder is read from `pasw.manifest.json` `projects.root` (default `Projects/`).
 
 `AGENTS.<Platform>.md` is optional. Rules for that file are in [`../SPEC.md`](../SPEC.md) §14.
 
@@ -23,7 +23,7 @@ Read a **platform adapter** example to connect a client to a PASW workspace, or 
 
 ## Storage bindings
 
-Read a **storage binding** example when the PAC root lives on that provider. Storage is independent of which client you connect: sharing, work identity, and provider-specific trash or OAuth notes live here.
+Read a **storage binding** example when the workspace root lives on that provider. Storage is independent of which client you connect: sharing, work identity, and provider-specific trash or OAuth notes live here.
 
 | File | Binding |
 | --- | --- |

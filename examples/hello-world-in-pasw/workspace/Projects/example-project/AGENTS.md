@@ -4,23 +4,23 @@ Project contract. This file describes **only** this project. It names no other p
 
 ## Purpose
 
-A placeholder project so a new PAC has one working folder. Replace this text with what this project is for.
+A placeholder project so a new workspace has one working folder. Replace this text with what this project is for.
 
 ## Working files
 
 | Path | Role |
 | --- | --- |
-| `project.yaml` | Title, sensitivity, optional `repo` |
+| `project.json` | Title, sensitivity, optional `repo` |
 | `AGENTS.md` | This file |
 | `MEMORY.md` | Optional project-scoped durable notes. Read after this file when present. Append-only. Distinct from persona memory. |
 | `Archive/` | Replaced project files |
 | `Reference/` | Optional third-party read-only material |
 
-`repo` in `project.yaml` is `null` when this project has no git repository. When it is an `owner/repo` slug or an `https://` URL, agents may read that repository; they still write durable user data **here**.
+`repo` in `project.json` is `null` when this project has no git repository. When it is an `owner/repo` slug or an `https://` URL, agents may read that repository; they still write durable user data **here**.
 
-`sensitivity: private` is an agent-behavior rule under whole-PAC access, not an access wall. Keep facts from a private project inside this folder.
+`sensitivity: private` is an agent-behavior rule under whole-workspace access, not an access wall. Keep facts from a private project inside this folder.
 
 ## Notes
 
 - Final outputs only. Scratch stays in the agent environment and is deleted after the run.
-- Framework files outside `projects.root`, and this `AGENTS.md`, are not edited on a routine project request without the PAC Owner’s permission.
+- Framework files outside `projects.root`, and this `AGENTS.md`, are not edited on a routine project request without the PASW Owner’s permission.

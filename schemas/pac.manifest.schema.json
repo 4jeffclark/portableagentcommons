@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://portableagentcommons.org/schema/v0.2/pac.manifest.schema.json",
+  "title": "PAC Manifest",
+  "description": "Schema for pac.manifest.json. pacVersion 0.2 is the active wire contract. kind pac is a live or unzipped PAC. kind archive is a packed archive index. units lists declared member-standard units (inline or URI-referenced).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["pacVersion", "kind", "name", "units"],
+  "properties": {
+    "pacVersion": {
+      "type": "string",
+      "const": "0.2"
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["pac", "archive"]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/unit"
+      }
+    }
+  },
+  "$defs": {
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["standard", "id", "source", "access"],
+      "properties": {
+        "standard": {
+          "type": "string",
+          "minLength": 1,
+          "description": "First-party values: persona, pasw, pabs. Additional strings identify adopted or third-party member standards."
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "enum": ["inline", "uri"]
+        },
+        "access": {
+          "type": "string",
+          "enum": ["ro", "rw"],
+          "description": "Declared unit access. Effective access is the stricter of the session mount mode, this field, and the member standard's own rule."
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Relative folder path inside the PAC when source is inline."
+        },
+        "uri": {
+          "type": "string",
+          "pattern": "^(https://|file://).+",
+          "description": "https:// or file:// URI when source is uri."
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "packPath": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "inline"
+              }
+            },
+            "required": ["source"]
+          },
+          "then": {
+            "required": ["path"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "uri"
+              }
+            },
+            "required": ["source"]
+          },
+          "then": {
+            "required": ["uri"]
+          }
+        }
+      ]
+    }
+  }
+}

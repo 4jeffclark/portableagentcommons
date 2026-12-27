@@ -9,20 +9,20 @@ Each instance folder is `Personas/<line>/<participant_id>/` and belongs exclusiv
 ## Start (when the agent has a persona)
 
 1. This file.
-2. Line: `Personas/<line>/SOUL.md` then `IDENTITY.md`.
+2. Line: `Personas/<line>/persona.manifest.json`, then `SOUL.md`, then `IDENTITY.md`.
 3. Instance state: `Personas/<line>/<participant_id>/MEMORY.md` **only in 1:1 chats and routines**, never in group rooms (not project `MEMORY.md`).
 4. `memory/` for today and yesterday (`memory/YYYY-MM-DD.md`).
 5. `REQUISITIONS.md` when this persona takes a work queue.
 
 ## Loading persona instance `MEMORY.md`
 
-- Append-only dated lessons; do not rewrite. Approximate budget ~150 lines; the PAC Owner prunes.
+- Append-only dated lessons; do not rewrite. Approximate budget ~150 lines; the PASW Owner prunes.
 - Single writer: the `participant_id` that owns that folder. Other participants do not write there.
 - Daily notes are append-only. Tag entries with the project when this persona serves several projects.
 
 ## Layout
 
-See the `example-persona/` starter line (`SOUL.md`, `IDENTITY.md`, `Archive/`, and an instance folder for `MEMORY.md` and `memory/`). Do not add `AGENTS.md` under a line or instance. Skills for a persona live in share-root `Skills/` with `metadata.scope: persona:<line>`, not under this folder.
+See the `example-persona/` starter line (`persona.manifest.json`, `SOUL.md`, `IDENTITY.md`, `Archive/`, and an instance folder for `MEMORY.md` and `memory/`). Do not add `AGENTS.md` under a line or instance. Skills for a persona live in share-root `Skills/` with `metadata.scope: persona:<line>`, not under this folder. The line folder is a Persona unit; PASW adds per-`participant_id` instance folders.
 
 An instance folder (`Personas/<line>/<participant_id>/`) holds instance state only: `MEMORY.md`, `memory/`, and optional `REQUISITIONS.md`. An instance folder is not an access-control list.
 

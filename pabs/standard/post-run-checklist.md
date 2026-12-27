@@ -28,7 +28,7 @@ Operational context: [`pabs-execution.md`](pabs-execution.md).
 
 | # | Check | Source |
 | --- | --- | --- |
-| G1 | Every required gate on the playbook manifest was cleared | `<playbook-id>.pabs.yaml` `gates:` |
+| G1 | Every required gate on the playbook manifest was cleared | `<playbook-id>.pabs.json` `gates:` |
 | G2 | Minimum evidence recorded for each cleared gate (see [`pabs-authoring.md`](pabs-authoring.md#gates-and-evidence)) | Workflow or skill that clears the gate |
 | G3 | Conditional gates (`when:`) skipped or cleared per resolved inputs | Playbook manifest |
 
@@ -58,7 +58,7 @@ Operational context: [`pabs-execution.md`](pabs-execution.md).
 
 | # | Check | Source |
 | --- | --- | --- |
-| D1 | Writes under `{userDatastore}` conform to layout contract when `pack.pabs.yaml` references one | `contracts/user-datastore-layout.md` or pack equivalent |
+| D1 | Writes under `{userDatastore}` conform to layout contract when `pack.pabs.json` references one | `contracts/user-datastore-layout.md` or pack equivalent |
 | D2 | Mismatches between contract paths and on-disk layout documented in the report | [`pabs-execution.md`](pabs-execution.md) |
 | D3 | Pack-defined datastore quality checks in the output or layout contract are attested; invalid data is not silently passed | Pack contracts |
 

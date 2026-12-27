@@ -11,5 +11,5 @@ Produces a simple greeting report for a named recipient. Report assembly is agen
 
 ## About
 
-- **Version:** 1.0.0 (see [`pack.pabs.yaml`](pack.pabs.yaml))
+- **Version:** 1.0.0 (see [`pack.pabs.json`](pack.pabs.json))
 - **License:** Apache-2.0

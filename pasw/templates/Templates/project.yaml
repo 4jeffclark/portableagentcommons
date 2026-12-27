@@ -1,4 +1,0 @@
-# Copy into a new <projects.root>/<id>/ folder. Validate against pasw/schemas/project.schema.json
-title: New Project
-sensitivity: standard
-repo: null

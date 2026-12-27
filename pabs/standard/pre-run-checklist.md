@@ -43,9 +43,9 @@ When the user asks for **latest** or does not specify a `ref`, fetch from remote
 | P0 | Distribution repo identified (`distributionUrl` or local path) | Run request, pack `README.md`, or user |
 | P1 | When not pinned: remote fetched and local copy updated to latest default branch (or user-specified branch) before manifest reads | Git or platform sync |
 | P2 | When pinned: local distribution ref matches the pin | Run request |
-| P3 | `pack.pabs.yaml` `version` field read and recorded for this run (must match attestation) | `{packId}.pabs/pack.pabs.yaml` |
-| P4 | Attested **Pack version** equals the `version` field in `pack.pabs.yaml` on disk after refresh — not a prior session value or README alone | Pack manifest |
-| P5 | Target playbook id listed in `pack.pabs.yaml` `playbooks:` | Pack manifest |
+| P3 | `pack.pabs.json` `version` field read and recorded for this run (must match attestation) | `{packId}.pabs/pack.pabs.json` |
+| P4 | Attested **Pack version** equals the `version` field in `pack.pabs.json` on disk after refresh — not a prior session value or README alone | Pack manifest |
+| P5 | Target playbook id listed in `pack.pabs.json` `playbooks:` | Pack manifest |
 | P6 | Execution mode: distribution copy treated as read-only; no pack edits or git writes to the distribution remote from the execution workspace | [`pabs-execution.md`](pabs-execution.md#distribution-repo-boundary-execution-copy) |
 
 ### Optional pack workflow
@@ -76,7 +76,7 @@ Record in the run summary before reading manifests or binding `{userDatastore}`:
 Pre-run refresh: <passed | skipped-pinned | failed | not-applicable>
 Workbench ref: <commit, tag, or URL@ref>
 Distribution ref: <commit or tag>
-Pack version: <from pack.pabs.yaml>
+Pack version: <from pack.pabs.json>
 Execution closure mode: <default | continuity | revision | regression>
 Closure exceptions: <none | list of named paths or run ids authorized for read>
 Failed items: <ids or "none">

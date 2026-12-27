@@ -1,6 +1,6 @@
 # AGENTS.GrokWeb.md
 
-Optional platform adapter. Standing rules live in root `AGENTS.md`. This file holds PAC-level tool and connector constraints only. It names no `participant_id`.
+Optional platform adapter. Standing rules live in root `AGENTS.md`. This file holds workspace-level tool and connector constraints only. It names no `participant_id`.
 
 ## Limits
 

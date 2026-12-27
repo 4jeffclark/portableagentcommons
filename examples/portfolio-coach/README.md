@@ -2,7 +2,7 @@
 
 Published **PABS pack** for PortfolioCoach.
 
-**Status:** The tables below are the **pack catalog**. Playbook manifests and overlays align to this document as of pack `version` **4.1.0** (`portfolio-coach.pabs/pack.pabs.yaml`).
+**Status:** The tables below are the **pack catalog**. Playbook manifests and overlays align to this document as of pack `version` **4.1.0** (`portfolio-coach.pabs/pack.pabs.json`).
 
 ### Conventions
 
@@ -13,7 +13,7 @@ Published **PABS pack** for PortfolioCoach.
 | **Overlay** | Layer-2 augmentation; `—` = core run only. Multiple overlays may compose on one run |
 | **Knowledge domains** | Documentation grouping only — not in manifests or schema |
 
-Pack entry: [`portfolio-coach.pabs/pack.pabs.yaml`](portfolio-coach.pabs/pack.pabs.yaml).
+Pack entry: [`portfolio-coach.pabs/pack.pabs.json`](portfolio-coach.pabs/pack.pabs.json).
 
 ### Quickstart (demo datastore)
 

@@ -1,6 +1,6 @@
 # USER.md
 
-PAC Owner profile for this PAC. Applies PAC-wide. The PAC Owner approves every change. Approximate budget: 4,000 characters.
+PASW Owner profile for this workspace. Applies workspace-wide. The PASW Owner approves every change. Approximate budget: 4,000 characters.
 
 Collaborating humans on `roster.csv` do not get separate profile files.
 

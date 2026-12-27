@@ -125,7 +125,8 @@ def validate_participant_id_row(
     return errors
 
 
-PAC_OWNER_ROLE = "PAC Owner"
+PASW_OWNER_ROLE = "PASW Owner"
+PAC_OWNER_ROLE = PASW_OWNER_ROLE
 
 
 def validate_agent_multiplicity(
@@ -202,7 +203,7 @@ def validate_pac_owner_rows(
             if typ != HUMAN_TYPE or role != PAC_OWNER_ROLE:
                 errors.append(
                     f"{label}: line {i}: empty owner is only allowed on the "
-                    f"PAC Owner row (type {HUMAN_TYPE}, role {PAC_OWNER_ROLE!r})"
+                    f"PASW Owner row (type {HUMAN_TYPE}, role {PAC_OWNER_ROLE!r})"
                 )
         elif owner not in id_set:
             errors.append(
@@ -219,13 +220,13 @@ def validate_pac_owner_rows(
                 )
     if len(pac_owners) == 0:
         errors.append(
-            f"{label}: need exactly one PAC Owner row "
+            f"{label}: need exactly one PASW Owner row "
             f"(type {HUMAN_TYPE}, empty owner, role {PAC_OWNER_ROLE!r})"
         )
     elif len(pac_owners) > 1:
         lines = ", ".join(str(line) for line, _pid in pac_owners)
         errors.append(
-            f"{label}: need exactly one PAC Owner row; found {len(pac_owners)} "
+            f"{label}: need exactly one PASW Owner row; found {len(pac_owners)} "
             f"(lines {lines})"
         )
     return errors

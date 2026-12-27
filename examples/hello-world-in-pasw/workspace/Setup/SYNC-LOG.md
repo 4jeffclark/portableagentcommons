@@ -10,10 +10,10 @@ Line format:
 - <YYYY-MM-DD> | <platform> | <skill> | <version> | <sha256 (folder)> | <who>
 ```
 
-## Published to example-workspace.pac
+## Published to example-workspace.pasw
 
-- 2026-01-01 | example-bot | hello-world | 1.0.0 | a7d902ada4bd323d148bbf3bfb9ec02148ea4bf764c0a2d5d305212ad50fde8f | owner-example.example-bot
+- 2026-01-01 | example-bot | hello-world | 1.0.0 | 2d6a89aedcdf8803836dae214183f928df44061805f7bededd3d31ee424cc396 | owner-example.example-bot
 
 ## Syncs
 
-- 2026-01-01 | example-bot | hello-world | 1.0.0 | a7d902ada4bd323d148bbf3bfb9ec02148ea4bf764c0a2d5d305212ad50fde8f | owner-example.example-bot
+- 2026-01-01 | example-bot | hello-world | 1.0.0 | 2d6a89aedcdf8803836dae214183f928df44061805f7bededd3d31ee424cc396 | owner-example.example-bot

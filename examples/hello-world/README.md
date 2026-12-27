@@ -6,7 +6,7 @@ Minimal PABS pack: a capability stack that produces a greeting report for a name
 
 | Pack | Entry |
 | --- | --- |
-| [hello-world.pabs/](hello-world.pabs/) | [`pack.pabs.yaml`](hello-world.pabs/pack.pabs.yaml) |
+| [hello-world.pabs/](hello-world.pabs/) | [`pack.pabs.json`](hello-world.pabs/pack.pabs.json) |
 
 ## Try it
 
@@ -34,6 +34,6 @@ Validate manifests after changes:
 ```bash
 pip install -r ../../pabs/standard/requirements.txt
 python ../../pabs/standard/validate-manifests.py \
-  hello-world.pabs/pack.pabs.yaml \
-  hello-world.pabs/layer3-playbooks/hello-world/hello-world.pabs.yaml
+  hello-world.pabs/pack.pabs.json \
+  hello-world.pabs/layer3-playbooks/hello-world/hello-world.pabs.json
 ```

@@ -4,8 +4,8 @@
 Default (no args): validate the starter kit under pasw/templates, plus
 repo-level checks (archive index, hello-world folder hashes, kit-example drift).
 
-With a workspace root argument: validate that PASW instance (manifest, roster,
-project descriptors, configurable projects.root, persona instance folders).
+With a workspace root argument: validate that PASW instance (pasw.manifest.json,
+roster, project descriptors, configurable projects.root, persona instance folders).
 """
 from __future__ import annotations
 
@@ -27,16 +27,18 @@ COMMONS_ROOT = PASW_DIR.parent
 TEMPLATES = PASW_DIR / "templates"
 SCHEMAS = PASW_DIR / "schemas"
 
-PACK_SCHEMA = SCHEMAS / "pac.manifest.schema.json"
+PASW_SCHEMA = SCHEMAS / "pasw.manifest.schema.json"
 PROJECT_SCHEMA = SCHEMAS / "project.schema.json"
 ROSTER_SCHEMA = SCHEMAS / "roster.schema.json"
+MANIFEST_NAME = "pasw.manifest.json"
+PROJECT_NAME = "project.json"
 
 DEFAULT_PROJECTS_ROOT = "Projects"
 
 REQUIRED_ROOT_FILES = [
     "AGENTS.md",
     "USER.md",
-    "pac.manifest.yaml",
+    "pasw.manifest.json",
     "roster.csv",
 ]
 REQUIRED_ROOT_DIRS = ["Archive", "Skills"]
@@ -46,7 +48,7 @@ FORBIDDEN_INSTANCE_NAMES = {"BINDING.md", "USER.md", "AGENTS.md"}
 
 REQUIRED_TEMPLATE_FILES = [
     TEMPLATES / "README.md",
-    TEMPLATES / "pac.manifest.yaml",
+    TEMPLATES / "pasw.manifest.json",
     TEMPLATES / "roster.csv",
     TEMPLATES / "AGENTS.md",
     TEMPLATES / "USER.md",
@@ -60,11 +62,12 @@ REQUIRED_TEMPLATE_FILES = [
     TEMPLATES / "Skills" / "project-startup-rescan" / "SKILL.md",
     TEMPLATES / "Skills" / "project-startup-rescan" / "references" / "platform-grokbuild.md",
     TEMPLATES / "Skills" / "project-startup-rescan" / "references" / "platform-example-bot.md",
-    TEMPLATES / "Projects" / "example-project" / "project.yaml",
+    TEMPLATES / "Projects" / "example-project" / "project.json",
     TEMPLATES / "Projects" / "example-project" / "AGENTS.md",
     TEMPLATES / "Projects" / "example-project" / "MEMORY.md",
     TEMPLATES / "Projects" / "example-project" / "Archive" / ".gitkeep",
     TEMPLATES / "Personas" / "AGENTS.md",
+    TEMPLATES / "Personas" / "example-persona" / "persona.manifest.json",
     TEMPLATES / "Personas" / "example-persona" / "SOUL.md",
     TEMPLATES / "Personas" / "example-persona" / "IDENTITY.md",
     TEMPLATES / "Personas" / "example-persona" / "Archive" / ".gitkeep",
@@ -76,7 +79,7 @@ REQUIRED_TEMPLATE_FILES = [
     / "owner-example.example-bot"
     / "memory"
     / "2026-01-01.md",
-    TEMPLATES / "Templates" / "project.yaml",
+    TEMPLATES / "Templates" / "project.json",
     TEMPLATES / "Setup" / "SETUP.platform.template.md",
     TEMPLATES / "Setup" / "SETUP.example-bot.md",
     TEMPLATES / "Setup" / "SETUP.GrokBuild.md",
@@ -164,8 +167,6 @@ HELLO_WORLD_SYNC_LOG = (
     / "Setup"
     / "SYNC-LOG.md"
 )
-ARCHIVE_INDEX = COMMONS_ROOT / "examples" / "example-archive" / "pac.manifest.yaml"
-
 EXAMPLE_WORKSPACES = [
     COMMONS_ROOT / "examples" / "example-workspace",
     COMMONS_ROOT / "examples" / "example-archive" / "example-workspace.pasw",
@@ -204,6 +205,13 @@ def _load_yaml(path: Path, yaml):
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         raise ValueError(f"{path}: YAML root must be a mapping")
+    return data
+
+
+def _load_json_object(path: Path) -> dict:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError(f"{path}: JSON root must be an object")
     return data
 
 
@@ -253,9 +261,7 @@ def projects_root_from_manifest(manifest: dict) -> str:
 def validate_json_file(path: Path, validator, label: str) -> list[str]:
     errors: list[str] = []
     try:
-        import yaml  # type: ignore
-
-        data = _load_yaml(path, yaml)
+        data = _load_json_object(path)
     except Exception as exc:  # noqa: BLE001
         return [f"{label}: {exc}"]
     for error in sorted(validator.iter_errors(data), key=lambda e: list(e.path)):
@@ -330,6 +336,32 @@ def validate_persona_agents_md(workspace: Path) -> list[str]:
     return errors
 
 
+def _load_persona_validator():
+    import importlib.util
+
+    path = COMMONS_ROOT / "persona" / "scripts" / "validate-persona.py"
+    spec = importlib.util.spec_from_file_location("validate_persona", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def validate_hosted_persona_units(workspace: Path) -> list[str]:
+    """Each Personas/<line>/ folder is a Persona unit plus PASW instance overlay."""
+    errors: list[str] = []
+    personas = workspace / "Personas"
+    if not personas.is_dir():
+        return errors
+    persona_mod = _load_persona_validator()
+    for line_dir in sorted(p for p in personas.iterdir() if p.is_dir()):
+        if line_dir.name in SKIP_DIRS:
+            continue
+        errors.extend(persona_mod.validate_persona_dir(line_dir))
+    return errors
+
+
 def _roster_participant_ids(workspace: Path) -> set[str]:
     import csv
 
@@ -363,7 +395,7 @@ def validate_persona_instance_state(workspace: Path) -> list[str]:
         if skills.exists():
             errors.append(f"{skills}: Skills/ is forbidden under a persona line")
         for child in sorted(p for p in line_dir.iterdir() if p.is_dir()):
-            if child.name == "Archive":
+            if child.name in {"Archive", "memory"}:
                 continue
             if child.name not in ids:
                 errors.append(
@@ -431,7 +463,7 @@ def validate_forbidden_names(workspace: Path) -> list[str]:
 
 
 def _is_project_dir(path: Path) -> bool:
-    return (path / "AGENTS.md").is_file() or (path / "project.yaml").is_file()
+    return (path / "AGENTS.md").is_file() or (path / PROJECT_NAME).is_file()
 
 
 def validate_project_skeleton(
@@ -459,9 +491,9 @@ def validate_project_skeleton(
                     errors.append(f"{child}: project folder missing AGENTS.md")
                 if not (child / "Archive").is_dir():
                     errors.append(f"{child}: project folder missing Archive/")
-                descriptor = child / "project.yaml"
+                descriptor = child / PROJECT_NAME
                 if not descriptor.is_file():
-                    errors.append(f"{child}: project folder missing project.yaml")
+                    errors.append(f"{child}: project folder missing {PROJECT_NAME}")
                 else:
                     errors.extend(
                         validate_json_file(
@@ -552,8 +584,8 @@ def validate_access_declaration(manifest_path: Path, manifest: dict) -> list[str
     if not isinstance(access, dict):
         errors.append(f"{manifest_path}: access must be a mapping")
         return errors
-    if access.get("scope") != "whole-pac":
-        errors.append(f"{manifest_path}: access.scope must be whole-pac")
+    if access.get("scope") != "whole-workspace":
+        errors.append(f"{manifest_path}: access.scope must be whole-workspace")
     if access.get("roster") != "roster.csv":
         errors.append(f"{manifest_path}: access.roster must be roster.csv")
     return errors
@@ -568,7 +600,7 @@ def validate_roster_platforms(workspace: Path, manifest: dict) -> list[str]:
     elif isinstance(platforms, list) and all(isinstance(p, str) for p in platforms):
         allowed = {p.strip() for p in platforms}
     else:
-        errors.append(f"{workspace / 'pac.manifest.yaml'}: platforms must be a list of ids")
+        errors.append(f"{workspace / MANIFEST_NAME}: platforms must be a list of ids")
         return errors
     for i, row in enumerate(_roster_rows(workspace), start=2):
         typ = (row.get("type") or "").strip()
@@ -583,7 +615,7 @@ def validate_roster_platforms(workspace: Path, manifest: dict) -> list[str]:
         if typ != HUMAN_TYPE and allowed is not None and platform not in allowed:
             errors.append(
                 f"{workspace / 'roster.csv'}: line {i}: platform {platform!r} "
-                "is not listed in pac.manifest.yaml platforms"
+                f"is not listed in {MANIFEST_NAME} platforms"
             )
     return errors
 
@@ -618,25 +650,25 @@ def validate_workspace(
     kit_mode: bool,
 ) -> list[str]:
     errors: list[str] = []
-    pack_schema = json.loads(PACK_SCHEMA.read_text(encoding="utf-8"))
+    pasw_schema = json.loads(PASW_SCHEMA.read_text(encoding="utf-8"))
     project_schema = json.loads(PROJECT_SCHEMA.read_text(encoding="utf-8"))
-    Draft202012Validator.check_schema(pack_schema)
+    Draft202012Validator.check_schema(pasw_schema)
     Draft202012Validator.check_schema(project_schema)
-    pack_validator = Draft202012Validator(pack_schema)
+    pasw_validator = Draft202012Validator(pasw_schema)
     project_validator = Draft202012Validator(project_schema)
 
     errors.extend(validate_required_root_structure(workspace))
     errors.extend(validate_forbidden_names(workspace))
 
-    manifest_path = workspace / "pac.manifest.yaml"
+    manifest_path = workspace / MANIFEST_NAME
     if not manifest_path.is_file():
-        return errors + [f"{manifest_path}: missing pac.manifest.yaml"]
+        return errors + [f"{manifest_path}: missing {MANIFEST_NAME}"]
 
     errors.extend(
-        validate_json_file(manifest_path, pack_validator, str(manifest_path))
+        validate_json_file(manifest_path, pasw_validator, str(manifest_path))
     )
     try:
-        manifest = _load_yaml(manifest_path, yaml)
+        manifest = _load_json_object(manifest_path)
     except Exception as exc:  # noqa: BLE001
         errors.append(f"{manifest_path}: {exc}")
         return errors
@@ -653,13 +685,15 @@ def validate_workspace(
         validate_roster_file(roster_path, min_rows=2 if kit_mode else 1)
     )
     errors.extend(validate_persona_agents_md(workspace))
+    errors.extend(validate_hosted_persona_units(workspace))
     errors.extend(validate_persona_instance_state(workspace))
     errors.extend(validate_skill_frontmatter(workspace, yaml))
     errors.extend(validate_root_agents_md(workspace))
     errors.extend(validate_sync_log_owner(workspace))
+    errors.extend(validate_leftover_yaml_manifests(workspace))
 
     if kit_mode:
-        template_project = workspace / "Templates" / "project.yaml"
+        template_project = workspace / "Templates" / PROJECT_NAME
         if template_project.is_file():
             errors.extend(
                 validate_json_file(
@@ -808,35 +842,19 @@ def validate_kit_example_drift() -> list[str]:
     return errors
 
 
-def validate_archive_index(yaml, Draft202012Validator) -> list[str]:
+def validate_leftover_yaml_manifests(workspace: Path) -> list[str]:
     errors: list[str] = []
-    if not ARCHIVE_INDEX.is_file():
-        return [f"missing archive index: {ARCHIVE_INDEX}"]
-    pack_schema = json.loads(PACK_SCHEMA.read_text(encoding="utf-8"))
-    Draft202012Validator.check_schema(pack_schema)
-    pack_validator = Draft202012Validator(pack_schema)
-    errors.extend(
-        validate_json_file(ARCHIVE_INDEX, pack_validator, str(ARCHIVE_INDEX))
-    )
-    try:
-        manifest = _load_yaml(ARCHIVE_INDEX, yaml)
-    except Exception as exc:  # noqa: BLE001
-        return errors + [f"{ARCHIVE_INDEX}: {exc}"]
-    if manifest.get("kind") != "archive":
-        errors.append(f"{ARCHIVE_INDEX}: kind must be archive")
-    archive_root = ARCHIVE_INDEX.parent
-    instances = manifest.get("instances") or {}
-    if isinstance(instances, dict):
-        for group in ("pabs", "pasw"):
-            names = instances.get(group) or []
-            if not isinstance(names, list):
-                continue
-            for name in names:
-                path = archive_root / str(name)
-                if not path.exists():
-                    errors.append(
-                        f"{ARCHIVE_INDEX}: instances.{group} missing on disk: {name}"
-                    )
+    leftovers = [
+        workspace / "pac.manifest.yaml",
+        workspace / "pasw.manifest.yaml",
+    ]
+    for path in leftovers:
+        if path.is_file():
+            errors.append(f"{path}: leftover YAML manifest; use {MANIFEST_NAME}")
+    for path in workspace.rglob("project.yaml"):
+        if any(part in SKIP_DIRS for part in path.parts):
+            continue
+        errors.append(f"{path}: leftover YAML project descriptor; use {PROJECT_NAME}")
     return errors
 
 
@@ -894,7 +912,7 @@ def main(argv: list[str] | None = None) -> int:
         nargs="?",
         default=None,
         help=(
-            "PASW workspace root (pac.manifest.yaml, roster.csv, project trees). "
+            "PASW workspace root (pasw.manifest.json, roster.csv, project trees). "
             "Omit to validate the starter kit under pasw/templates."
         ),
     )
@@ -913,7 +931,6 @@ def main(argv: list[str] | None = None) -> int:
         errors.extend(validate_required_files())
         errors.extend(validate_roster_schema_file(Draft202012Validator))
         errors.extend(validate_leakage())
-        errors.extend(validate_archive_index(yaml, Draft202012Validator))
         errors.extend(validate_hello_world_pabs_copies())
         errors.extend(validate_hello_world_sync_log_hash())
         errors.extend(validate_kit_example_drift())
@@ -933,7 +950,7 @@ def main(argv: list[str] | None = None) -> int:
     if kit_mode:
         print(
             "OK: PASW templates, schemas, roster, required files, leakage, "
-            "archive index, hello-world hashes, kit-example drift, and links"
+            "hello-world hashes, kit-example drift, and links"
         )
     else:
         print(f"OK: PASW workspace {workspace}")

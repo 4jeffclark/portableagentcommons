@@ -16,8 +16,8 @@ Pack `README.md` is lightweight user documentation. It is not authoritative for 
 | 2 | This file | Operational steps — refresh, bind, execute, verify; [threat model](#threat-model) |
 | 3 | [`pre-run-checklist.md`](pre-run-checklist.md) | Pre-run refresh verification — workbench and pack updates before execution |
 | 4 | Distribution repo `README.md` | Pack index (optional human context) |
-| 5 | `{packId}.pabs/pack.pabs.yaml` | Bind pack inputs; discover playbooks |
-| 6 | `layer3-playbooks/<id>/<id>.pabs.yaml` | Resolve playbook inputs, composition, gates, outputs |
+| 5 | `{packId}.pabs/pack.pabs.json` | Bind pack inputs; discover playbooks |
+| 6 | `layer3-playbooks/<id>/<id>.pabs.json` | Resolve playbook inputs, composition, gates, outputs |
 | 7 | Manifest-referenced artifacts only | Workflows, skills, overlays, contracts |
 
 Do not crawl the full pack tree. Do not treat workbench documentation as an execution target unless explicitly directed — use a **distribution repo** (in this repository: [`../../examples/`](../../examples/)).
@@ -92,7 +92,7 @@ The standard defines pack **shape**, not how an engine obtains a pack. Use this 
 | `distributionUrl` | Git or HTTP URL of the distribution repo |
 | `ref` | Commit, tag, or branch to pin (recommended for reproducibility) |
 | `packInstance` | Path to `{packId}.pabs/` inside the repo |
-| `playbookId` | Playbook `id` from `pack.pabs.yaml` `playbooks:` |
+| `playbookId` | Playbook `id` from `pack.pabs.json` `playbooks:` |
 
 Example intent: *Run `hello-world` from `hello-world` at ref `v1.0.0`, pack instance `hello-world.pabs/`, user datastore `UserData/alice`.*
 
@@ -117,7 +117,7 @@ Before reading pack manifests or binding `{userDatastore}` for **execution**, re
 | **Latest** or no `ref` | Fetch remote and update local copy before manifest reads |
 | Discovery-only (no execution handoff) | Pack refresh optional; workbench refresh recommended when using a local clone |
 
-Record resolved refs and `pack.pabs.yaml` `version` in [pre-run attestation](pre-run-checklist.md#attestation).
+Record resolved refs and `pack.pabs.json` `version` in [pre-run attestation](pre-run-checklist.md#attestation).
 
 Packs may add optional `layer0-workflows/pack-sync.md` for repo-specific sync steps (private remotes, multi-repo skills). Complete it when referenced from the pack or playbook manifest, after generic refresh above.
 
@@ -233,7 +233,7 @@ Given a pack instance address and resolved playbook:
 
 1. **Refresh** — update workbench standard and distribution pack to latest (unless pinned); complete the [pre-run checklist](pre-run-checklist.md).
 2. **Provision** — obtain the distribution repo when no suitable local copy exists (see [Pack provisioning](#pack-provisioning-recommended)).
-3. **Read manifests** — `pack.pabs.yaml` → `<playbook-id>.pabs.yaml` → referenced artifacts only.
+3. **Read manifests** — `pack.pabs.json` → `<playbook-id>.pabs.json` → referenced artifacts only.
 4. **Bind and declare closure** — set `{userDatastore}`; set or select ephemeral `{agentWorkspace}` (see above); declare execution closure mode and complete closure attestation per [pre-run checklist](pre-run-checklist.md#execution-closure).
 5. **Resolve inputs** — run required layer 0 workflows (typically `input-discovery`). Apply manifest `default` values and playbook `defaultResolution` policies when the user did not specify a value (see [`pabs-authoring.md`](pabs-authoring.md#default-resolution-policies)).
 6. **Clear gates** — complete workflows and skills; record minimum evidence per gate (see [`pabs-authoring.md`](pabs-authoring.md#gates-and-evidence)).
@@ -323,7 +323,7 @@ A buggy or malicious pack can attempt to **read, modify, or exfiltrate** anythin
 - `{userDatastore}` (PASW: `<projects.root>/<project>/`) and any other filesystem the host exposes
 - `{agentWorkspace}` and pack-bundled scripts invoked with those paths
 - External connectors, web fetches, and outbound messages the agent is authorized to use
-- On a PASW root (`access.scope: whole-pac`): other projects, persona files, `USER.md`, and the rest of the share
+- On a PASW root (`access.scope: whole-workspace`): other projects, persona files, `USER.md`, and the rest of the share
 
 Prompt injection in untrusted datastore files, prior reports, or external `skillRef` targets (`git`, `registry`, `url`) can steer the same tools. Reach is the agent's, not the pack's declared `layoutContract`.
 
@@ -358,4 +358,4 @@ PASW `roster.csv` and provider sharing decide **who** may open the workspace. Th
 
 ## Version
 
-PABS execution guide **document revision** v0.3. Pairs with PABS authoring standard v0.2. Manifest `pabsVersion: "0.1"` remains the wire schema version.
+PABS execution guide **document revision** v0.3. Pairs with PABS authoring standard v0.2. Manifest `pabsVersion: "0.2"` remains the wire schema version.

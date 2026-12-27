@@ -1,0 +1,16 @@
+{
+  "paswVersion": "0.2",
+  "kind": "pasw-workspace",
+  "name": "Example PASW workspace",
+  "projects": {
+    "root": "Projects"
+  },
+  "access": {
+    "roster": "roster.csv",
+    "scope": "whole-workspace"
+  },
+  "platforms": [
+    "example-bot",
+    "grokbuild"
+  ]
+}

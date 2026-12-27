@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://portableagentcommons.org/schema/v0.1/pack.manifest.schema.json",
+  "$id": "https://portableagentcommons.org/schema/v0.2/pack.manifest.schema.json",
   "title": "PABS Pack Manifest",
-  "description": "Schema for pack.pabs.yaml. On-disk format is YAML; parse to JSON before validation.",
+  "description": "Schema for pack.pabs.json. On-disk format is JSON. pabsVersion 0.2 is the active wire contract.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -17,7 +17,7 @@
   "properties": {
     "pabsVersion": {
       "type": "string",
-      "const": "0.1"
+      "const": "0.2"
     },
     "kind": {
       "type": "string",

@@ -6,16 +6,16 @@ PASW is a shared, plain-file workspace on storage collaborators already control 
 
 PASW is the Portable Agent Commons member standard for that workspace. Extension: `.pasw`.
 
-A PASW instance is a **shared storage root**. Access is granted with the storage provider’s native sharing or ACL. Who may use the PAC is `roster.csv` at that root (`pac.manifest.yaml` `access.scope: whole-pac`, `access.roster: roster.csv`): everyone on the roster is entitled to all projects in that PAC. Compartmentalize by making additional PAC workspaces.
+A PASW instance is a **shared storage root**. Access is granted with the storage provider’s native sharing or ACL. Who may use the workspace is `roster.csv` at that root (`pasw.manifest.json` `access.scope: whole-workspace`, `access.roster: roster.csv`): everyone on the roster is entitled to all projects in that workspace. Compartmentalize by making additional PASW workspaces.
 
-A PAC can be one person's workspace or a project/team share. Collaborating humans join on `roster.csv` and each can bring agents from the platforms they already use. Private persona or project PACs stay unmounted from that share.
+A workspace can be one person's or a project/team share. Collaborating humans join on `roster.csv` and each can bring agents from the platforms they already use. Private persona or project PACs stay unmounted from that share.
 
 | Document | Contents |
 | --- | --- |
-| [`SPEC.md`](SPEC.md) | Normative **PASW** specification v0.1 (RFC 2119): roster and access, PAC Owner, start order, precedence, layout, personas, Skills library, configurable `projects.root`, shared work patterns including irreversible-action approval and PAC sovereignty |
-| [`templates/`](templates/) | Copy-ready starter kit to bootstrap a new PAC |
+| [`SPEC.md`](SPEC.md) | Normative **PASW** specification v0.2 (RFC 2119): roster and access, PASW Owner, start order, precedence, layout, personas, Skills library, configurable `projects.root`, shared work patterns including irreversible-action approval and PAC sovereignty |
+| [`templates/`](templates/) | Copy-ready starter kit to bootstrap a new workspace |
 | [Filled example](../examples/example-workspace/) | Openable PASW workspace instance |
-| [`schemas/`](schemas/) | JSON Schema for `pac.manifest.yaml`, `project.yaml`, and `roster.csv` |
+| [`schemas/`](schemas/) | JSON Schema for `pasw.manifest.json`, `project.json`, and `roster.csv` |
 | [`adapters/`](adapters/) | Adapter templates and examples: user-authored prompt/configuration entry points |
 | [`scripts/validate-pasw.py`](scripts/validate-pasw.py) | Validate templates, schemas, roster grammar, leakage, hashes, kit-example drift, and links; optional workspace root argument |
 | [`../SPEC.md`](../SPEC.md) | PAC specification: architecture, session rules, and named artifacts |
@@ -24,9 +24,9 @@ A PAC can be one person's workspace or a project/team share. Collaborating human
 ## Bootstrap a new workspace
 
 1. Copy [`templates/`](templates/) to a new shared storage root.
-2. Fill `pac.manifest.yaml` (`name`, and `projects.root` if the projects folder is not `Projects/`) and `roster.csv` (PAC Owner, collaborating humans, and each human's agents, keyed by `participant_id`). Optional `platforms` lists platform ids used on this PAC.
+2. Fill `pasw.manifest.json` (`name`, and `projects.root` if the projects folder is not `Projects/`) and `roster.csv` (PASW Owner, collaborating humans, and each human's agents, keyed by `participant_id`). Optional `platforms` lists platform ids used on this workspace.
 3. Name the skill sync owner in `Setup/SYNC-LOG.md` by `participant_id`.
-4. Onboard each platform with `Setup/SETUP.<Platform>.md`, resolving identities from `roster.csv` by `participant_id` and the share root from `pac.manifest.yaml`. Author each agent's adapter from a template under [`adapters/`](adapters/).
+4. Onboard each platform with `Setup/SETUP.<Platform>.md`, resolving identities from `roster.csv` by `participant_id` and the share root from `pasw.manifest.json`. Author each agent's adapter from a template under [`adapters/`](adapters/).
 5. Validate this tree from the repository root:
 
 ```bash

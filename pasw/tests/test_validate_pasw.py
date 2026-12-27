@@ -27,7 +27,7 @@ _SPEC.loader.exec_module(validate_pasw)
 INSTANCE = (
     TEMPLATES / "Personas" / "example-persona" / "owner-example.example-bot"
 )
-PACK_SCHEMA = SCHEMAS / "pac.manifest.schema.json"
+PASW_SCHEMA = SCHEMAS / "pasw.manifest.schema.json"
 PROJECT_SCHEMA = SCHEMAS / "project.schema.json"
 
 
@@ -111,10 +111,10 @@ class WorkspaceInstanceStateTests(unittest.TestCase):
 class SchemaSlimTests(unittest.TestCase):
     def test_manifest_rejects_personas_property(self) -> None:
         yaml, Draft202012Validator = _deps()
-        schema = json.loads(PACK_SCHEMA.read_text(encoding="utf-8"))
+        schema = json.loads(PASW_SCHEMA.read_text(encoding="utf-8"))
         validator = Draft202012Validator(schema)
-        manifest = yaml.safe_load(
-            (TEMPLATES / "pac.manifest.yaml").read_text(encoding="utf-8")
+        manifest = json.loads(
+            (TEMPLATES / "pasw.manifest.json").read_text(encoding="utf-8")
         )
         manifest["personas"] = {"lines": []}
         messages = [error.message for error in validator.iter_errors(manifest)]
@@ -127,8 +127,8 @@ class SchemaSlimTests(unittest.TestCase):
         yaml, Draft202012Validator = _deps()
         schema = json.loads(PROJECT_SCHEMA.read_text(encoding="utf-8"))
         validator = Draft202012Validator(schema)
-        project = yaml.safe_load(
-            (TEMPLATES / "Projects" / "example-project" / "project.yaml").read_text(
+        project = json.loads(
+            (TEMPLATES / "Projects" / "example-project" / "project.json").read_text(
                 encoding="utf-8"
             )
         )
@@ -180,8 +180,8 @@ class NegativeMustTests(unittest.TestCase):
     def test_missing_manifest(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             workspace = self._copy_kit(tmp)
-            (workspace / "pac.manifest.yaml").unlink()
-            self._assert_fails(workspace, "missing required root file pac.manifest.yaml")
+            (workspace / "pasw.manifest.json").unlink()
+            self._assert_fails(workspace, "missing required root file pasw.manifest.json")
 
     def test_missing_roster(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -192,9 +192,11 @@ class NegativeMustTests(unittest.TestCase):
     def test_missing_access_scope(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             workspace = self._copy_kit(tmp)
-            text = (workspace / "pac.manifest.yaml").read_text(encoding="utf-8")
-            text = text.replace("  scope: whole-pac\n", "")
-            (workspace / "pac.manifest.yaml").write_text(text, encoding="utf-8")
+            data = json.loads((workspace / "pasw.manifest.json").read_text(encoding="utf-8"))
+            data["access"].pop("scope", None)
+            (workspace / "pasw.manifest.json").write_text(
+                json.dumps(data, indent=2) + "\n", encoding="utf-8"
+            )
             errors = _validate_dir(workspace)
             blob = _joined(errors)
             self.assertTrue(
@@ -205,9 +207,11 @@ class NegativeMustTests(unittest.TestCase):
     def test_missing_access_roster(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             workspace = self._copy_kit(tmp)
-            text = (workspace / "pac.manifest.yaml").read_text(encoding="utf-8")
-            text = text.replace("  roster: roster.csv\n", "")
-            (workspace / "pac.manifest.yaml").write_text(text, encoding="utf-8")
+            data = json.loads((workspace / "pasw.manifest.json").read_text(encoding="utf-8"))
+            data["access"].pop("roster", None)
+            (workspace / "pasw.manifest.json").write_text(
+                json.dumps(data, indent=2) + "\n", encoding="utf-8"
+            )
             errors = _validate_dir(workspace)
             blob = _joined(errors)
             self.assertTrue(
@@ -257,15 +261,18 @@ class NegativeMustTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             workspace = self._copy_kit(tmp)
             (
-                workspace / "Projects" / "example-project" / "project.yaml"
+                workspace / "Projects" / "example-project" / "project.json"
             ).unlink()
-            self._assert_fails(workspace, "project folder missing project.yaml")
+            self._assert_fails(workspace, "project folder missing project.json")
 
     def test_project_yaml_missing_title(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             workspace = self._copy_kit(tmp)
-            path = workspace / "Projects" / "example-project" / "project.yaml"
-            path.write_text("sensitivity: standard\nrepo: null\n", encoding="utf-8")
+            path = workspace / "Projects" / "example-project" / "project.json"
+            path.write_text(
+                json.dumps({"sensitivity": "standard", "repo": None}, indent=2) + "\n",
+                encoding="utf-8",
+            )
             errors = _validate_dir(workspace)
             blob = _joined(errors)
             self.assertTrue("title" in blob, msg=blob)
@@ -411,20 +418,22 @@ class NegativeMustTests(unittest.TestCase):
     def test_agent_platform_not_in_manifest_platforms(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             workspace = self._copy_kit(tmp)
-            text = (workspace / "pac.manifest.yaml").read_text(encoding="utf-8")
-            text = text.replace("  - example-bot\n  - grokbuild\n", "  - grokbuild\n")
-            (workspace / "pac.manifest.yaml").write_text(text, encoding="utf-8")
-            self._assert_fails(workspace, "is not listed in pac.manifest.yaml platforms")
+            data = json.loads((workspace / "pasw.manifest.json").read_text(encoding="utf-8"))
+            data["platforms"] = ["grokbuild"]
+            (workspace / "pasw.manifest.json").write_text(
+                json.dumps(data, indent=2) + "\n", encoding="utf-8"
+            )
+            self._assert_fails(workspace, "is not listed in pasw.manifest.json platforms")
 
     def test_two_pac_owners_fail_workspace(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             workspace = self._copy_kit(tmp)
             roster = workspace / "roster.csv"
             extra = (
-                "other-owner,Other,Human,human,other@example.com,,PAC Owner\n"
+                "other-owner,Other,Human,human,other@example.com,,PASW Owner\n"
             )
             roster.write_text(roster.read_text(encoding="utf-8") + extra, encoding="utf-8")
-            self._assert_fails(workspace, "exactly one PAC Owner")
+            self._assert_fails(workspace, "exactly one PASW Owner")
 
     def test_sync_owner_not_on_roster(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -15,7 +15,7 @@ Load `references/platform-<your platform>.md` if present.
 
 ## Order
 
-1. Rescan the storage root (fresh listing, starting from `pac.manifest.yaml`; no remembered file ids).
+1. Rescan the storage root (fresh listing, starting from `pasw.manifest.json`; no remembered file ids).
 2. Read `AGENTS.md` at the root and follow its "How agents should start" order exactly. This skill does not restate that order or precedence.
 
 ## Then

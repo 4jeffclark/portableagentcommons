@@ -27,12 +27,12 @@ A **pack instance** (`{packId}.pabs/`) has the same shape in this repository’s
 
 ```text
 {packId}.pabs/
-  pack.pabs.yaml
+  pack.pabs.json
   README.md
   layer0-workflows/
   layer1-skills/<id>/SKILL.md
   layer2-overlays/
-  layer3-playbooks/<id>/<id>.pabs.yaml
+  layer3-playbooks/<id>/<id>.pabs.json
   contracts/
 ```
 
@@ -58,7 +58,7 @@ Pack authors work in a **separate authoring workspace** (clone or worktree), com
 | Cross-cutting | Folder | Contents |
 | --- | --- | --- |
 | Contracts | `contracts/` | Durable data, artifact, persistence, and naming rules |
-| Gates | `<playbook-id>.pabs.yaml` | Gate metadata (`id`, `description`, optional `after`, `when`) |
+| Gates | `<playbook-id>.pabs.json` | Gate metadata (`id`, `description`, optional `after`, `when`) |
 
 All overlays live under `layer2-overlays/`. Playbooks reference them from manifest `overlays:` with `when:` conditions.
 
@@ -69,7 +69,7 @@ All overlays live under `layer2-overlays/`. Playbooks reference them from manife
 Given a pack instance address and a resolved playbook, execution must:
 
 1. Refresh workbench standard and distribution pack per [`pre-run-checklist.md`](pre-run-checklist.md) before reading manifests (unless discovery-only with no execution handoff).
-2. Read `pack.pabs.yaml`, then `layer3-playbooks/<id>/<id>.pabs.yaml`, then manifest-referenced artifacts only.
+2. Read `pack.pabs.json`, then `layer3-playbooks/<id>/<id>.pabs.json`, then manifest-referenced artifacts only.
 3. Bind required pack-level inputs (`userDatastore`; `agentWorkspace` when supplied or agent-selected); declare [execution closure](pabs-execution.md#execution-closure-and-memory-planes); resolve playbook inputs before core output.
 4. Run required workflows; clear gates per playbook manifest.
 5. Execute referenced skills per each skill's `SKILL.md`.
@@ -110,37 +110,37 @@ Pack instances are consumed from **distribution repos** (`README.md` + `{packId}
 
 ## Pack manifest
 
-File: `pack.pabs.yaml` (YAML on disk)
+File: `pack.pabs.json` (JSON on disk)
 
 Machine contract: [`pack.manifest.schema.json`](pack.manifest.schema.json)
 
-```yaml
-pabsVersion: "0.1"
-kind: pack
-packId: hello-world
-name: Hello World
-version: "1.0.0"
-description: Minimal reference instance.
-license: Apache-2.0
-
-compatibility:
-  agentSkills: ">=1.0"
-
-inputs:
-  userDatastore:
-    type: datastore
-    required: true
-    description: User-controlled persistent storage
-    layoutContract: contracts/user-datastore-layout.md
-  agentWorkspace:
-    type: workspace
-    required: false
-    description: >-
-      Optional. Ephemeral temp and intermediate artifacts. Omit when the
-      execution agent chooses and cleans up its own workspace (default).
-
-playbooks:
-  - hello-world
+```json
+{
+  "pabsVersion": "0.2",
+  "kind": "pack",
+  "packId": "hello-world",
+  "name": "Hello World",
+  "version": "1.0.0",
+  "description": "Minimal reference instance.",
+  "license": "Apache-2.0",
+  "compatibility": {
+    "agentSkills": ">=1.0"
+  },
+  "inputs": {
+    "userDatastore": {
+      "type": "datastore",
+      "required": true,
+      "description": "User-controlled persistent storage",
+      "layoutContract": "contracts/user-datastore-layout.md"
+    },
+    "agentWorkspace": {
+      "type": "workspace",
+      "required": false,
+      "description": "Optional. Ephemeral temp and intermediate artifacts. Omit when the execution agent chooses and cleans up its own workspace (default)."
+    }
+  },
+  "playbooks": ["hello-world"]
+}
 ```
 
 Canonical layout is convention. Omit path roots when using the standard tree.
@@ -149,64 +149,80 @@ Canonical layout is convention. Omit path roots when using the standard tree.
 
 ## Playbook manifest
 
-File: `layer3-playbooks/<id>/<id>.pabs.yaml` (YAML on disk)
+File: `layer3-playbooks/<id>/<id>.pabs.json` (JSON on disk)
 
 The manifest filename must match the playbook `id` and parent folder name.
 
+Optional `workflowNotes` is a string or an array of strings for author notes that execution agents should follow.
+
 Machine contract: [`playbook.manifest.schema.json`](playbook.manifest.schema.json)
 
-```yaml
-pabsVersion: "0.1"
-kind: playbook
-id: hello-world
-packId: hello-world
-version: "1.0.0"
-description: Produce a greeting report for a named recipient.
-playbookReportId: HelloWorld
-
-inputs:
-  recipient:
-    type: string
-    default: World
-    description: Name to greet
-  friendly:
-    type: boolean
-    default: false
-    description: Include friendly sign-off overlay
-  banner:
-    type: boolean
-    default: false
-    description: Include welcome banner overlay
-
-requires:
-  - workflow: ../../layer0-workflows/input-discovery
-
-uses:
-  - skill: ../../layer1-skills/compose-greeting
-
-overlays:
-  - id: welcome-banner
-    path: ../../layer2-overlays/welcome-banner.md
-    kind: presentation
-    when: banner == true
-  - id: friendly-sign-off
-    path: ../../layer2-overlays/friendly-sign-off.md
-    kind: enrichment
-    when: friendly == true
-
-gates:
-  - id: inputs-resolved
-    after: input-discovery
-    description: Playbook inputs resolved or confirmed with defaults
-  - id: output-written
-    after: outputs
-    description: Primary report written per output contract
-
-outputs:
-  primary:
-    type: report
-    pathTemplate: "{userDatastore}/reports/{timestamp}-HelloWorld/Report.md"
-    contract: contracts/output-artifact-contract.md
+```json
+{
+  "pabsVersion": "0.2",
+  "kind": "playbook",
+  "id": "hello-world",
+  "packId": "hello-world",
+  "version": "1.0.0",
+  "description": "Produce a greeting report for a named recipient.",
+  "playbookReportId": "HelloWorld",
+  "inputs": {
+    "recipient": {
+      "type": "string",
+      "default": "World",
+      "description": "Name to greet"
+    },
+    "friendly": {
+      "type": "boolean",
+      "default": false,
+      "description": "Include friendly sign-off overlay"
+    },
+    "banner": {
+      "type": "boolean",
+      "default": false,
+      "description": "Include welcome banner overlay"
+    }
+  },
+  "requires": [
+    { "workflow": "../../layer0-workflows/input-discovery" }
+  ],
+  "uses": [
+    { "skill": "../../layer1-skills/compose-greeting" }
+  ],
+  "overlays": [
+    {
+      "id": "welcome-banner",
+      "path": "../../layer2-overlays/welcome-banner.md",
+      "kind": "presentation",
+      "when": "banner == true"
+    },
+    {
+      "id": "friendly-sign-off",
+      "path": "../../layer2-overlays/friendly-sign-off.md",
+      "kind": "enrichment",
+      "when": "friendly == true"
+    }
+  ],
+  "gates": [
+    {
+      "id": "inputs-resolved",
+      "after": "input-discovery",
+      "description": "Playbook inputs resolved or confirmed with defaults"
+    },
+    {
+      "id": "output-written",
+      "after": "outputs",
+      "description": "Primary report written per output contract"
+    }
+  ],
+  "outputs": {
+    "primary": {
+      "type": "report",
+      "pathTemplate": "{userDatastore}/reports/{timestamp}-HelloWorld/Report.md",
+      "contract": "contracts/output-artifact-contract.md"
+    }
+  }
+}
 ```
 
 ### Composition verbs
@@ -223,31 +239,39 @@ outputs:
 
 Local skill (default):
 
-```yaml
-uses:
-  - skill: ../../layer1-skills/normalize-broker-csv
+```json
+"uses": [
+  { "skill": "../../layer1-skills/normalize-broker-csv" }
+]
 ```
 
 External skill reference:
 
-```yaml
-uses:
-  - skillRef:
-      type: git
-      uri: https://github.com/example/agent-skills.git
-      path: finance/normalize-broker-csv
-      version: v1.2.0
+```json
+"uses": [
+  {
+    "skillRef": {
+      "type": "git",
+      "uri": "https://github.com/example/agent-skills.git",
+      "path": "finance/normalize-broker-csv",
+      "version": "v1.2.0"
+    }
+  }
+]
 ```
 
 Literal skill (small pack-local procedures):
 
-```yaml
-uses:
-  - skillLiteral:
-      name: classify-position-intent
-      description: Classify a position note as trade, investment, hedge, or cash management.
-      instructions: |
-        Read the position note and assign one primary intent.
+```json
+"uses": [
+  {
+    "skillLiteral": {
+      "name": "classify-position-intent",
+      "description": "Classify a position note as trade, investment, hedge, or cash management.",
+      "instructions": "Read the position note and assign one primary intent."
+    }
+  }
+]
 ```
 
 Extract to a full `layer1-skills/<id>/` directory when the procedure grows.
@@ -258,9 +282,10 @@ Reference types for `skillRef`: `git`, `registry`, `url`, `local`.
 
 When the user does not specify a value (especially date ranges), execution agents need a declared policy — not an invented one. Playbooks may set `defaultResolution` at the manifest root:
 
-```yaml
-defaultResolution:
-  period: fullAvailableRange
+```json
+"defaultResolution": {
+  "period": "fullAvailableRange"
+}
 ```
 
 | Policy | Meaning |
@@ -382,14 +407,14 @@ Packs may add a dedicated `contracts/execution-datastore-read-scope.md` when lay
 
 | Kind | File | Schema |
 | --- | --- | --- |
-| `pack` | `pack.pabs.yaml` | [`pack.manifest.schema.json`](pack.manifest.schema.json) |
-| `playbook` | `<playbook-id>.pabs.yaml` | [`playbook.manifest.schema.json`](playbook.manifest.schema.json) |
+| `pack` | `pack.pabs.json` | [`pack.manifest.schema.json`](pack.manifest.schema.json) |
+| `playbook` | `<playbook-id>.pabs.json` | [`playbook.manifest.schema.json`](playbook.manifest.schema.json) |
 
 Skills use agentskills.io `SKILL.md`.
 
 ### Manifest format and validation
 
-- **On-disk format:** YAML (`pack.pabs.yaml`, `<playbook-id>.pabs.yaml`).
+- **On-disk format:** YAML (`pack.pabs.json`, `<playbook-id>.pabs.json`).
 - **Schema format:** JSON Schema in this folder (industry-standard machine contract).
 - **Validation:** Parse YAML to a JSON data model, then validate against the schema.
 
@@ -398,7 +423,7 @@ pip install pyyaml jsonschema
 python standard/validate-manifests.py
 ```
 
-Validate specific files by passing paths. With no arguments, validates all manifests under repo-root `examples/` and checks layout rules (overlay paths under `layer2-overlays/`, playbook index, forbidden generic `playbook.pabs.yaml` filenames).
+Validate specific files by passing paths. With no arguments, validates all manifests under repo-root `examples/` and checks layout rules (overlay paths under `layer2-overlays/`, playbook index, forbidden generic `playbook.pabs.json` filenames).
 
 **Execution agents do not run this validator** before executing a distribution pack. Authoring and CI only, unless a run request or pack README explicitly requires it.
 
@@ -410,4 +435,4 @@ JSON may be used at tool or API boundaries later; YAML remains the canonical for
 
 PABS authoring standard **document revision** v0.2. Pairs with PABS execution guide v0.3.
 
-Pack and playbook manifests declare `pabsVersion: "0.1"` — that is the **wire schema** version (`pack.manifest.schema.json` / `playbook.manifest.schema.json`), not this document’s revision. Do not change `pabsVersion` without a matching schema change. Pack `version` is the pack’s own semver.
+Pack and playbook manifests declare `pabsVersion: "0.2"` — that is the **wire schema** version (`pack.manifest.schema.json` / `playbook.manifest.schema.json`), not this document’s revision. Do not change `pabsVersion` without a matching schema change. Pack `version` is the pack’s own semver.

@@ -6,7 +6,7 @@ Portable Agent Commons (PAC) is the namespace, discovery, and composition contra
 
 The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** in this document are to be interpreted as described in [RFC 2119](https://datatracker.ietf.org/doc/html/rfc2119).
 
-The active wire schema remains `pacVersion: "0.1"` (single-root validation). Multi-PAC mounting, URI-referenced external units, and non-PASW live PAC manifests are conceptual targets under iteration, pending a future `pacVersion: "0.2"` refactor.
+The active wire schema is `pacVersion: "0.2"`. The on-disk PAC index is `pac.manifest.json`. Field schema: [`schemas/pac.manifest.schema.json`](schemas/pac.manifest.schema.json).
 
 ## Architecture and lifecycle
 
@@ -16,6 +16,7 @@ The active wire schema remains `pacVersion: "0.1"` (single-root validation). Mul
 | --- | --- | --- |
 | **PASW** | [`pasw/SPEC.md`](pasw/SPEC.md) | Shared workspaces used by hosted agents, private agents, and humans |
 | **PABS** | [`pabs/standard/`](pabs/standard/) | Portable behavior packs (workflows, skills, overlays, playbooks, contracts) |
+| **Persona** | [`persona/SPEC.md`](persona/SPEC.md) | Portable persona definition and optional bundled memory |
 
 ### Adopted third-party standards
 
@@ -23,7 +24,7 @@ PAC composes external contracts **by reference**. It **MUST NOT** fork, duplicat
 
 Current adopted third-party standard: [Agent Skills](https://agentskills.io/specification). PABS `layer1-skills/` and PASW `Skills/<skill-name>/` use that specification as the skill format.
 
-Additional third-party standards slot in by **reference** from a member standard or an adapter.
+Additional third-party standards slot in by **reference** from a member standard or an adapter. A PAC unit **MAY** declare a `standard` string other than `persona`, `pasw`, or `pabs`. First-party units **MUST** follow the shapes defined by their own specifications.
 
 ### Transmission and live session
 
@@ -33,17 +34,29 @@ A PAC's **live session form** is how an agent uses it in a session: mounted in p
 
 ### Composable building blocks
 
-Each PAC declares whichever standard units it holds. Those units **MAY** include PASW workspace units, PABS packs, or any combination of standard units. A valid PAC **MUST** declare at least one member-standard unit (inline or referenced). A PASW workspace is optional.
+Each PAC declares whichever standard units it holds in `pac.manifest.json` `units`. Those units **MAY** include Persona units, PASW workspace units, PABS packs, adopted third-party units, or any combination. A valid PAC **MUST** declare at least one member-standard unit (inline or referenced).
 
 ## Multi-PAC session rules
 
-A session **MAY** mount more than one PAC. Each mounted PAC is a complete, independent PAC instance. A mounted PAC **MAY** be owned by the session's user, by another person, or by a team. It **MAY** expose PASW workspace units, PABS packs, or any combination of standard units.
+A session **MAY** mount more than one PAC. Each mounted PAC is a complete, independent PAC instance. A mounted PAC **MAY** be owned by the session's user, by another person, or by a team. It **MAY** expose Persona units, PASW workspace units, PABS packs, or any combination of standard units.
 
 ### Mount modes
 
 Each mounted PAC locator **MUST** carry a mount mode: `ro` (read-only) or `rw` (read-write).
 
-Effective access is the stricter of the mount mode and the unit's own contract. A PABS pack is always read-only during execution, including when its containing PAC is mounted `rw`. A PASW workspace **MAY** be mounted `rw` or `ro`.
+Each declared unit carries `access`: `ro` or `rw`. Effective access is the stricter of:
+
+1. The session mount mode for the containing PAC
+2. The unit's declared `access`
+3. The member standard's own rule
+
+Member-standard access rules:
+
+| Unit | Allowed mount | Rule |
+| --- | --- | --- |
+| **PABS pack** | Always `ro` during execution | A PABS unit **MUST** declare `access: "ro"`. Execution **MUST NOT** write the pack, including when the containing PAC is mounted `rw`. |
+| **PASW workspace** | `ro` or `rw` | `rw` permits writes that the PASW specification allows. `ro` permits reads only. |
+| **Persona** | `ro` or `rw` | `ro`: load `SOUL.md`, `IDENTITY.md`, and any bundled `MEMORY.md` / recent `memory/` (respecting 1:1-only / no-group-room memory rules); perform zero writes to the persona unit; write new session learnings to the host platform's native memory. `rw`: load the same files and persist new curated lessons and daily notes back to `MEMORY.md` / `memory/` (archive-before-replace on line files if the owner edits them). |
 
 A PAC materialized into an agent's local workspace **MUST** be treated as `ro`.
 
@@ -65,11 +78,13 @@ When multiple mounted PACs expose the same symbol name (project, persona line, o
 | The working PAC | Project rules and project memory |
 | The persona PAC | Persona voice and private agent memory |
 
-The **working PAC** is the mounted PAC that holds the project in focus. The **persona PAC** is the mounted PAC that holds the persona line in use. Member standards define the concrete governance files. For PASW, that file is root `AGENTS.md` ([`pasw/SPEC.md`](pasw/SPEC.md)).
+The **working PAC** is the mounted PAC that holds the project in focus. The **persona PAC** is the mounted PAC that holds the persona unit in use. Member standards define the concrete governance files. For PASW, that file is root `AGENTS.md` ([`pasw/SPEC.md`](pasw/SPEC.md)).
 
 ### Sovereignty and privacy
 
 Only explicitly mounted PACs are in scope for a session. A session **MAY** mount a PAC owned by another person or team. Sovereignty remains strict against unmounted PACs. Private-scoped project data stays inside its project; it **MUST NOT** leak into shared persona memory. Member standards define the concrete schema fields. For PASW, that field is `sensitivity: private` ([`pasw/SPEC.md`](pasw/SPEC.md)).
+
+A Persona unit **MAY** transmit persona state including memory. The user controls segmentation by choosing which files to include in the unit and whom they share the PAC with.
 
 ### Output binding
 
@@ -79,56 +94,96 @@ When a session mounts no `rw` PASW workspace, the PAC provides no shared file-le
 
 ### Session Adapter
 
-The participant's **adapter** is a user-authored prompt or configuration entry point. It **MUST** supply:
+The participant's **adapter** is a user-authored prompt or configuration entry point. Adapters in this repository are templates and examples; they are not runtime code. An adapter **MUST** supply:
 
 | Input | Required | Role |
 | --- | --- | --- |
 | Mounted PAC locators | Yes | Storage roots or equivalent locators for every PAC this session mounts |
 | Mount mode | Yes, per locator | `ro` or `rw` for that PAC |
-| `participant_id` | Yes, on each mounted PAC that uses a roster | This participant's identity on that PAC |
+| `participant_id` | Yes, on each mounted PAC that uses a roster | This participant's identity on that workspace |
 | Persona line | When that participant uses a persona | Selects the persona line in use |
 | Working project | No | Usual project as working focus |
 
 The agent **MUST** resolve each mounted PAC from those locators, then follow that PAC's member-standard start order. A named working project **MUST NOT** be treated as an access limit.
 
-Standard URIs (`https://`, `file://`, and relative paths for inline units beside `pac.manifest.yaml`) **SHOULD** be used wherever the storage backend supports them. An adapter **MAY** use a backend-native logical path when a platform connector requires one.
+Standard URIs (`https://`, `file://`, and relative paths for inline units beside `pac.manifest.json`) **SHOULD** be used wherever the storage backend supports them. An adapter **MAY** use a backend-native logical path when a platform connector requires one.
 
 Composition of PACs **MUST** happen only at this adapter. Every PAC remains independent. A PAC **MUST NOT** reference or depend on another PAC. A PASW workspace **MUST NOT** reference or depend on another PASW workspace. Shared or public PACs **MUST NOT** reveal private PAC names or paths.
 
-### PAC Manifest (pac.manifest.yaml)
+### PAC Manifest (`pac.manifest.json`)
 
-The root index filename is `pac.manifest.yaml` (`pacVersion: "0.1"`). Field schema: [`pasw/schemas/pac.manifest.schema.json`](pasw/schemas/pac.manifest.schema.json). A PAC **archive** uses `kind: archive`. A PASW **workspace** uses the same filename with `kind: pasw-workspace` (see [`pasw/SPEC.md`](pasw/SPEC.md)).
+The root index filename is `pac.manifest.json` (`pacVersion: "0.2"`). Field schema: [`schemas/pac.manifest.schema.json`](schemas/pac.manifest.schema.json).
 
-A PAC manifest **MAY** declare read-only external units (such as PABS packs) by URI reference rather than bundling them inline. Refresh semantics defer to the member standard (such as PABS pre-run refresh) unless the manifest pins a ref or version.
+| Field | Role |
+| --- | --- |
+| `pacVersion` | Wire schema version. **MUST** be `"0.2"` |
+| `kind` | `"pac"` for a live or unzipped PAC. `"archive"` for a packed archive index |
+| `name` | Display name |
+| `units` | Non-empty array of declared member-standard units |
 
-Archive example (placeholders only):
+Each unit **MUST** declare:
 
-```yaml
-pacVersion: "0.1"
-kind: archive
-instances:
-  pabs:
-    - hello-world.pabs
-  pasw:
-    - example-workspace.pasw
+| Field | Role |
+| --- | --- |
+| `standard` | `"persona"`, `"pasw"`, `"pabs"`, or another string for an adopted or third-party standard |
+| `id` | Unit identifier |
+| `source` | `"inline"` or `"uri"` |
+| `access` | `"ro"` or `"rw"` |
+
+When `source` is `"inline"`, the unit **MUST** include `path`: a relative folder path inside the PAC (for example `"example-persona.persona"`, `"example-workspace.pasw"`, `"hello-world.pabs"`). When `source` is `"uri"`, the unit **MUST** include `uri` as an `https://` or `file://` URI, and **MAY** include `ref` and `packPath`.
+
+A PAC manifest **MAY** declare read-only external units (such as PABS packs) by URI reference rather than bundling them inline. Refresh semantics defer to the member standard (such as PABS pre-run refresh) unless the manifest pins a `ref`.
+
+Live/unzipped example:
+
+```json
+{
+  "pacVersion": "0.2",
+  "kind": "pac",
+  "name": "Example PAC",
+  "units": [
+    {
+      "standard": "persona",
+      "id": "example-persona",
+      "source": "inline",
+      "path": "example-persona.persona",
+      "access": "rw"
+    },
+    {
+      "standard": "pasw",
+      "id": "example-workspace",
+      "source": "inline",
+      "path": "example-workspace.pasw",
+      "access": "rw"
+    },
+    {
+      "standard": "pabs",
+      "id": "hello-world",
+      "source": "inline",
+      "path": "hello-world.pabs",
+      "access": "ro"
+    }
+  ]
+}
 ```
 
-Packed PASW folders inside an archive use the `.pasw` suffix. Unpacked example: [`examples/example-archive/`](examples/example-archive/). Copy-ready workspace manifest: [`pasw/templates/pac.manifest.yaml`](pasw/templates/pac.manifest.yaml).
+Unpacked example: [`examples/example-archive/`](examples/example-archive/).
 
-### Member-Standard Units (PASW and PABS)
+### Member-standard units
 
-A PAC declares member-standard units in `pac.manifest.yaml` (inline or by URI reference). Each unit is subject to PAC mount and validation rules. Internal layout is defined by that unit's own specification.
+A PAC declares member-standard units in `pac.manifest.json`. Each unit is subject to PAC mount and validation rules. Internal layout is defined by that unit's own specification.
 
 | Unit | Form | Mount | Role |
 | --- | --- | --- | --- |
-| **PASW workspace** | `{id}.pasw/` inside an archive, or a live storage-root tree | `rw` or `ro` | Owns workspace artifacts, including `roster.csv`, root `AGENTS.md`, projects, personas, and skills. Full contract: [`pasw/SPEC.md`](pasw/SPEC.md) |
+| **Persona** | `{id}.persona/` inside a PAC, or `Personas/<line>/` when hosted inside a PASW | `rw` or `ro` | Persona definition and optional bundled memory. Full contract: [`persona/SPEC.md`](persona/SPEC.md) |
+| **PASW workspace** | `{id}.pasw/` | `rw` or `ro` | Shared workspace artifacts, including `roster.csv`, root `AGENTS.md`, projects, hosted personas, and skills. Full contract: [`pasw/SPEC.md`](pasw/SPEC.md) |
 | **PABS pack** | `{packId}.pabs/`, inline or declared by URI reference | Always `ro` during execution | Read-only behavior tree (workflows, skills, overlays, playbooks, contracts). Full contract: [`pabs/standard/`](pabs/standard/) |
 
-Additional first-party or adopted third-party member-standard units **MAY** be declared in `pac.manifest.yaml`. When declared, they **MUST** follow PAC mount and validation rules. Internal layout is defined by their own specification.
+A PASW workspace **MAY** host PABS packs under `Skills/<packId>.pabs/` **or** a PAC **MAY** compose a sibling read-only PABS unit in the same `pac.manifest.json`. Both forms are valid. See [`pasw/SPEC.md`](pasw/SPEC.md) §12.
 
-### PAC Archive (.pac.zip / .pac.gz / .pacx)
+### PAC Archive (`.pac.zip` / `.pac.gz` / `.pacx`)
 
-A PABS pack (`{packId}.pabs/`) or a PASW workspace tree **MAY** travel without an archive. The archive is optional packaging when instances travel together, or when a single instance should be hashed or transported as one file. Those files and folders, and remote repositories or URLs, are transmission forms. Live session mounting is defined in [Architecture and lifecycle](#architecture-and-lifecycle) and [Multi-PAC session rules](#multi-pac-session-rules).
+A PABS pack (`{packId}.pabs/`), a Persona unit (`{id}.persona/`), or a PASW workspace tree **MAY** travel without an archive. The archive is optional packaging when instances travel together, or when a single instance should be hashed or transported as one file. Those files and folders, and remote repositories or URLs, are transmission forms. Live session mounting is defined in [Architecture and lifecycle](#architecture-and-lifecycle) and [Multi-PAC session rules](#multi-pac-session-rules).
 
 | Extension | Meaning |
 | --- | --- |
@@ -136,13 +191,14 @@ A PABS pack (`{packId}.pabs/`) or a PASW workspace tree **MAY** travel without a
 | `.pac.gz` | Gzip (typically tar-then-gzip) archive of a PAC bundle |
 | `.pacx` | Single-extension alternative for the same bundle |
 
-Archive files **MUST** use one of those extensions. A bare `.pac` file extension is widely used for Proxy Auto-Config; it **MUST NOT** identify a PAC archive. A live storage-root display name **MAY** end in `.pac` (a folder); that form is defined in [`pasw/SPEC.md`](pasw/SPEC.md).
+Archive files **MUST** use one of those extensions. A bare `.pac` file extension **MUST NOT** identify a PAC archive.
 
 | Entry | Required | Notes |
 | --- | --- | --- |
-| `pac.manifest.yaml` | Yes, when using the archive form | Index; `kind: archive` |
+| `pac.manifest.json` | Yes, when using the archive form | Index; `kind` is `"archive"` when packed, `"pac"` when live or unzipped |
+| `{id}.persona/` | Optional | Persona units ([`persona/SPEC.md`](persona/SPEC.md)) |
 | `{packId}.pabs/` | Optional | PABS pack instances ([`pabs/standard/pabs-authoring.md`](pabs/standard/pabs-authoring.md)) |
-| `{id}.pasw/` or a PASW storage-root tree | Optional | PASW instance ([`pasw/SPEC.md`](pasw/SPEC.md)) |
+| `{id}.pasw/` | Optional | PASW instance ([`pasw/SPEC.md`](pasw/SPEC.md)) |
 | `README.md` | Optional | Human index |
 
-An archive **MAY** contain only PABS instances, only a PASW instance, or both.
+An archive **MAY** contain any non-empty combination of declared units.

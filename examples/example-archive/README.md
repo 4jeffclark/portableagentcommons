@@ -1,13 +1,18 @@
-# Example PAC archive (unpacked)
+# Example PAC (unpacked)
 
-Unpacked PAC archive (optional transport). A live archive file would be `.pac.zip`, `.pac.gz`, or `.pacx`. Do not use a bare `.pac` file extension.
+Canonical `pacVersion: "0.2"` unzipped PAC. A packed archive file would be `.pac.zip`, `.pac.gz`, or `.pacx`. Do not use a bare `.pac` file extension.
 
 | Entry | Role |
 | --- | --- |
-| `pac.manifest.yaml` | Archive index (`kind: archive`) |
-| `hello-world.pabs/` | PABS pack instance |
-| `example-workspace.pasw/` | Packed PASW workspace instance |
+| `pac.manifest.json` | PAC index (`kind: "pac"`) |
+| `example-persona.persona/` | Standalone Persona unit |
+| `example-workspace.pasw/` | PASW workspace unit |
+| `hello-world.pabs/` | Sibling read-only PABS pack unit |
 
-The packed workspace folder uses the `.pasw` suffix. The same workspace, when live, uses storage-root display name `example-workspace.pac`. Those are different forms of one workspace. Workspace display name is `pac.manifest.yaml` `name`.
+This PAC shows all three first-party member standards as sibling units. The PASW workspace also hosts `Personas/example-persona/` for multi-participant instance state. The PABS pack is composed here as a sibling unit rather than installed under `Skills/`. The installed-under-Skills form is [`../hello-world-in-pasw/`](../hello-world-in-pasw/).
 
-PAC specification: [`../../SPEC.md`](../../SPEC.md). PAC archive: [`../../SPEC.md#pac-archive-paczip--pacgz--pacx`](../../SPEC.md#pac-archive-paczip--pacgz--pacx).
+PAC specification: [`../../SPEC.md`](../../SPEC.md). Validate:
+
+```bash
+python scripts/validate-pac.py examples/example-archive
+```
