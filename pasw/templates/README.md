@@ -18,6 +18,7 @@ Suggested root after copy:
 ├── USER.md
 ├── AGENTS.example-bot.md
 ├── AGENTS.GrokBuild.md
+├── AGENTS.GrokWeb.md
 ├── AGENTS.<Platform>.md      ← only if that product has PAC-level constraints
 ├── Setup/SETUP.example-bot.md
 ├── Setup/SETUP.GrokBuild.md
@@ -47,7 +48,7 @@ Suggested root after copy:
 
 ## Onboard a platform
 
-The starter kit already includes `AGENTS.example-bot.md`, `AGENTS.GrokBuild.md`, and the matching `Setup/SETUP.*.md` files. `AGENTS.<Platform>.md` is optional: create it only for PAC-level tool or connector constraints, never for participant ids or duplicated standing rules. For each additional product that will join this PAC:
+The starter kit already includes `AGENTS.example-bot.md`, `AGENTS.GrokBuild.md`, `AGENTS.GrokWeb.md`, and the matching `Setup/SETUP.*.md` files. `AGENTS.<Platform>.md` is optional: create it only for PAC-level tool or connector constraints, never for participant ids or duplicated standing rules. For each additional product that will join this PAC:
 
 1. Copy `Setup/SETUP.platform.template.md` to `Setup/SETUP.<Platform>.md`.
 2. Copy `AGENTS.platform.template.md` to `AGENTS.<Platform>.md` only if that product has PAC-level constraints.
