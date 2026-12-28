@@ -56,6 +56,7 @@ REQUIRED_TEMPLATE_FILES = [
     TEMPLATES / "AGENTS.example-bot.md",
     TEMPLATES / "AGENTS.GrokBuild.md",
     TEMPLATES / "AGENTS.GrokWeb.md",
+    TEMPLATES / "AGENTS.GeminiWeb.md",
     TEMPLATES / "Archive" / "README.md",
     TEMPLATES / "Skills" / "README.md",
     TEMPLATES / "Skills" / "Archive" / ".gitkeep",
