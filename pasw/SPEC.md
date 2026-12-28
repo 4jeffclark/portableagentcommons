@@ -132,6 +132,7 @@ Recommended vocabulary (extensible). Each value is a single `participant_id` seg
 | `grokbuild` | IDE / desktop client |
 | `grokweb` | Project-scoped chat platform. One row per owner by default |
 | `geminiweb` | Project-scoped chat platform. One row per owner by default |
+| `geminiconsumeragent` | Consumer Gemini Agent tab. One row per owner by default. Distinct from Workspace / business Gemini products |
 | `teamfoundry` | TeamFoundry platform agents. Instance segment is `<line>-<NNN>` |
 
 Other platform ids **MAY** be used. They **SHOULD** match the ids listed under `platforms` in `pasw.manifest.json` when that list is present. When `platforms` is present, every non-Human roster `platform` **MUST** appear in that list. Platform ids **MUST** match `^[a-z0-9-]+$`.
@@ -162,7 +163,7 @@ Examples:
 
 | Form | Example |
 | --- | --- |
-| Singleton on the platform | `owner-example.grokbuild`, `owner-example.grokweb`, `owner-example.geminiweb`, `jane-doe.grokweb` |
+| Singleton on the platform | `owner-example.grokbuild`, `owner-example.grokweb`, `owner-example.geminiweb`, `owner-example.geminiconsumeragent`, `jane-doe.grokweb` |
 | Named or additional agents | `owner-example.grokbot.assistant`, `owner-example.teamfoundry.morgan-001`, `owner-example.teamfoundry.morgan-002` |
 
 Persona instance folders are `Personas/<line>/<participant_id>/`. They are not roster fields. Do not put a persona line id in `participant_id`.
@@ -176,6 +177,7 @@ jane-doe,Jane Doe,Human,human,jane@example.com,owner-example,Collaborator
 owner-example.grokbuild,Grok Build,Agent,grokbuild,owner@example.com,owner-example,Desktop agent on the owner's workstation
 owner-example.grokweb,Grok Web,Agent,grokweb,assistant@example.com,owner-example,Project chat
 owner-example.geminiweb,Gemini Web,Agent,geminiweb,owner@example.com,owner-example,Project chat
+owner-example.geminiconsumeragent,Gemini Consumer Agent,Agent,geminiconsumeragent,owner@example.com,owner-example,Consumer agent tab
 owner-example.grokbot.assistant,Assistant,Agent-Team,grokbot,assistant@example.com,owner-example,Lead
 owner-example.teamfoundry.morgan-001,Morgan 001,Agent,teamfoundry,morgan-001@example.com,owner-example,Line Morgan instance 001
 owner-example.teamfoundry.morgan-002,Morgan 002,Agent,teamfoundry,morgan-002@example.com,owner-example,Line Morgan instance 002

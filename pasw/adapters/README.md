@@ -20,6 +20,7 @@ Read a **platform adapter** example to connect a client to a PASW workspace, or 
 | [`grokbuild.md`](grokbuild.md) | Grok Build | `/join-pac <pac-location> <participant_id> [project]` | `<owner>.grokbuild` |
 | [`grokweb.md`](grokweb.md) | Grok web | Project Instructions | `<owner>.grokweb` |
 | [`geminiweb.md`](geminiweb.md) | Gemini web | Gem / Project Instructions | `<owner>.geminiweb` |
+| [`geminiconsumeragent.md`](geminiconsumeragent.md) | Gemini Consumer Agent | Agent-tab paste prompt | `<owner>.geminiconsumeragent` |
 
 ## Storage bindings
 

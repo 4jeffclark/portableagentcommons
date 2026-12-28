@@ -86,6 +86,15 @@ GEMINIWEB = _row(
     "owner-example",
     "Project chat",
 )
+GEMINICONSUMERAGENT = _row(
+    "owner-example.geminiconsumeragent",
+    "Gemini Consumer Agent",
+    "Agent",
+    "geminiconsumeragent",
+    "owner@example.com",
+    "owner-example",
+    "Consumer agent tab",
+)
 
 
 def _errors(rows: list[dict[str, str]], *, min_rows: int = 1) -> list[str]:
@@ -167,7 +176,18 @@ class ValidRosterTests(unittest.TestCase):
             "Line Morgan instance 002",
         )
         errors = _errors(
-            [HUMAN, jane, GROKBUILD, GROKWEB, GEMINIWEB, bot_a, bot_b, tf1, tf2]
+            [
+                HUMAN,
+                jane,
+                GROKBUILD,
+                GROKWEB,
+                GEMINIWEB,
+                GEMINICONSUMERAGENT,
+                bot_a,
+                bot_b,
+                tf1,
+                tf2,
+            ]
         )
         self.assertEqual(errors, [])
 
@@ -213,6 +233,20 @@ class ValidRosterTests(unittest.TestCase):
         self.assertEqual(GEMINIWEB["platform"], "geminiweb")
         self.assertEqual(GEMINIWEB["type"], "Agent")
         errors = _errors([HUMAN, GEMINIWEB])
+        self.assertEqual(errors, [])
+
+    def test_geminiconsumeragent_shares_pac_owner_share_identity(self) -> None:
+        self.assertEqual(
+            GEMINICONSUMERAGENT["share_identity"], HUMAN["share_identity"]
+        )
+        self.assertEqual(GEMINICONSUMERAGENT["share_identity"], "owner@example.com")
+        self.assertEqual(
+            GEMINICONSUMERAGENT["participant_id"],
+            "owner-example.geminiconsumeragent",
+        )
+        self.assertEqual(GEMINICONSUMERAGENT["platform"], "geminiconsumeragent")
+        self.assertEqual(GEMINICONSUMERAGENT["type"], "Agent")
+        errors = _errors([HUMAN, GEMINICONSUMERAGENT])
         self.assertEqual(errors, [])
 
 

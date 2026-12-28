@@ -57,6 +57,7 @@ REQUIRED_TEMPLATE_FILES = [
     TEMPLATES / "AGENTS.GrokBuild.md",
     TEMPLATES / "AGENTS.GrokWeb.md",
     TEMPLATES / "AGENTS.GeminiWeb.md",
+    TEMPLATES / "AGENTS.GeminiConsumerAgent.md",
     TEMPLATES / "Archive" / "README.md",
     TEMPLATES / "Skills" / "README.md",
     TEMPLATES / "Skills" / "Archive" / ".gitkeep",
