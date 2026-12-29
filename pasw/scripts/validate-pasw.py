@@ -34,6 +34,10 @@ MANIFEST_NAME = "pasw.manifest.json"
 PROJECT_NAME = "project.json"
 
 DEFAULT_PROJECTS_ROOT = "Projects"
+REPO_STANDARD = "repo"
+HTTPS_REPO_PREFIX = "https://"
+LEGACY_SLUG_RE = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
+SSH_GIT_RE = re.compile(r"^(?:ssh://)?git@([^:]+):(.+)$")
 
 REQUIRED_ROOT_FILES = [
     "AGENTS.md",
@@ -180,6 +184,12 @@ HELLO_WORLD_WORKSPACE = COMMONS_ROOT / "examples" / "hello-world-in-pasw" / "wor
 HELLO_WORLD_ALLOWED_CONTENT_DIFFS = DRIFT_ALLOWED_CONTENT_DIFFS | {
     "Setup/SYNC-LOG.md",
 }
+ARCHIVE_WORKSPACE = (
+    COMMONS_ROOT / "examples" / "example-archive" / "example-workspace.pasw"
+)
+ARCHIVE_ALLOWED_CONTENT_DIFFS = DRIFT_ALLOWED_CONTENT_DIFFS | {
+    "Projects/example-project/project.json",
+}
 HELLO_WORLD_ALLOWED_EXTRA_PREFIXES = (
     "Skills/hello-world.pabs/",
     "Projects/example-project/reports/",
@@ -258,6 +268,78 @@ def projects_root_from_manifest(manifest: dict) -> str:
         raw = projects.get("root") or DEFAULT_PROJECTS_ROOT
         return _strip_slash(str(raw))
     return DEFAULT_PROJECTS_ROOT
+
+
+def normalize_repo_identity(uri: str) -> str:
+    """Canonical identity for a git repository URL (https or git@)."""
+    value = (uri or "").strip()
+    if not value:
+        return ""
+    ssh = SSH_GIT_RE.match(value)
+    if ssh:
+        host, path = ssh.group(1), ssh.group(2)
+        value = f"https://{host}/{path}"
+    value = value.rstrip("/")
+    if value.lower().endswith(".git"):
+        value = value[:-4]
+    if "://" in value:
+        scheme, rest = value.split("://", 1)
+        host, sep, path = rest.partition("/")
+        value = f"{scheme.lower()}://{host.lower()}"
+        if sep:
+            value = f"{value}/{path}"
+    return value
+
+
+def repo_identities_from_pac(manifest: dict) -> set[str]:
+    identities: set[str] = set()
+    for unit in manifest.get("units") or []:
+        if not isinstance(unit, dict):
+            continue
+        if str(unit.get("standard") or "").strip() != REPO_STANDARD:
+            continue
+        uri = str(unit.get("uri") or "").strip()
+        if uri:
+            identities.add(normalize_repo_identity(uri))
+    return identities
+
+
+def containing_pac_manifest(workspace: Path) -> Path | None:
+    candidate = workspace.resolve().parent / "pac.manifest.json"
+    if candidate.is_file():
+        return candidate
+    return None
+
+
+def project_repo_urls(data: dict, label: str) -> tuple[list[str], list[str]]:
+    """Return (https urls, errors) from a project.json object."""
+    if "repos" in data and "repo" in data:
+        return [], [f"{label}: declare repos or repo, not both"]
+    if "repos" in data:
+        raw = data["repos"]
+        if not isinstance(raw, list):
+            return [], [f"{label}: repos must be an array"]
+        urls: list[str] = []
+        errors: list[str] = []
+        for i, item in enumerate(raw):
+            if not isinstance(item, str) or not item.startswith(HTTPS_REPO_PREFIX):
+                errors.append(f"{label}: repos[{i}] must be an https:// URL")
+                continue
+            urls.append(item)
+        return urls, errors
+    if "repo" in data:
+        value = data["repo"]
+        if value is None:
+            return [], []
+        if isinstance(value, str) and value.startswith(HTTPS_REPO_PREFIX):
+            return [value], []
+        if isinstance(value, str) and LEGACY_SLUG_RE.fullmatch(value):
+            return [], [
+                f"{label}: repo slug {value!r} is not a full https:// URL; "
+                "replace repo with repos and use an https:// URL"
+            ]
+        return [], [f"{label}: repo must be null or an https:// URL"]
+    return [], [f"{label}: missing repos"]
 
 
 def validate_json_file(path: Path, validator, label: str) -> list[str]:
@@ -472,6 +554,9 @@ def validate_project_skeleton(
     workspace: Path,
     manifest: dict,
     project_validator,
+    *,
+    declared_repo_identities: set[str] | None = None,
+    pac_label: str | None = None,
 ) -> list[str]:
     errors: list[str] = []
     root_name = projects_root_from_manifest(manifest)
@@ -497,11 +582,28 @@ def validate_project_skeleton(
                 if not descriptor.is_file():
                     errors.append(f"{child}: project folder missing {PROJECT_NAME}")
                 else:
-                    errors.extend(
-                        validate_json_file(
-                            descriptor, project_validator, str(descriptor)
-                        )
+                    schema_errors = validate_json_file(
+                        descriptor, project_validator, str(descriptor)
                     )
+                    errors.extend(schema_errors)
+                    if schema_errors:
+                        continue
+                    try:
+                        data = _load_json_object(descriptor)
+                    except Exception as exc:  # noqa: BLE001
+                        errors.append(f"{descriptor}: {exc}")
+                        continue
+                    urls, repo_errors = project_repo_urls(data, str(descriptor))
+                    errors.extend(repo_errors)
+                    if declared_repo_identities is not None:
+                        label = pac_label or "the containing PAC manifest"
+                        for url in urls:
+                            ident = normalize_repo_identity(url)
+                            if ident not in declared_repo_identities:
+                                errors.append(
+                                    f"{descriptor}: repos URL {url!r} is not "
+                                    f"declared as a repo unit in {label}"
+                                )
             else:
                 stack.append(child)
     return errors
@@ -650,6 +752,8 @@ def validate_workspace(
     Draft202012Validator,
     *,
     kit_mode: bool,
+    declared_repo_identities: set[str] | None = None,
+    pac_label: str | None = None,
 ) -> list[str]:
     errors: list[str] = []
     pasw_schema = json.loads(PASW_SCHEMA.read_text(encoding="utf-8"))
@@ -675,10 +779,28 @@ def validate_workspace(
         errors.append(f"{manifest_path}: {exc}")
         return errors
 
+    if declared_repo_identities is None:
+        pac_path = containing_pac_manifest(workspace)
+        if pac_path is not None:
+            try:
+                pac = _load_json_object(pac_path)
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"{pac_path}: {exc}")
+            else:
+                declared_repo_identities = repo_identities_from_pac(pac)
+                if pac_label is None:
+                    pac_label = str(pac_path)
+
     if manifest.get("kind") == "pasw-workspace":
         errors.extend(validate_access_declaration(manifest_path, manifest))
         errors.extend(
-            validate_project_skeleton(workspace, manifest, project_validator)
+            validate_project_skeleton(
+                workspace,
+                manifest,
+                project_validator,
+                declared_repo_identities=declared_repo_identities,
+                pac_label=pac_label,
+            )
         )
         errors.extend(validate_roster_platforms(workspace, manifest))
 
@@ -823,9 +945,13 @@ def validate_kit_example_drift() -> list[str]:
         label = workspace.relative_to(COMMONS_ROOT).as_posix()
         example_files = set(_listed_files(workspace))
         is_hello = workspace.resolve() == HELLO_WORLD_WORKSPACE.resolve()
-        allowed_diffs = (
-            HELLO_WORLD_ALLOWED_CONTENT_DIFFS if is_hello else DRIFT_ALLOWED_CONTENT_DIFFS
-        )
+        is_archive = workspace.resolve() == ARCHIVE_WORKSPACE.resolve()
+        if is_hello:
+            allowed_diffs = HELLO_WORLD_ALLOWED_CONTENT_DIFFS
+        elif is_archive:
+            allowed_diffs = ARCHIVE_ALLOWED_CONTENT_DIFFS
+        else:
+            allowed_diffs = DRIFT_ALLOWED_CONTENT_DIFFS
         extra_prefixes = HELLO_WORLD_ALLOWED_EXTRA_PREFIXES if is_hello else ()
 
         for rel in sorted(template_files - example_files):

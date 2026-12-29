@@ -1,5 +1,7 @@
 {
   "title": "Example Project",
   "sensitivity": "standard",
-  "repo": null
+  "repos": [
+    "https://github.com/4jeffclark/portableagentcommons"
+  ]
 }

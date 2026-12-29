@@ -270,12 +270,173 @@ class NegativeMustTests(unittest.TestCase):
             workspace = self._copy_kit(tmp)
             path = workspace / "Projects" / "example-project" / "project.json"
             path.write_text(
-                json.dumps({"sensitivity": "standard", "repo": None}, indent=2) + "\n",
+                json.dumps({"sensitivity": "standard", "repos": []}, indent=2) + "\n",
                 encoding="utf-8",
             )
             errors = _validate_dir(workspace)
             blob = _joined(errors)
             self.assertTrue("title" in blob, msg=blob)
+
+    def test_project_repos_empty_is_valid(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            path = workspace / "Projects" / "example-project" / "project.json"
+            path.write_text(
+                json.dumps(
+                    {
+                        "title": "Example Project",
+                        "sensitivity": "standard",
+                        "repos": [],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            errors = _validate_dir(workspace)
+            self.assertEqual(errors, [])
+
+    def test_project_repos_https_without_pac_is_valid(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            path = workspace / "Projects" / "example-project" / "project.json"
+            path.write_text(
+                json.dumps(
+                    {
+                        "title": "Example Project",
+                        "sensitivity": "standard",
+                        "repos": [
+                            "https://github.com/4jeffclark/portableagentcommons"
+                        ],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            errors = _validate_dir(workspace)
+            self.assertEqual(errors, [])
+
+    def test_project_repos_missing_https(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            path = workspace / "Projects" / "example-project" / "project.json"
+            path.write_text(
+                json.dumps(
+                    {
+                        "title": "Example Project",
+                        "sensitivity": "standard",
+                        "repos": ["ssh://github.com/example/repo.git"],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            errors = _validate_dir(workspace)
+            blob = _joined(errors)
+            self.assertTrue("https://" in blob, msg=blob)
+
+    def test_legacy_repo_null_is_valid(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            path = workspace / "Projects" / "example-project" / "project.json"
+            path.write_text(
+                json.dumps(
+                    {
+                        "title": "Example Project",
+                        "sensitivity": "standard",
+                        "repo": None,
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            errors = _validate_dir(workspace)
+            self.assertEqual(errors, [])
+
+    def test_legacy_repo_https_is_valid(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            path = workspace / "Projects" / "example-project" / "project.json"
+            path.write_text(
+                json.dumps(
+                    {
+                        "title": "Example Project",
+                        "sensitivity": "standard",
+                        "repo": "https://github.com/4jeffclark/portableagentcommons",
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            errors = _validate_dir(workspace)
+            self.assertEqual(errors, [])
+
+    def test_legacy_repo_slug_is_invalid(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            path = workspace / "Projects" / "example-project" / "project.json"
+            path.write_text(
+                json.dumps(
+                    {
+                        "title": "Example Project",
+                        "sensitivity": "standard",
+                        "repo": "4jeffclark/portableagentcommons",
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            self._assert_fails(workspace, "not a full https:// URL")
+
+    def test_undeclared_project_cross_reference(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            pac = dest / "pac"
+            pac.mkdir()
+            workspace = pac / "workspace"
+            shutil.copytree(TEMPLATES, workspace)
+            (pac / "pac.manifest.json").write_text(
+                json.dumps(
+                    {
+                        "pacVersion": "0.2",
+                        "kind": "pac",
+                        "name": "Test PAC",
+                        "units": [
+                            {
+                                "standard": "pasw",
+                                "id": "workspace",
+                                "source": "inline",
+                                "path": "workspace",
+                                "access": "rw",
+                            }
+                        ],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            path = workspace / "Projects" / "example-project" / "project.json"
+            path.write_text(
+                json.dumps(
+                    {
+                        "title": "Example Project",
+                        "sensitivity": "standard",
+                        "repos": [
+                            "https://github.com/example/undeclared"
+                        ],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            self._assert_fails(workspace, "is not declared as a repo unit")
 
     def test_project_level_skills_forbidden(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

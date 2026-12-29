@@ -33,6 +33,7 @@ PAC is the namespace, discovery, and composition layer for portable agent standa
 | `{id}.pasw/` | PASW instance folder |
 | `{id}.persona/` | Standalone Persona instance folder |
 | `{packId}.pabs/` | PABS pack instance |
+| `repo` unit | Pointer-only git repository reference in `pac.manifest.json` (`https://` URL). The PAC never carries the clone. Rules: [`SPEC.md#git-repository-units`](SPEC.md#git-repository-units) |
 
 Additional third-party standards slot in by reference from a member standard or an adapter.
 
@@ -45,7 +46,7 @@ A session can mount more than one PAC. Typical composition:
 
 Settled content (private agent personas, a shared skills library) can live in one PAC and be mounted into a session without repeating it across workspaces. Collaborators keep their own vendors and subscriptions. Joining a project PAC adds that share to the session; private PACs stay unmounted unless the adapter lists them.
 
-A PAC travels as an archive, a downloadable folder, or a remote URL, then becomes live when an agent mounts it in place or installs a read-only copy. Each mount is `ro` (read-only) or `rw` (read-write). Effective access is the stricter of the session mount mode, the unit's declared `access`, and the member standard's own rule. A PABS pack stays read-only during execution even inside a writable PAC. A PASW workspace may be `ro` or `rw`. A Persona unit on `ro` is loaded but not written; new session learnings go to the host platform's native memory. On `rw`, updates persist back to the persona unit.
+A PAC travels as an archive, a downloadable folder, or a remote URL, then becomes live when an agent mounts it in place or installs a read-only copy. Each mount is `ro` (read-only) or `rw` (read-write). Effective access is the stricter of the session mount mode, the unit's declared `access`, and the member standard's own rule. A PABS pack stays read-only during execution even inside a writable PAC. A PASW workspace may be `ro` or `rw`. A Persona unit on `ro` is loaded but not written; new session learnings go to the host platform's native memory. On `rw`, updates persist back to the persona unit. A git repository unit is a pointer to an `https://` URL; declared `access` is a ceiling (`ro`: clone and read; `rw`: may commit and push). Missing repo access blocks only work that needs that repository. Agents list repo units at join and clone only what the user confirms.
 
 You can mount a PABS pack PAC from Git on its own and return outputs in the platform's native channel, or mount it beside a personal or team PASW workspace when you need durable shared files. A PASW workspace can install a pack under `Skills/<packId>.pabs/` or compose the same pack as a sibling read-only unit in the PAC.
 
@@ -68,7 +69,7 @@ Persona units, PABS packs, and PASW workspaces may travel alone, or together in 
 | Owner creating a shared workspace | Copy [`pasw/templates/`](pasw/templates/), then follow [`pasw/README.md`](pasw/README.md) |
 | Owner creating a portable persona | Copy [`persona/templates/`](persona/templates/), then follow [`persona/README.md`](persona/README.md) |
 | Collaborator joining a shared workspace | Get storage access, confirm your `participant_id` on `roster.csv`, then follow root `AGENTS.md`. Keep private PACs unmounted unless your adapter lists them |
-| Agent joining a PAC | Open the storage root, rescan `pac.manifest.json`, then follow each declared unit's member-standard start order |
+| Agent joining a PAC | Open the storage root, rescan `pac.manifest.json`, follow each declared unit's member-standard start order, and list `repo` units for the user to confirm before any clone |
 | Pack author | [`pabs/README.md`](pabs/README.md), then [`pabs/standard/pabs-authoring.md`](pabs/standard/pabs-authoring.md) |
 | Pack runner | [`pabs/standard/pabs-execution.md`](pabs/standard/pabs-execution.md), then a published pack under [`examples/`](examples/) |
 | Running a pack inside a PASW | [`examples/hello-world-in-pasw/README.md`](examples/hello-world-in-pasw/README.md) |

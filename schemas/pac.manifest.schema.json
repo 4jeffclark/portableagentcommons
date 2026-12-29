@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://portableagentcommons.org/schema/v0.2/pac.manifest.schema.json",
   "title": "PAC Manifest",
-  "description": "Schema for pac.manifest.json. pacVersion 0.2 is the active wire contract. kind pac is a live or unzipped PAC. kind archive is a packed archive index. units lists declared member-standard units (inline or URI-referenced).",
+  "description": "Schema for pac.manifest.json. pacVersion 0.2 is the active wire contract. kind pac is a live or unzipped PAC. kind archive is a packed archive index. units lists declared member-standard units (inline or URI-referenced) and pointer-only git repository units.",
   "type": "object",
   "additionalProperties": false,
   "required": ["pacVersion", "kind", "name", "units"],
@@ -23,12 +23,66 @@
       "type": "array",
       "minItems": 1,
       "items": {
-        "$ref": "#/$defs/unit"
+        "if": {
+          "properties": {
+            "standard": {
+              "const": "repo"
+            }
+          },
+          "required": ["standard"]
+        },
+        "then": {
+          "$ref": "#/$defs/repoUnit"
+        },
+        "else": {
+          "$ref": "#/$defs/memberUnit"
+        }
       }
     }
   },
   "$defs": {
-    "unit": {
+    "repoUnit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["standard", "id", "source", "uri", "access"],
+      "properties": {
+        "standard": {
+          "type": "string",
+          "const": "repo",
+          "description": "Pointer-only git repository reference. The PAC never carries repository contents."
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "const": "uri",
+          "description": "Repo units are URI pointers. Inline repository content is not a valid delivery form."
+        },
+        "uri": {
+          "type": "string",
+          "pattern": "^https://.+",
+          "description": "Canonical https:// git repository URL. This URL is the identity of the unit. Any git host."
+        },
+        "access": {
+          "type": "string",
+          "enum": ["ro", "rw"],
+          "description": "Declared access ceiling. ro: clone, pull, read; never commit or push. rw: may branch, commit, and push within the repository's own rules."
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Branch or tag to check out when cloning."
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^[^/\\\\]+$",
+          "description": "Checkout folder name hint (a single path segment). Not a path inside the PAC."
+        }
+      }
+    },
+    "memberUnit": {
       "type": "object",
       "additionalProperties": false,
       "required": ["standard", "id", "source", "access"],
@@ -36,6 +90,9 @@
         "standard": {
           "type": "string",
           "minLength": 1,
+          "not": {
+            "const": "repo"
+          },
           "description": "First-party values: persona, pasw, pabs. Additional strings identify adopted or third-party member standards."
         },
         "id": {

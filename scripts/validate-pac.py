@@ -16,6 +16,7 @@ MANIFEST_NAME = "pac.manifest.json"
 
 FIRST_PARTY = {"persona", "pasw", "pabs"}
 PABS_ALWAYS_RO = "pabs"
+REPO_STANDARD = "repo"
 
 
 def _load_deps():
@@ -48,7 +49,13 @@ def _posix_rel(path: str) -> str:
     return path.replace("\\", "/").strip().lstrip("/")
 
 
-def _dispatch_inline(standard: str, unit_root: Path) -> list[str]:
+def _dispatch_inline(
+    standard: str,
+    unit_root: Path,
+    *,
+    declared_repo_identities: set[str] | None = None,
+    pac_label: str | None = None,
+) -> list[str]:
     errors: list[str] = []
     if standard == "persona":
         persona = _load_module(
@@ -64,7 +71,12 @@ def _dispatch_inline(standard: str, unit_root: Path) -> list[str]:
         yaml, Draft202012Validator = pasw._load_deps()
         errors.extend(
             pasw.validate_workspace(
-                unit_root, yaml, Draft202012Validator, kit_mode=False
+                unit_root,
+                yaml,
+                Draft202012Validator,
+                kit_mode=False,
+                declared_repo_identities=declared_repo_identities,
+                pac_label=pac_label,
             )
         )
     elif standard == "pabs":
@@ -101,6 +113,12 @@ def validate_pac_root(root: Path) -> list[str]:
         return errors
 
     units = manifest.get("units") or []
+    pasw = _load_module(
+        COMMONS_ROOT / "pasw" / "scripts" / "validate-pasw.py",
+        "validate_pasw",
+    )
+    declared_repo_identities = pasw.repo_identities_from_pac(manifest)
+    pac_label = str(manifest_path)
     seen_ids: set[str] = set()
     for i, unit in enumerate(units):
         if not isinstance(unit, dict):
@@ -122,6 +140,28 @@ def validate_pac_root(root: Path) -> list[str]:
                 "(PABS is always read-only during execution)"
             )
 
+        if standard == REPO_STANDARD:
+            if source != "uri":
+                errors.append(f"{label}: repo units must use source \"uri\"")
+            uri = str(unit.get("uri") or "")
+            if not uri.startswith("https://"):
+                errors.append(f"{label}: repo uri must start with https://")
+            if access not in {"ro", "rw"}:
+                errors.append(f"{label}: repo access must be \"ro\" or \"rw\"")
+            path_hint = unit.get("path")
+            if path_hint is not None:
+                hint = str(path_hint).strip()
+                if (
+                    not hint
+                    or hint in {".", ".."}
+                    or "/" in hint
+                    or "\\" in hint
+                ):
+                    errors.append(
+                        f"{label}: repo path must be a single folder name"
+                    )
+            continue
+
         if source == "inline":
             rel = _posix_rel(str(unit.get("path") or ""))
             if not rel:
@@ -137,7 +177,14 @@ def validate_pac_root(root: Path) -> list[str]:
                 errors.append(f"{label}: inline path does not exist: {rel}")
                 continue
             if standard in FIRST_PARTY:
-                errors.extend(_dispatch_inline(standard, unit_root))
+                errors.extend(
+                    _dispatch_inline(
+                        standard,
+                        unit_root,
+                        declared_repo_identities=declared_repo_identities,
+                        pac_label=pac_label,
+                    )
+                )
         elif source == "uri":
             uri = str(unit.get("uri") or "")
             if not (uri.startswith("https://") or uri.startswith("file://")):

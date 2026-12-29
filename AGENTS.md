@@ -28,6 +28,7 @@ This repository is the Portable Agent Commons (PAC) standards tree: PAC, Persona
 ```bash
 pip install -r pabs/standard/requirements.txt
 python scripts/validate-pac.py examples/example-archive
+python -m unittest discover -s tests -q
 python persona/scripts/validate-persona.py
 python -m unittest discover -s persona/tests -q
 python pasw/scripts/validate-pasw.py

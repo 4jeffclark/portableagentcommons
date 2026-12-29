@@ -23,6 +23,14 @@
       "source": "inline",
       "path": "hello-world.pabs",
       "access": "ro"
+    },
+    {
+      "standard": "repo",
+      "id": "portableagentcommons",
+      "source": "uri",
+      "uri": "https://github.com/4jeffclark/portableagentcommons",
+      "access": "ro",
+      "path": "portableagentcommons"
     }
   ]
 }

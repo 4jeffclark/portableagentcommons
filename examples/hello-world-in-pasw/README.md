@@ -21,7 +21,7 @@ Record the inbound pack in `workspace/Setup/SYNC-LOG.md` (source, version, hash)
 | `{agentWorkspace}` | Agent-local scratch; not on the share; delete after the run |
 | Pack instance | `workspace/Skills/hello-world.pabs/` |
 
-Project `project.json` `repo` is `null`. Durable user data still lives in the project folder.
+Project `project.json` `repos` is `[]`. Durable user data still lives in the project folder.
 
 ## Run
 

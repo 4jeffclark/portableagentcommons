@@ -8,8 +8,9 @@ Canonical `pacVersion: "0.2"` unzipped PAC. A packed archive file would be `.pac
 | `example-persona.persona/` | Standalone Persona unit |
 | `example-workspace.pasw/` | PASW workspace unit |
 | `hello-world.pabs/` | Sibling read-only PABS pack unit |
+| `repo` unit `portableagentcommons` | Pointer-only git reference (`https://github.com/4jeffclark/portableagentcommons`, `access: "ro"`). The PAC does not carry the clone. |
 
-This PAC shows all three first-party member standards as sibling units. The PASW workspace also hosts `Personas/example-persona/` for multi-participant instance state. The PABS pack is composed here as a sibling unit rather than installed under `Skills/`. The installed-under-Skills form is [`../hello-world-in-pasw/`](../hello-world-in-pasw/).
+This PAC shows the three first-party member standards plus a git repository unit as siblings. The PASW workspace also hosts `Personas/example-persona/` for multi-participant instance state. The example project's `project.json` `repos` list cross-references the same URL. The PABS pack is composed here as a sibling unit rather than installed under `Skills/`. The installed-under-Skills form is [`../hello-world-in-pasw/`](../hello-world-in-pasw/).
 
 PAC specification: [`../../SPEC.md`](../../SPEC.md). Validate:
 

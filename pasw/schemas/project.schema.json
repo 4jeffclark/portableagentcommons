@@ -2,10 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://portableagentcommons.org/schema/v0.2/project.schema.json",
   "title": "PASW Project Descriptor",
-  "description": "Schema for <projects.root>/<project>/project.json. On-disk format is JSON. Fields are title, sensitivity, and repo only. This file has no paswVersion field; paswVersion belongs to pasw.manifest.json.",
+  "description": "Schema for <projects.root>/<project>/project.json. On-disk format is JSON. Current fields are title, sensitivity, and repos (https:// URLs). The singular repo field is a compatibility alias. This file has no paswVersion field; paswVersion belongs to pasw.manifest.json.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["title", "sensitivity", "repo"],
+  "required": ["title", "sensitivity"],
   "properties": {
     "title": {
       "type": "string",
@@ -16,21 +16,43 @@
       "enum": ["standard", "private"],
       "description": "Agent-behavior rule under whole-workspace access, not an access-control boundary. private: keep facts from this project inside this folder."
     },
+    "repos": {
+      "type": "array",
+      "description": "Git repository https:// URLs. The URL is the identity. Empty when the project has none. When a containing PAC manifest is available, each URL MUST match a repo unit in that manifest.",
+      "items": {
+        "type": "string",
+        "pattern": "^https://.+"
+      }
+    },
     "repo": {
-      "description": "Git repository as an owner/repo slug, an https URL, or null when the project has none.",
+      "description": "Compatibility alias for a single repository. Prefer repos. null, an https:// URL, or a legacy owner/repo slug (the validator requires migrating slugs to an https:// URL in repos).",
       "anyOf": [
         {
           "type": "null"
         },
         {
           "type": "string",
-          "pattern": "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$"
+          "pattern": "^https://.+"
         },
         {
           "type": "string",
-          "pattern": "^https://.+"
+          "pattern": "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$"
         }
       ]
     }
-  }
+  },
+  "oneOf": [
+    {
+      "required": ["repos"],
+      "not": {
+        "required": ["repo"]
+      }
+    },
+    {
+      "required": ["repo"],
+      "not": {
+        "required": ["repos"]
+      }
+    }
+  ]
 }

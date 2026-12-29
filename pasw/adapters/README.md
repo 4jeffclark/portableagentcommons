@@ -17,7 +17,7 @@ Read a **platform adapter** example to connect a client to a PASW workspace, or 
 | File | Product | Pointer | `participant_id` shape |
 | --- | --- | --- | --- |
 | [`grokbot.md`](grokbot.md) | Grok Bot | Bot profile description | `<owner>.grokbot` or `<owner>.grokbot.<instance>` |
-| [`grokbuild.md`](grokbuild.md) | Grok Build | `/join-pac <pac-location> <participant_id> [project]` | `<owner>.grokbuild` |
+| [`grokbuild.md`](grokbuild.md) | Grok Build (code host: attach, bootstrap, cloud handoff) | `/join-pac <pac-location> <participant_id> [project]` | `<owner>.grokbuild` |
 | [`grokweb.md`](grokweb.md) | Grok web | Project Instructions | `<owner>.grokweb` |
 | [`geminiweb.md`](geminiweb.md) | Gemini web | Gem / Project Instructions | `<owner>.geminiweb` |
 | [`geminiconsumeragent.md`](geminiconsumeragent.md) | Gemini Consumer Agent | Agent-tab paste prompt | `<owner>.geminiconsumeragent` |

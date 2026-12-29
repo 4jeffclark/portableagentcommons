@@ -10,13 +10,13 @@ A placeholder project so a new workspace has one working folder. Replace this te
 
 | Path | Role |
 | --- | --- |
-| `project.json` | Title, sensitivity, optional `repo` |
+| `project.json` | Title, sensitivity, `repos` (https:// URLs; empty when none) |
 | `AGENTS.md` | This file |
 | `MEMORY.md` | Optional project-scoped durable notes. Read after this file when present. Append-only. Distinct from persona memory. |
 | `Archive/` | Replaced project files |
 | `Reference/` | Optional third-party read-only material |
 
-`repo` in `project.json` is `null` when this project has no git repository. When it is an `owner/repo` slug or an `https://` URL, agents may read that repository; they still write durable user data **here**.
+`repos` in `project.json` is a list of `https://` git repository URLs. The URL is the identity; when this workspace sits inside a PAC, each URL matches a `repo` unit in that PAC. Empty means this project has no git repository. Durable user data still lives **here**. Git versions the code; this folder holds the collaboration around it.
 
 `sensitivity: private` is an agent-behavior rule under whole-workspace access, not an access wall. Keep facts from a private project inside this folder.
 
@@ -24,3 +24,4 @@ A placeholder project so a new workspace has one working folder. Replace this te
 
 - Final outputs only. Scratch stays in the agent environment and is deleted after the run.
 - Framework files outside `projects.root`, and this `AGENTS.md`, are not edited on a routine project request without the PASW Owner’s permission.
+- A cloned repository's instruction files govern code conventions inside that clone. This workspace's context chain governs agent behaviour and wins on any conflict.

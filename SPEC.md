@@ -24,7 +24,7 @@ PAC composes external contracts **by reference**. It **MUST NOT** fork, duplicat
 
 Current adopted third-party standard: [Agent Skills](https://agentskills.io/specification). PABS `layer1-skills/` and PASW `Skills/<skill-name>/` use that specification as the skill format.
 
-Additional third-party standards slot in by **reference** from a member standard or an adapter. A PAC unit **MAY** declare a `standard` string other than `persona`, `pasw`, or `pabs`. First-party units **MUST** follow the shapes defined by their own specifications.
+Additional third-party standards slot in by **reference** from a member standard or an adapter. A PAC unit **MAY** declare a `standard` string other than `persona`, `pasw`, `pabs`, or `repo`. First-party member-standard units **MUST** follow the shapes defined by their own specifications. Repo units follow [Git repository units](#git-repository-units) in this specification.
 
 ### Transmission and live session
 
@@ -40,11 +40,11 @@ A PAC **MUST NOT** auto-mutate co-packaged units on mount. Sibling units **MUST*
 
 ### Composable building blocks
 
-Each PAC declares whichever standard units it holds in `pac.manifest.json` `units`. Those units **MAY** include Persona units, PASW workspace units, PABS packs, adopted third-party units, or any combination. A valid PAC **MUST** declare at least one member-standard unit (inline or referenced).
+Each PAC declares its units in `pac.manifest.json` `units`. Those units **MAY** include Persona units, PASW workspace units, PABS packs, git repository references, adopted third-party units, or any combination. A valid PAC **MUST** declare at least one unit.
 
 ## Multi-PAC session rules
 
-A session **MAY** mount more than one PAC. Each mounted PAC is a complete, independent PAC instance. A mounted PAC **MAY** be owned by the session's user, by another person, or by a team. It **MAY** expose Persona units, PASW workspace units, PABS packs, or any combination of standard units.
+A session **MAY** mount more than one PAC. Each mounted PAC is a complete, independent PAC instance. A mounted PAC **MAY** be owned by the session's user, by another person, or by a team. It **MAY** expose Persona units, PASW workspace units, PABS packs, git repository references, or any combination of those units.
 
 ### Mount modes
 
@@ -63,12 +63,15 @@ Member-standard access rules:
 | **PABS pack** | Always `ro` during execution | A PABS unit **MUST** declare `access: "ro"`. Execution **MUST NOT** write the pack, including when the containing PAC is mounted `rw`. |
 | **PASW workspace** | `ro` or `rw` | `rw` permits writes that the PASW specification allows. `ro` permits reads only. |
 | **Persona** | `ro` or `rw` | `ro`: load `SOUL.md`, `IDENTITY.md`, and any bundled `MEMORY.md` / recent `memory/` (respecting 1:1-only / no-group-room memory rules); perform zero writes to the persona unit; write new session learnings to the host platform's native memory. `rw`: load the same files and persist new curated lessons and daily notes back to `MEMORY.md` / `memory/` (archive-before-replace on line files if the owner edits them). |
+| **Git repository** | `ro` or `rw` | Declared `access` is a **ceiling**. `ro`: clone, pull, and read; **MUST NOT** commit or push, even when the user's credentials would allow it. `rw`: **MAY** branch, commit, and push, subject to the repository's own rules (protected branches, required reviews). See [Git repository units](#git-repository-units). |
 
 A PAC materialized into an agent's local workspace **MUST** be treated as `ro`.
 
 ### Mount and materialization validation
 
-Before executing work, the agent **MUST** verify reachability and required `ro`/`rw` access for every mounted PAC locator and referenced unit. If a required mount or reference is unreachable or lacks the declared mode, the agent **MUST** fail closed and report the locator and missing access mode.
+Before executing work, the agent **MUST** verify reachability and required `ro`/`rw` access for every mounted PAC locator and every referenced Persona, PASW, and PABS unit. If a required Persona, PASW, or PABS mount or reference is unreachable or lacks the declared mode, the agent **MUST** fail closed and report the locator and missing access mode.
+
+For each repo unit, the agent **MUST** check and report reachability and declared access at mount. The deterministic reference is the unit's `https://` URL; clients **MUST NOT** assume a particular connector, CLI login, or SSH configuration. Missing repo access **MUST NOT** fail a Persona or PASW mount. It **MUST** block only subsequent work that needs that repository. If actual access is less than declared, the agent **MUST** stop that repository work and raise the gap with the user.
 
 ### Symbol union and collisions
 
@@ -83,8 +86,11 @@ When multiple mounted PACs expose the same symbol name (project, persona line, o
 | Each PAC's root governance rules | Writes, archiving, and access inside that PAC's own folder |
 | The working PAC | Project rules and project memory |
 | The persona PAC | Persona voice and private agent memory |
+| A cloned git repository | Code conventions inside that repository (`AGENTS.md` and host rule files in the clone) |
 
 The **working PAC** is the mounted PAC that holds the project in focus. The **persona PAC** is the mounted PAC that holds the persona unit in use. Member standards define the concrete governance files. For PASW, that file is root `AGENTS.md` ([`pasw/SPEC.md`](pasw/SPEC.md)).
+
+A repository's own instruction files govern **code conventions** inside that clone. The PASW context chain ([`pasw/SPEC.md`](pasw/SPEC.md) §7) governs **agent behaviour** and **MUST** win on any conflict. After a clone, a host **MAY** auto-load the repository's instruction files; those files remain subordinate to the PASW chain on behaviour.
 
 ### Sovereignty and privacy
 
@@ -125,9 +131,9 @@ The root index filename is `pac.manifest.json` (`pacVersion: "0.2"`). Field sche
 | `pacVersion` | Wire schema version. **MUST** be `"0.2"` |
 | `kind` | `"pac"` for a live or unzipped PAC. `"archive"` for a packed archive index |
 | `name` | Display name |
-| `units` | Non-empty array of declared member-standard units |
+| `units` | Non-empty array of declared units (member-standard units and git repository references) |
 
-Each unit **MUST** declare:
+Each member-standard unit **MUST** declare:
 
 | Field | Role |
 | --- | --- |
@@ -137,6 +143,8 @@ Each unit **MUST** declare:
 | `access` | `"ro"` or `"rw"` |
 
 When `source` is `"inline"`, the unit **MUST** include `path`: a relative folder path inside the PAC (for example `"example-persona.persona"`, `"example-workspace.pasw"`, `"hello-world.pabs"`). When `source` is `"uri"`, the unit **MUST** include `uri` as an `https://` or `file://` URI, and **MAY** include `ref` and `packPath`. `source` (delivery form) and `access` (mount mode) are independent. Folder names inside the PAC are otherwise unconstrained; `units[].path` / `uri` is the sole index.
+
+Repo units use `standard: "repo"` and the fields in [Git repository units](#git-repository-units). `units[]` is a **flat, unordered** list: there is no primary unit and no hierarchy among repo units.
 
 A PAC manifest **MAY** declare read-only external units (such as PABS packs) by URI reference rather than bundling them inline. Refresh semantics defer to the member standard (such as PABS pre-run refresh) unless the manifest pins a `ref`.
 
@@ -168,6 +176,14 @@ Live/unzipped example:
       "source": "inline",
       "path": "hello-world.pabs",
       "access": "ro"
+    },
+    {
+      "standard": "repo",
+      "id": "portableagentcommons",
+      "source": "uri",
+      "uri": "https://github.com/4jeffclark/portableagentcommons",
+      "access": "ro",
+      "path": "portableagentcommons"
     }
   ]
 }
@@ -184,8 +200,44 @@ A PAC declares member-standard units in `pac.manifest.json`. Each unit is subjec
 | **Persona** | `{id}.persona/` inside a PAC, or `Personas/<line>/` when hosted inside a PASW | `rw` or `ro` | Persona definition and optional bundled memory. Full contract: [`persona/SPEC.md`](persona/SPEC.md) |
 | **PASW workspace** | `{id}.pasw/` | `rw` or `ro` | Shared workspace artifacts, including `roster.csv`, root `AGENTS.md`, projects, hosted personas, and skills. Full contract: [`pasw/SPEC.md`](pasw/SPEC.md) |
 | **PABS pack** | `{packId}.pabs/`, inline or declared by URI reference | Always `ro` during execution | Read-only behavior tree (workflows, skills, overlays, playbooks, contracts). Full contract: [`pabs/standard/`](pabs/standard/) |
+| **Git repository** | Pointer-only `https://` URL (`standard: "repo"`) | `ro` or `rw` (ceiling) | Git clone the user confirms. The PAC never carries repository contents. Rules: [Git repository units](#git-repository-units) |
 
 A PASW workspace **MAY** host PABS packs under `Skills/<packId>.pabs/` **or** a PAC **MAY** compose a sibling read-only PABS unit in the same `pac.manifest.json`. Both forms are valid. See [`pasw/SPEC.md`](pasw/SPEC.md) §12.
+
+### Git repository units
+
+A `standard: "repo"` unit is a pointer to a git repository on any git host. The PAC **MUST NOT** carry the repository's contents. Git versions the code; a PASW workspace holds the collaboration around it.
+
+Each repo unit **MUST** declare:
+
+| Field | Required | Role |
+| --- | --- | --- |
+| `standard` | Yes | `"repo"` |
+| `id` | Yes | Unit identifier |
+| `source` | Yes | `"uri"` (repo units are pointer-only) |
+| `uri` | Yes | Full `https://` URL. That URL is the identity of the unit |
+| `access` | Yes | `"ro"` or `"rw"` (a ceiling; see below) |
+| `ref` | No | Branch or tag to check out when cloning |
+| `path` | No | Checkout folder name hint (a single path segment, not a path inside the PAC) |
+
+The deterministic reference is the `https://` URL. Clients **MUST** check reachability and declared access against that URL. They **MUST NOT** assume a particular connector, CLI login, or SSH configuration.
+
+Declared `access` is a **ceiling**:
+
+- `ro`: the client **MAY** clone, pull, and read. It **MUST NOT** commit or push, even when the user's credentials would allow it.
+- `rw`: the client **MAY** branch, commit, and push, subject to the repository's own rules (protected branches, required reviews).
+
+If actual access is less than declared, the agent **MUST** stop and raise the gap with the user.
+
+Declaring a repo unit makes the repository **available**. Agents **MUST NOT** clone, pull, or modify a repository unless the user asks. Commits and pushes **MUST** have an explicit user request and declared `access: "rw"`.
+
+Before cloning any repo unit, the agent **MUST** list every repo unit in the mounted PAC — URL, `ref`, declared access, target folder, and which of those URLs the working PASW project lists — and **MUST** ask the user which, if any, to clone. The agent **MUST** clone exactly the units the user picks. That confirmation applies on every join, including first-time bootstrap.
+
+Agents **MUST NOT** copy repository contents into a PASW or PAC. Agents **MUST NOT** commit PASW content into a repository unless the user explicitly exports it.
+
+A PASW project's `project.json` `repos` array lists the same `https://` URLs as a cross-reference. The URL is the identity. When a containing PAC manifest is available, each listed URL **MUST** match a repo unit in that manifest. See [`pasw/SPEC.md`](pasw/SPEC.md) §9.
+
+Out of scope for this version: multi-root editor workspaces, monorepo subfolders, git submodules, creating new repositories, and pull-request flows.
 
 ### PAC Archive (`.pac.zip` / `.pac.gz` / `.pacx`)
 
@@ -202,7 +254,7 @@ Archive files **MUST** use one of those extensions. A bare `.pac` file extension
 | Entry | Required | Notes |
 | --- | --- | --- |
 | `pac.manifest.json` | Yes, when using the archive form | Sole index; `kind` is `"archive"` when packed, `"pac"` when live or unzipped |
-| Declared unit trees | Per `units[]` | Inline units **MUST** exist at `units[].path`. Pointer units **MUST** use `units[].uri`. Conventional names (`{id}.persona/`, `{packId}.pabs/`, `{id}.pasw/`) **MAY** be used. |
+| Declared unit trees | Per `units[]` | Inline units **MUST** exist at `units[].path`. Pointer units **MUST** use `units[].uri`. Repo units **MUST NOT** include repository contents in the archive. Conventional names (`{id}.persona/`, `{packId}.pabs/`, `{id}.pasw/`) **MAY** be used. |
 | `README.md` | Optional | Human index |
 
 An archive **MAY** contain any non-empty combination of declared units.
