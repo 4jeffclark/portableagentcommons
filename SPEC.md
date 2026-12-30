@@ -62,8 +62,10 @@ Member-standard access rules:
 | --- | --- | --- |
 | **PABS pack** | Always `ro` during execution | A PABS unit **MUST** declare `access: "ro"`. Execution **MUST NOT** write the pack, including when the containing PAC is mounted `rw`. |
 | **PASW workspace** | `ro` or `rw` | `rw` permits writes that the PASW specification allows. `ro` permits reads only. |
-| **Persona** | `ro` or `rw` | `ro`: load `SOUL.md`, `IDENTITY.md`, and any bundled `MEMORY.md` / recent `memory/` (respecting 1:1-only / no-group-room memory rules); perform zero writes to the persona unit; write new session learnings to the host platform's native memory. `rw`: load the same files and persist new curated lessons and daily notes back to `MEMORY.md` / `memory/` (archive-before-replace on line files if the owner edits them). |
+| **Persona** | `ro` or `rw` | `ro`: load `SOUL.md`, `IDENTITY.md`, and any bundled `MEMORY.md` / recent `memory/` (respecting 1:1-only / no-group-room memory rules); perform zero writes to the persona unit; write new session learnings to the host platform's native memory. `rw`: load the same files and persist new curated lessons and daily notes back to `MEMORY.md` / `memory/` (archive-before-replace on line files if the owner edits them). A `source: "uri"` unit that points at a PASW-hosted `Personas/<line>/` folder loads **line files only** (see below). |
 | **Git repository** | `ro` or `rw` | Declared `access` is a **ceiling**. `ro`: clone, pull, and read; **MUST NOT** commit or push, even when the user's credentials would allow it. `rw`: **MAY** branch, commit, and push, subject to the repository's own rules (protected branches, required reviews). See [Git repository units](#git-repository-units). |
+
+When a `standard: "persona"` unit has `source: "uri"` and the URI resolves to a PASW-hosted `Personas/<line>/` folder, the session **MUST** load only the line files: `persona.manifest.json`, `SOUL.md`, `IDENTITY.md`, and any line-root `MEMORY.md` / recent line-root `memory/`. The session **MUST NOT** load or write any `<participant_id>/` instance folder through that persona unit. Instance memory belongs to those participants on the PASW workspace; a participant writes their own instance folder only through a mounted PASW unit ([`pasw/SPEC.md`](pasw/SPEC.md) §10). That URI unit **SHOULD** declare `access: "ro"`. Snapshot export of a hosted line is defined in [`persona/SPEC.md`](persona/SPEC.md) §7.
 
 A PAC materialized into an agent's local workspace **MUST** be treated as `ro`.
 
@@ -191,13 +193,25 @@ Live/unzipped example:
 
 Unpacked example: [`examples/example-archive/`](examples/example-archive/).
 
+A persona unit **MAY** point at a live PASW-hosted line instead of bundling a copy. The session loads line files only ([Mount modes](#mount-modes)):
+
+```json
+{
+  "standard": "persona",
+  "id": "example-persona",
+  "source": "uri",
+  "uri": "file:///shares/example-workspace.pasw/Personas/example-persona",
+  "access": "ro"
+}
+```
+
 ### Member-standard units
 
 A PAC declares member-standard units in `pac.manifest.json`. Each unit is subject to PAC mount and validation rules. Placement inside the PAC is solely the `path` or `uri` on that unit's `units[]` entry. Each unit's internal layout is defined by that unit's own specification.
 
 | Unit | Form | Mount | Role |
 | --- | --- | --- | --- |
-| **Persona** | `{id}.persona/` inside a PAC, or `Personas/<line>/` when hosted inside a PASW | `rw` or `ro` | Persona definition and optional bundled memory. Full contract: [`persona/SPEC.md`](persona/SPEC.md) |
+| **Persona** | `{id}.persona/` inside a PAC, or `Personas/<line>/` when hosted inside a PASW | `rw` or `ro` | Persona definition and optional bundled memory. A snapshot of a hosted line is a standalone `{id}.persona/` unit with `derivedFrom` provenance, normally `ro`. A `source: "uri"` unit **MAY** point at a live `Personas/<line>/` folder and then loads line files only. Full contract: [`persona/SPEC.md`](persona/SPEC.md) |
 | **PASW workspace** | `{id}.pasw/` | `rw` or `ro` | Shared workspace artifacts, including `roster.csv`, root `AGENTS.md`, projects, hosted personas, and skills. Full contract: [`pasw/SPEC.md`](pasw/SPEC.md) |
 | **PABS pack** | `{packId}.pabs/`, inline or declared by URI reference | Always `ro` during execution | Read-only behavior tree (workflows, skills, overlays, playbooks, contracts). Full contract: [`pabs/standard/`](pabs/standard/) |
 | **Git repository** | Pointer-only `https://` URL (`standard: "repo"`) | `ro` or `rw` (ceiling) | Git clone the user confirms. The PAC never carries repository contents. Rules: [Git repository units](#git-repository-units) |

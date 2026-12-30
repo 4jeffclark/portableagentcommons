@@ -40,6 +40,24 @@
           "type": "string"
         }
       }
+    },
+    "derivedFrom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["uri", "date"],
+      "description": "Provenance of a snapshot exported from a live PASW-hosted Personas/<line>/ folder. Presence of this object marks the unit as a snapshot.",
+      "properties": {
+        "uri": {
+          "type": "string",
+          "pattern": "^(https://|file://).+",
+          "description": "https:// or file:// URI of the live Personas/<line>/ folder this snapshot was exported from."
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Export date (YYYY-MM-DD)."
+        }
+      }
     }
   }
 }

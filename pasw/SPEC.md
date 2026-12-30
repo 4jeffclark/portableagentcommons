@@ -25,7 +25,7 @@ A PASW instance:
 
 The workspace display name in `pasw.manifest.json` is `name`. The storage root is the folder that contains `pasw.manifest.json`. When declared as an inline PAC unit, that folder **MUST** be the path in `units[].path`.
 
-PASW is the shared storage root where projects, hosted Persona lines, skills, and optionally installed PABS packs live when several humans and their agents work together. A sibling PABS unit **MAY** also be composed in the same PAC (see §12).
+PASW is the shared storage root where hosted Persona lines, skills, optionally installed PABS packs, and project trees live when several humans and their agents work together. A workspace **MAY** host live persona lines and their participants' instance state with an empty `projects.root`. A sibling PABS unit **MAY** also be composed in the same PAC (see §12).
 
 ### 1.1 Transmission and joining via a PAC
 
@@ -214,14 +214,14 @@ The storage root **MUST** contain:
 ├── Personas/                   ← Personas/AGENTS.md + line folders and per-participant instance state
 ├── Skills/                     ← single behavior library (skills and PABS packs)
 ├── Templates/                  ← project.json
-└── <projects.root>/            ← durable per-project user data (default Projects/)
+└── <projects.root>/            ← durable per-project user data (default Projects/; MAY be empty)
 ```
 
 Required at the storage root: `AGENTS.md`, `USER.md`, `Archive/`, `Skills/`, `pasw.manifest.json`, and `roster.csv`.
 
-There **MUST NOT** be a directory named `platform/` or `project/` at the storage root. There **MUST NOT** be a `_ToTrash` folder or filename anywhere in the tree. Platform practice **MUST** live in files `AGENTS.<Platform>.md` beside the common `AGENTS.md`, and only when that platform has PAC-level tool or connector constraints. Human setup notes **MUST** live under `Setup/`, not at the storage root. Project trees **MUST** live under the folder named by `pasw.manifest.json` `projects.root` (default `Projects/`; a trailing slash is optional). Persona trees **MUST** live under `Personas/`.
+There **MUST NOT** be a directory named `platform/` or `project/` at the storage root. There **MUST NOT** be a `_ToTrash` folder or filename anywhere in the tree. Platform practice **MUST** live in files `AGENTS.<Platform>.md` beside the common `AGENTS.md`, and only when that platform has PAC-level tool or connector constraints. Human setup notes **MUST** live under `Setup/`, not at the storage root. Project trees **MUST** live under the folder named by `pasw.manifest.json` `projects.root` (default `Projects/`; a trailing slash is optional) when any exist. Persona trees **MUST** live under `Personas/`.
 
-That projects folder **MAY** contain **container** folders (grouping folders with no `AGENTS.md` of their own) and **project** folders (folders with the project skeleton in §9). Custom names such as `ProjectsDataStores/` are conformant when declared as `projects.root`.
+That projects folder **MAY** be empty (zero project trees). A workspace **MAY** exist only to host live persona lines and their participants' instance state. Implementations **MUST** accept an empty `projects.root` folder and a missing `projects.root` folder as the same case. When present, that folder **MAY** contain **container** folders (grouping folders with no `AGENTS.md` of their own) and **project** folders (folders with the project skeleton in §9). Custom names such as `ProjectsDataStores/` are conformant when declared as `projects.root`.
 
 Forbidden in file names: `:`, `\`, `/`, `*`, `?`, `"`, `<`, `>`, `|`, leading or trailing space, trailing dot.
 
@@ -238,7 +238,7 @@ Required fields for `kind: pasw-workspace`:
 | `paswVersion` | Wire schema version for this file (`"0.2"` for this specification) |
 | `kind` | `pasw-workspace` |
 | `name` | Workspace display name |
-| `projects.root` | Folder at the storage root that holds project trees (default `Projects/` when a live tree uses that name) |
+| `projects.root` | Folder at the storage root that holds project trees when any exist (default `Projects/` when a live tree uses that name). The folder **MAY** be empty |
 | `access.scope` | `whole-workspace` |
 | `access.roster` | `roster.csv` |
 
@@ -257,7 +257,7 @@ Optional:
 }
 ```
 
-`projects.root` **MUST** be treated as `Projects` when omitted. Implementations **MUST** accept both the default `Projects/` and a custom folder name declared in that field.
+`projects.root` **MUST** be treated as `Projects` when the field is omitted from the manifest. Implementations **MUST** accept both the default `Projects/` and a custom folder name declared in that field. An empty or missing folder at that path is valid.
 
 A copy-ready file is [`templates/pasw.manifest.json`](templates/pasw.manifest.json).
 
@@ -270,7 +270,7 @@ Root `AGENTS.md` **MUST** state this start order (platform-neutral):
 3. Read the common `AGENTS.md`, then `USER.md`.
 4. Read the matching `AGENTS.<Platform>.md` if it exists.
 5. If the agent has a persona: read `Personas/AGENTS.md`, then the line `Personas/<line>/persona.manifest.json` → `SOUL.md` → `IDENTITY.md`, then the instance `Personas/<line>/<participant_id>/MEMORY.md` (**only** in 1:1 chats and routines; never group rooms; this skip rule does **not** apply to project `MEMORY.md`) → `memory/` for today and yesterday (`memory/YYYY-MM-DD.md`). Optional `REQUISITIONS.md` for personas that take a work queue.
-6. For each project the agent works in, read that project-root `AGENTS.md` (if present), then that project’s `MEMORY.md` if present, and note skills in `Skills/` whose scope covers this persona line or those projects. If `project.json` `sensitivity` is `private`, keep facts from that project inside that folder (agent-behavior rule, not an access wall).
+6. For each project the agent works in, read that project-root `AGENTS.md` (if present), then that project’s `MEMORY.md` if present, and note skills in `Skills/` whose scope covers this persona line or those projects. If `project.json` `sensitivity` is `private`, keep facts from that project inside that folder (agent-behavior rule, not an access wall). When `projects.root` contains no project trees, this step has no project folders to read.
 7. Apply precedence (§7), then do the requested work (archive-before-replace, workspace boundary, edit-scope).
 
 ## 7. Precedence
@@ -314,7 +314,9 @@ Do not copy a live `USER.md` into a public repository.
 
 ## 9. Projects
 
-`pasw.manifest.json` `projects.root` names the durable **user datastore** analogue used with PABS principles (default `Projects/`):
+`pasw.manifest.json` `projects.root` names the durable **user datastore** analogue used with PABS principles (default `Projects/`). A workspace **MAY** have zero project trees under that folder; that case is valid. Hosted persona lines and instance state do not require a project folder.
+
+When project trees exist:
 
 - One folder per project. A folder **MAY** be a **container** of projects (a grouping folder with no `AGENTS.md` of its own) or a **project** (a folder with the project skeleton).
 - A project folder **MUST** include `project.json`, `AGENTS.md`, and `Archive/`. It **MAY** include `Reference/` for third-party read-only material. `MEMORY.md` **MAY** record project-scoped durable notes. When present, agents **SHOULD** read project `MEMORY.md` after that project’s `AGENTS.md`. Project memory is append-only, stays inside that project, and is distinct from persona `MEMORY.md`.
@@ -360,6 +362,10 @@ A persona instance folder **MUST** contain instance state only: `MEMORY.md`, `me
 Any number of agent participants **MAY** use the same persona line. They share `Personas/<line>/` for the line definition and use distinct `Personas/<line>/<participant_id>/` folders for individual instance state. A persona **MAY** serve several projects.
 
 A standalone `{id}.persona/` unit **MAY** also be composed as a sibling PAC unit (see [`../SPEC.md`](../SPEC.md)). Hosted `Personas/<line>/` folders remain the workspace copy used during PASW runs. Importing a sibling Persona unit into `Personas/` **MUST** follow §1.1 (explicit user request and a `Setup/SYNC-LOG.md` entry).
+
+The owner **MAY** export a hosted line as a snapshot `{id}.persona/` unit for read-only transmission. Export copies the required line files, **MAY** fold in memory the owner chooses, **MUST** set `derivedFrom` on the snapshot manifest, and **MUST** omit every `<participant_id>/` instance folder. Snapshot contract: [`../persona/SPEC.md`](../persona/SPEC.md) §7.
+
+When a PAC persona unit with `source: "uri"` points at this `Personas/<line>/` folder, the session **MUST** load the line files only (`persona.manifest.json`, `SOUL.md`, `IDENTITY.md`, and any line-root `MEMORY.md` / `memory/`). The session **MUST NOT** load or write any `<participant_id>/` instance folder through that persona unit. Instance-folder writes happen only through this PASW unit for the calling `participant_id`. PAC mount composition: [`../SPEC.md#mount-modes`](../SPEC.md#mount-modes). Persona URI rule: [`../persona/SPEC.md`](../persona/SPEC.md) §8.
 
 ## 11. Persona instance `MEMORY.md` loading
 
@@ -472,7 +478,7 @@ Each `Setup/SETUP.<Platform>.md` **SHOULD** be a quick reference with this shape
    3. **Configure the minimal platform adapter.** Create `AGENTS.<Platform>.md` only when this platform has PAC-level tool or connector constraints. Set the platform’s pointer field. The pointer **MUST** state `participant_id`, and `Persona: <line>` only when that participant has a persona.
    4. **Verify** — in **one fresh session**, run three sequential checks in order and stop at the first failure:
       1. **Join and start chain.** Follow the start order in §6. Pass: start order is followed, including the `roster.csv` read after the `pasw.manifest.json` rescan; precedence is root > `USER.md` > platform > project > persona; this `participant_id` is on `roster.csv`; the replace rule is archive-before-replace (§13 rule 3); the irreversible-action gate and PAC sovereignty rules are in force.
-      2. **Persona and project context.** Confirm persona files (if any) at `Personas/<line>/<participant_id>/` and summarize `<projects.root>/<project>/` (including key facts from `project.json`) and the git repositories listed in `project.json` `repos`. If `repos` is empty, say so; if a listed repository cannot be accessed, report the exact reason rather than guessing. Missing repo access blocks only work that needs that repository.
+      2. **Persona and project context.** Confirm persona files (if any) at `Personas/<line>/<participant_id>/`. If `projects.root` has no project trees, say so. Otherwise summarize `<projects.root>/<project>/` (including key facts from `project.json`) and the git repositories listed in `project.json` `repos`. If `repos` is empty, say so; if a listed repository cannot be accessed, report the exact reason rather than guessing. Missing repo access blocks only work that needs that repository.
       3. **Reversible write and cleanup.** Create a dated smoke-test file in `<share root>/Archive`, then trash it. If trash is refused, the PASW Owner trashes it. Then, without editing any live file, copy a root file into `Archive/` with a dated name and trash the copy. State the rule 3 fallback for replacing a live file. Smoke-test files created for this check **MAY** be trashed by the agent; that is the test-only exception to approved-trash.
 4. **Notes** for platform-specific limits (informative).
 

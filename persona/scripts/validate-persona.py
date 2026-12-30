@@ -20,6 +20,7 @@ MANIFEST_NAME = "persona.manifest.json"
 REQUIRED_FILES = [MANIFEST_NAME, "SOUL.md", "IDENTITY.md"]
 OPTIONAL_FILES = {"MEMORY.md"}
 OPTIONAL_DIRS = {"memory", "Archive"}
+SNAPSHOT_ALLOWED_DIRS = {"memory", "Archive"}
 DAY_NOTE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}\.md$")
 SKIP_NAMES = {".gitkeep", ".gitignore"}
 
@@ -89,6 +90,16 @@ def validate_persona_dir(root: Path) -> list[str]:
     for error in sorted(validator.iter_errors(data), key=lambda e: list(e.path)):
         loc = ".".join(str(p) for p in error.path) or "(root)"
         errors.append(f"{manifest_path}: {loc}: {error.message}")
+
+    if isinstance(data.get("derivedFrom"), dict):
+        for child in sorted(p for p in root.iterdir() if p.is_dir()):
+            if child.name.startswith(".") or child.name in SKIP_DIRS:
+                continue
+            if child.name not in SNAPSHOT_ALLOWED_DIRS:
+                errors.append(
+                    f"{child}: snapshot units may hold only memory/ and Archive/ "
+                    "beside the required line files (no participant instance folders)"
+                )
 
     memory_dir = root / "memory"
     if memory_dir.is_dir():

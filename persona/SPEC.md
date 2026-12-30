@@ -19,7 +19,7 @@ A Persona unit:
 - **MAY** include bundled state: `MEMORY.md`, `memory/` (`YYYY-MM-DD.md`), and `Archive/`.
 - **MUST NOT** require `roster.csv`. Participant identity is a PASW concern when the unit is hosted in a workspace.
 
-Standalone form inside a PAC: `{id}.persona/`. Hosted form inside a PASW: `Personas/<line>/`. PASW's multi-participant overlay is defined in [`../pasw/SPEC.md`](../pasw/SPEC.md) §10.
+Standalone form inside a PAC: `{id}.persona/`. Hosted form inside a PASW: `Personas/<line>/`. A snapshot of a hosted line is a standalone `{id}.persona/` unit with `derivedFrom` set (§7). PASW's multi-participant overlay is defined in [`../pasw/SPEC.md`](../pasw/SPEC.md) §10.
 
 ## 2. Manifest (`persona.manifest.json`)
 
@@ -40,6 +40,7 @@ Optional fields:
 | --- | --- |
 | `description` | Human summary |
 | `memory` | Metadata about bundled memory (`included`, `description`). Presence of this object does not require `MEMORY.md` on disk |
+| `derivedFrom` | Snapshot provenance (`uri`, `date`). Presence of this object marks the unit as a snapshot of a live PASW-hosted line (§7) |
 
 Example:
 
@@ -69,7 +70,7 @@ Example:
 └── Archive/                     ← optional: replaced line files
 ```
 
-When hosted inside a PASW workspace, the same required files live at `Personas/<line>/`. PASW **MAY** add per-`participant_id` instance folders beside those files (see §6).
+When hosted inside a PASW workspace, the same required files live at `Personas/<line>/`. PASW **MAY** add per-`participant_id` instance folders beside those files (see §6). A snapshot of that hosted line is a standalone `{id}.persona/` unit (see §7).
 
 `SOUL.md` **MUST** state tone, values, and boundaries. A persona **MUST NOT** override workspace rules, project rules, approval gates, or safety.
 
@@ -132,6 +133,46 @@ Any number of agent participants **MAY** use the same persona line. They share `
 
 A standalone `{id}.persona/` unit **MAY** keep memory at the unit root (`MEMORY.md`, `memory/`) because there is a single writer. A PASW-hosted line **SHOULD** keep per-participant memory in instance folders rather than at the line root, so writers do not collide.
 
-## 7. Version
+## 7. Snapshots of a hosted line
+
+A **snapshot** is a standalone `{id}.persona/` unit exported from a PASW-hosted `Personas/<line>/` folder for read-only transmission.
+
+The owner **MUST**:
+
+1. Copy the required line files into the snapshot unit root: `persona.manifest.json`, `SOUL.md`, and `IDENTITY.md`.
+2. Set `derivedFrom` on that manifest:
+   - `uri`: `https://` or `file://` URI of the live `Personas/<line>/` folder
+   - `date`: export date as `YYYY-MM-DD`
+3. Omit every `<participant_id>/` instance folder.
+
+The owner **MAY** fold in memory they choose: copy one instance's `MEMORY.md` and/or `memory/` (or line-root `MEMORY.md` / `memory/` when present) onto the snapshot unit root. The owner **MAY** copy the line's `Archive/`.
+
+A snapshot unit **SHOULD** be mounted `ro`. On `ro`, new session learnings go to the host platform's native memory (§5).
+
+Example `derivedFrom`:
+
+```json
+{
+  "derivedFrom": {
+    "uri": "file:///shares/example-workspace.pasw/Personas/example-persona",
+    "date": "2026-12-30"
+  }
+}
+```
+
+## 8. URI reference to a hosted line
+
+When a PAC persona unit with `source: "uri"` points at a PASW-hosted `Personas/<line>/` folder, the session **MUST** load only the line files:
+
+- `persona.manifest.json`
+- `SOUL.md`
+- `IDENTITY.md`
+- line-root `MEMORY.md` and recent line-root `memory/` when present
+
+The session **MUST NOT** load or write any `<participant_id>/` instance folder through that persona unit. Instance memory belongs to those participants on the PASW workspace. A participant writes their own instance folder only through a mounted PASW unit, following [`../pasw/SPEC.md`](../pasw/SPEC.md) §10 and §11.
+
+That URI unit **SHOULD** declare `access: "ro"`. PAC mount composition: [`../SPEC.md#mount-modes`](../SPEC.md#mount-modes).
+
+## 9. Version
 
 Persona specification v0.2. Wire schema version for `persona.manifest.json` is `personaVersion` `"0.2"` as declared in [`schemas/persona.manifest.schema.json`](schemas/persona.manifest.schema.json).

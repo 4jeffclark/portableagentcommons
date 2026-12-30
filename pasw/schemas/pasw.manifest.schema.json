@@ -43,7 +43,7 @@
         "root": {
           "type": "string",
           "minLength": 1,
-          "description": "Folder name at the storage root that holds project trees. Default Projects (trailing slash optional). Custom names are conformant when declared here."
+          "description": "Folder name at the storage root that holds project trees when any exist. Default Projects (trailing slash optional). The folder may be empty. Custom names are conformant when declared here."
         }
       }
     },

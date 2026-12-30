@@ -114,5 +114,92 @@ class NegativeTests(unittest.TestCase):
         self.assertEqual(validate_persona.main([]), 0)
 
 
+class SnapshotTests(unittest.TestCase):
+    def _write_manifest(self, root: Path, **extra: object) -> None:
+        path = root / "persona.manifest.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data.update(extra)
+        path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+    def test_snapshot_with_derived_from_is_valid(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _copy_template(tmp)
+            self._write_manifest(
+                root,
+                derivedFrom={
+                    "uri": "file:///shares/example-workspace.pasw/Personas/example-persona",
+                    "date": "2026-12-30",
+                },
+            )
+            errors = validate_persona.validate_persona_dir(root)
+            self.assertEqual(errors, [])
+
+    def test_snapshot_https_uri_is_valid(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _copy_template(tmp)
+            self._write_manifest(
+                root,
+                derivedFrom={
+                    "uri": "https://example.com/example-workspace.pasw/Personas/example-persona",
+                    "date": "2026-12-30",
+                },
+            )
+            errors = validate_persona.validate_persona_dir(root)
+            self.assertEqual(errors, [])
+
+    def test_snapshot_rejects_instance_folder(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _copy_template(tmp)
+            self._write_manifest(
+                root,
+                derivedFrom={
+                    "uri": "file:///shares/example-workspace.pasw/Personas/example-persona",
+                    "date": "2026-12-30",
+                },
+            )
+            instance = root / "owner-example.example-bot"
+            instance.mkdir()
+            (instance / "MEMORY.md").write_text("# MEMORY.md\n", encoding="utf-8")
+            errors = validate_persona.validate_persona_dir(root)
+            blob = "\n".join(errors)
+            self.assertTrue("snapshot units may hold only memory/" in blob, msg=blob)
+
+    def test_derived_from_rejects_bad_date(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _copy_template(tmp)
+            self._write_manifest(
+                root,
+                derivedFrom={
+                    "uri": "file:///shares/example-workspace.pasw/Personas/example-persona",
+                    "date": "30-12-2026",
+                },
+            )
+            errors = validate_persona.validate_persona_dir(root)
+            blob = "\n".join(errors)
+            self.assertTrue("date" in blob or "does not match" in blob, msg=blob)
+
+    def test_derived_from_rejects_non_https_file_uri(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _copy_template(tmp)
+            self._write_manifest(
+                root,
+                derivedFrom={
+                    "uri": "http://example.com/Personas/example-persona",
+                    "date": "2026-12-30",
+                },
+            )
+            errors = validate_persona.validate_persona_dir(root)
+            blob = "\n".join(errors)
+            self.assertTrue("uri" in blob or "does not match" in blob, msg=blob)
+
+    def test_derived_from_requires_uri_and_date(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _copy_template(tmp)
+            self._write_manifest(root, derivedFrom={"uri": "file:///tmp/line"})
+            errors = validate_persona.validate_persona_dir(root)
+            blob = "\n".join(errors)
+            self.assertTrue("date" in blob, msg=blob)
+
+
 if __name__ == "__main__":
     unittest.main()

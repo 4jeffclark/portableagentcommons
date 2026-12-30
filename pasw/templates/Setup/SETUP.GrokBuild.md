@@ -65,7 +65,7 @@ Join `<share root>` with `/join-pac <pac-location> owner-example.grokbuild` and 
 
 #### Check 2 — Persona and project context
 
-Confirm persona files (if any) at `Personas/<line>/<participant_id>/` and summarize `<projects.root>/<project>/` including `project.json`. State the exact `repos` list. If `repos` is empty, say so. List every PAC `repo` unit and which of those URLs this project lists. If a listed repository cannot be accessed, report the exact reason rather than guessing. Missing repo access blocks only work that needs that repository.
+Confirm persona files (if any) at `Personas/<line>/<participant_id>/` and summarize `<projects.root>/<project>/` including `project.json`. If `projects.root` has no project trees, say so. State the exact `repos` list. If `repos` is empty, say so. List every PAC `repo` unit and which of those URLs this project lists. If a listed repository cannot be accessed, report the exact reason rather than guessing. Missing repo access blocks only work that needs that repository.
 
 Pass: summary matches the real files; `repos` is exact; persona/project context matches the request (working focus, not an access wall).
 

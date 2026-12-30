@@ -165,5 +165,41 @@ class RepoUnitTests(unittest.TestCase):
             self.assertTrue(errors, msg="inline repo unit must fail")
 
 
+class PersonaUnitTests(unittest.TestCase):
+    def _copy_archive(self, tmp: str) -> Path:
+        dest = Path(tmp) / "pac"
+        shutil.copytree(EXAMPLE_ARCHIVE, dest)
+        return dest
+
+    def test_persona_uri_to_hosted_line_is_accepted(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._copy_archive(tmp)
+            manifest = _load_manifest(root)
+            for unit in manifest["units"]:
+                if unit.get("standard") == "persona":
+                    unit["source"] = "uri"
+                    unit.pop("path", None)
+                    unit["uri"] = (
+                        "file:///shares/example-workspace.pasw/Personas/example-persona"
+                    )
+                    unit["access"] = "ro"
+            _write_manifest(root, manifest)
+            errors = validate_pac.validate_pac_root(root)
+            self.assertEqual(errors, [])
+
+    def test_snapshot_persona_inline_validates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._copy_archive(tmp)
+            path = root / "example-persona.persona" / "persona.manifest.json"
+            data = json.loads(path.read_text(encoding="utf-8"))
+            data["derivedFrom"] = {
+                "uri": "file:///shares/example-workspace.pasw/Personas/example-persona",
+                "date": "2026-12-30",
+            }
+            path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+            errors = validate_pac.validate_pac_root(root)
+            self.assertEqual(errors, [])
+
+
 if __name__ == "__main__":
     unittest.main()

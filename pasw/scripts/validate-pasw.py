@@ -5,7 +5,8 @@ Default (no args): validate the starter kit under pasw/templates, plus
 repo-level checks (archive index, hello-world folder hashes, kit-example drift).
 
 With a workspace root argument: validate that PASW instance (pasw.manifest.json,
-roster, project descriptors, configurable projects.root, persona instance folders).
+roster, project descriptors, configurable projects.root which may be empty,
+persona instance folders).
 """
 from __future__ import annotations
 
@@ -562,7 +563,6 @@ def validate_project_skeleton(
     root_name = projects_root_from_manifest(manifest)
     projects_root = workspace / root_name
     if not projects_root.is_dir():
-        errors.append(f"{projects_root}: projects.root folder is missing")
         return errors
 
     stack = [projects_root]

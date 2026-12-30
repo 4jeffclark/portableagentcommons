@@ -10,7 +10,7 @@ Storage-root display name: `example-workspace.pasw`. That name is a folder, not 
 2. Read `roster.csv` and look up the participant by `participant_id`.
 3. Follow root `AGENTS.md`.
 
-A participant is either on `roster.csv` or not a member of this workspace.
+A participant is either on `roster.csv` or not a member of this workspace. This example includes `Projects/example-project/`; an empty `Projects/` folder is also a valid PASW (a workspace that hosts only persona lines and instance state).
 
 ## Validate
 

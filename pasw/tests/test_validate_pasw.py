@@ -277,6 +277,21 @@ class NegativeMustTests(unittest.TestCase):
             blob = _joined(errors)
             self.assertTrue("title" in blob, msg=blob)
 
+    def test_empty_projects_root_is_valid(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            shutil.rmtree(workspace / "Projects")
+            (workspace / "Projects").mkdir()
+            errors = _validate_dir(workspace)
+            self.assertEqual(errors, [])
+
+    def test_omitted_projects_root_is_valid(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = self._copy_kit(tmp)
+            shutil.rmtree(workspace / "Projects")
+            errors = _validate_dir(workspace)
+            self.assertEqual(errors, [])
+
     def test_project_repos_empty_is_valid(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             workspace = self._copy_kit(tmp)
