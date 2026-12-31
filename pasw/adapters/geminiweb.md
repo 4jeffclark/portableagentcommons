@@ -8,7 +8,7 @@ This file is a template/example of a user-authored adapter: a prompt or configur
 
 ### Prerequisites and identity
 
-**Standards repository (recommended):** Gemini Web has no URL fetch tool. Import `https://github.com/4jeffclark/portableagentcommons` (branch `main` while it matches tag `v0.2.2`) into the Gem via **Add files → Import code** so the agent can read the pinned specifications directly. Do not attach it as a web link (that exposes only the README).
+**Standards repository (recommended):** Gemini Web has no URL fetch tool. Add a **website** resource to the Gemini project or Gem with the URL of the standards repository at the pinned revision named in the workspace's orientation, `https://github.com/<owner>/<repo>/tree/<tag>`. The agent then learns the specification from that resource, starting with the specification path named in the orientation. GitHub Import code (**Add files → Import code**) is an untested alternative.
 
 Gemini web reaches Drive through the **signed-in Google Drive connector** under the PASW Owner’s Drive identity (`share_identity` on its `roster.csv` row). Default `share_identity` is the PASW Owner’s Google Drive identity (illustrative `owner@example.com`). That account has **full Google Drive access**, not access limited to a single shared folder.
 
