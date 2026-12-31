@@ -8,7 +8,7 @@ Pack `README.md` is lightweight user documentation. It is not authoritative for 
 
 ---
 
-After this document, the agent **MUST** read the **Specification orientation** section, and only that section, of the PAC specification at <https://raw.githubusercontent.com/4jeffclark/portableagentcommons/v0.2.1/SPEC.md>, unless this session has already read that section. That section is the single source of the shared orientation rules.
+After this document, the agent **MUST** read the **Reference access and provenance** and **Specification orientation** sections of the PAC specification at <https://github.com/4jeffclark/portableagentcommons/tree/v0.2.2> (`SPEC.md`), unless this session has already read them. Those sections are the single source of the shared access, provenance, and orientation rules.
 
 ## Read order
 

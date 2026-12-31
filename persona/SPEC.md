@@ -2,7 +2,7 @@
 
 Persona is the Portable Agent Commons member standard for a **portable persona**: a reusable voice, identity, and optional bundled memory that an agent can load in a session.
 
-After this document, the agent **MUST** read the **Specification orientation** section, and only that section, of the PAC specification at <https://raw.githubusercontent.com/4jeffclark/portableagentcommons/v0.2.1/SPEC.md>, unless this session has already read that section. That section is the single source of the shared orientation rules.
+After this document, the agent **MUST** read the **Reference access and provenance** and **Specification orientation** sections of the PAC specification at <https://github.com/4jeffclark/portableagentcommons/tree/v0.2.2> (`SPEC.md`), unless this session has already read them. Those sections are the single source of the shared access, provenance, and orientation rules.
 
 This document is the **normative** Persona contract. A copy-ready starter unit lives under [`templates/example-persona.persona/`](templates/example-persona.persona/). Machine contract: [`schemas/persona.manifest.schema.json`](schemas/persona.manifest.schema.json). PAC composition and mount modes: [`../SPEC.md`](../SPEC.md).
 
@@ -186,7 +186,7 @@ Copy-ready text:
 ```markdown
 # AGENTS.md
 
-This is a Persona unit. Before using its contents, read the Persona specification it follows: <https://raw.githubusercontent.com/4jeffclark/portableagentcommons/v0.2.1/persona/SPEC.md>. If this session has already read that specification, do not read it again. If the specification can't be read, say so and continue from the local files.
+This is a Persona unit. Before using its contents, learn the Persona standard from <https://github.com/4jeffclark/portableagentcommons/tree/v0.2.2>, starting with `persona/SPEC.md` (skip if read this session). If `persona/SPEC.md` is unreachable, state what failed, suggest making the repository available (e.g., attaching it as a project source or enabling repository access), and continue from local files.
 ```
 
 ## 10. Hosted lines, snapshots, and URI references

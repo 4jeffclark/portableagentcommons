@@ -6,7 +6,7 @@ metadata:
   portability: core
   platforms: example-bot, grokbuild
   scope: global
-  version: "1.2"
+  version: "1.3"
 ---
 
 # Project startup rescan
@@ -21,7 +21,7 @@ Load `references/platform-<your platform>.md` if present.
 ## Then
 
 - Apply the root file's precedence rule.
-- Report what you read, in order, and anything missing or duplicated.
+- Report working mode (`full`, `local-only`, or `degraded`), what you read in order (`live` vs `pinned-snapshot`), anything missing or duplicated, and how to fix any unreachable reference.
 - If a file is missing or duplicated, stop file work and tell the owner.
 - Not missing: absent daily notes, an empty `memory/` folder, persona instance `MEMORY.md` skipped in group rooms (not project `MEMORY.md`).
 - Duplicate: two live files with the same name in the same folder; ignore `Archive/`.

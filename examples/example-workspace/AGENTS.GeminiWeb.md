@@ -18,3 +18,7 @@ Consumer Gemini Web (`gemini.google.com`) can read and search Google Drive throu
    - Tell the user the run is paused, waiting for them to upload the file(s) and reply once done.
    - Give both (a) a download link, chat attachment, or exact copy-ready file content with the exact target filename for each generated file and (b) the exact Google Drive URL of the destination subfolder (`https://drive.google.com/drive/folders/<subfolder_id>`), not only the workspace root.
    - Resume verification, final-report generation, and any audit handoff only after the user confirms the upload and a fresh Drive read verifies the file.
+
+## External repositories and standards
+
+Gemini Web has no URL fetch tool and web search may not index pinned tags. To read a referenced GitHub repository (including the PAC standards repository), ask the user to import it via **Add files → Import code** using the repository or branch URL (e.g. `https://github.com/4jeffclark/portableagentcommons`, branch `main` when it matches the pinned tag; imports are read-only snapshots, one repository per chat, attachable to a Gem). A web-link attachment showing only the README page does not satisfy reading the target file.

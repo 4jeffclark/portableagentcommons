@@ -205,7 +205,7 @@ class OrientationTests(unittest.TestCase):
     def test_template_has_orientation_agents_md(self) -> None:
         text = (TEMPLATES / "AGENTS.md").read_text(encoding="utf-8")
         self.assertIn("persona/SPEC.md", text)
-        self.assertIn("raw.githubusercontent.com/4jeffclark/portableagentcommons/", text)
+        self.assertIn("github.com/4jeffclark/portableagentcommons/tree/v0.2.2", text)
 
     def test_standalone_agents_md_is_allowed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

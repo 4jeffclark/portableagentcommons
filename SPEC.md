@@ -69,17 +69,24 @@ When a `standard: "persona"` unit has `source: "uri"` and the URI resolves to a 
 
 A PAC materialized into an agent's local workspace **MUST** be treated as `ro`.
 
-### Mount and materialization validation
+### Reference access and provenance
 
-Before executing work, the agent **MUST** verify reachability and required `ro`/`rw` access for every mounted PAC locator and every referenced Persona, PASW, and PABS unit. If a required Persona, PASW, or PABS mount or reference is unreachable or lacks the declared mode, the agent **MUST** fail closed and report the locator and missing access mode.
+Every external resource a session depends on — mounted PAC locators, declared Persona, PASW, PABS, and `repo` units, pinned PAC and member standards, adopted third-party standards, `project.json` `repos[]`, and links inside workspace files — is governed by one access contract:
 
-For each repo unit, the agent **MUST** check and report reachability and declared access at mount. The deterministic reference is the unit's `https://` URL; clients **MUST NOT** assume a particular connector, CLI login, or SSH configuration. Missing repo access **MUST NOT** fail a Persona or PASW mount. It **MUST** block only subsequent work that needs that repository. If actual access is less than declared, the agent **MUST** stop that repository work and raise the gap with the user.
+1. **Verify before use.** Before relying on a reference, the agent **MUST** verify reachability of the target resource (including the target file path, not merely a repository landing page) and required `ro`/`rw` access using any supported host mechanism (connector, local filesystem, repository import, or fetch). Clients **MUST NOT** assume a specific connector, CLI login, SSH configuration, or transport.
+2. **Provenance.** Past chats, host native memory, and unmounted notebooks **MUST NOT** substitute for reading a referenced resource. Each verified read is either `live` or a `pinned-snapshot` matching the declared revision.
+3. **Failure policy.**
+   - **Fail closed** (mounted PAC locators; required Persona, PASW, and PABS units): stop and report the locator, what failed, and the missing access mode.
+   - **Block dependent work** (PAC `repo` units; `project.json` `repos[]`): missing repository access **MUST NOT** fail a Persona or PASW mount; block only subsequent work that needs that repository, and if actual access is less than declared, stop that repository work and raise the gap with the user.
+   - **Continue degraded** (PAC and member standards; adopted third-party standards): declare `local-only` mode, state what failed, give the user a remediation hint (generic, or the platform's exact step from `AGENTS.<Platform>.md`), and continue from local files.
+4. **Trust boundary.** Adapter-supplied locators, manifest and `project.json` declarations, and links to the published PAC standards repository (`https://github.com/4jeffclark/portableagentcommons`) or adopted standards in this specification are trusted without re-confirmation. Any other external URL discovered inside workspace files **MUST NOT** be fetched without explicit user confirmation.
+5. **Join reach summary.** At session join (and whenever a gap appears), the agent **MUST** report its working mode (`full`, `local-only`, or `degraded`), the sources read (`live` vs `pinned-snapshot`), and any unreachable references with remediation hints.
 
 ### Specification orientation
 
-Each PAC, PASW workspace, PABS pack, and standalone Persona unit **SHOULD** have a root `AGENTS.md` that tells the agent to read that unit's specification before using the unit's contents. Inside a PASW, the shared `Personas/AGENTS.md` **SHOULD** carry that instruction for hosted Persona lines ([`persona/SPEC.md`](persona/SPEC.md) §10). Each instruction points to the specification of the unit that carries it, pinned to the revision of that specification the instance follows.
+Each PAC, PASW workspace, PABS pack, and standalone Persona unit **SHOULD** have a root `AGENTS.md` that tells the agent to learn that unit's standard before using the unit's contents. Inside a PASW, the shared `Personas/AGENTS.md` **SHOULD** carry that instruction for hosted Persona lines ([`persona/SPEC.md`](persona/SPEC.md) §10). Each instruction points to the published repository at the pinned revision the instance follows, naming the unit's starting specification path.
 
-Pinned links use `https://raw.githubusercontent.com/4jeffclark/portableagentcommons/<revision>/<path>`, where `<revision>` is a tag or a full commit id. For this revision, the tag is `v0.2.1` and the wire versions remain `"0.2"`.
+Pinned orientation references use `https://github.com/4jeffclark/portableagentcommons/tree/<revision>` (where `<revision>` is a tag or full commit id) together with the starting specification path below. For this revision, the tag is `v0.2.2` and the wire versions remain `"0.2"`. Earlier `0.2` instances using `https://raw.githubusercontent.com/4jeffclark/portableagentcommons/<revision>/<path>` remain valid.
 
 | Unit | `standard` | Specification path |
 | --- | --- | --- |
@@ -90,9 +97,9 @@ Pinned links use `https://raw.githubusercontent.com/4jeffclark/portableagentcomm
 
 **Reading.**
 
-- The agent **MUST** read the linked specification before using the unit's contents. The agent **MAY** skip a specification already read in the same session.
+- The agent **MUST** learn the standard by reading the starting specification path before using the unit's contents, using any mechanism the host provides (repository connector, imported repository snapshot, raw URL fetch, or local clone). A partial snapshot that exposes only a repository landing page does not satisfy reading the target file. The agent **MAY** skip a specification path already read in the same session (re-verifying after thread compaction or a PAC switch in continuous threads).
 - The agent **SHOULD** follow only specification links to the published repository above, for the specification of the unit that carries the link.
-- If the specification can't be read, the agent **MUST** say so and continue from the local files.
+- If the target path is unreachable, the agent **MUST** follow the `Continue degraded` rule in [Reference access and provenance](#reference-access-and-provenance): declare `local-only` mode, state what failed, suggest making the repository available (or give the platform's exact step from `AGENTS.<Platform>.md`), and continue from local files.
 - For a declared PASW, PABS, or Persona unit of a PAC that has no orientation `AGENTS.md` of its own, including a `source: "uri"` Persona unit that resolves to a PASW-hosted `Personas/<line>/` folder, the agent **MUST** read the specification listed for that unit's `standard` in the table above, at the same revision as the PAC specification already read, before using that unit. This read uses only the published specification and keeps the unit's existing loading boundary. For a PASW workspace, the agent **MUST** confirm membership on `roster.csv` before this read.
 - A standalone member-standard unit, or a PASW workspace, that has no orientation instruction is used according to its own start order.
 - A `repo` unit and its instruction files are handled under [Git repository units](#git-repository-units) and [Scope-based precedence](#scope-based-precedence).
@@ -172,7 +179,7 @@ Copy-ready text:
 ```markdown
 # AGENTS.md
 
-This is a Portable Agent Commons (PAC). Before using its contents, read the PAC specification it follows: <https://raw.githubusercontent.com/4jeffclark/portableagentcommons/v0.2.1/SPEC.md>. If this session has already read that specification, do not read it again. If the specification can't be read, say so and continue from the local files. Then read `pac.manifest.json` and follow the `AGENTS.md` of each declared PASW, PABS, and Persona unit.
+This is a Portable Agent Commons (PAC). Before using its contents, learn the PAC standard from <https://github.com/4jeffclark/portableagentcommons/tree/v0.2.2>, starting with `SPEC.md` (skip if read this session). If `SPEC.md` is unreachable, state what failed, suggest making the repository available (e.g., attaching it as a project source or enabling repository access), and continue from local files. Then read `pac.manifest.json` and follow the `AGENTS.md` of each declared PASW, PABS, and Persona unit.
 ```
 
 ### PAC Manifest (`pac.manifest.json`)

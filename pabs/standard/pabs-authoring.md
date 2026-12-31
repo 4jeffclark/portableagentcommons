@@ -13,7 +13,7 @@ Pack `AGENTS.md` is the pack's orientation file (§ Pack orientation `AGENTS.md`
 | Pack authors | This file |
 | Execution agents | [`pabs-execution.md`](pabs-execution.md), [`pre-run-checklist.md`](pre-run-checklist.md), and [`post-run-checklist.md`](post-run-checklist.md) |
 
-After this document, the agent **MUST** read the **Specification orientation** section, and only that section, of the PAC specification at <https://raw.githubusercontent.com/4jeffclark/portableagentcommons/v0.2.1/SPEC.md>, unless this session has already read that section. That section is the single source of the shared orientation rules.
+After this document, the agent **MUST** read the **Reference access and provenance** and **Specification orientation** sections of the PAC specification at <https://github.com/4jeffclark/portableagentcommons/tree/v0.2.2> (`SPEC.md`), unless this session has already read them. Those sections are the single source of the shared access, provenance, and orientation rules.
 
 ---
 
@@ -447,7 +447,7 @@ Copy-ready text:
 ```markdown
 # AGENTS.md
 
-This is a Portable Agent Behaviors Stack (PABS) pack. Before using its contents, read the PABS execution guide for the standard it follows: <https://raw.githubusercontent.com/4jeffclark/portableagentcommons/v0.2.1/pabs/standard/pabs-execution.md>. If this session has already read that guide, do not read it again. If the execution guide can't be read, say so and continue from the local files.
+This is a Portable Agent Behaviors Stack (PABS) pack. Before using its contents, learn the PABS standard from <https://github.com/4jeffclark/portableagentcommons/tree/v0.2.2>, starting with `pabs/standard/pabs-execution.md` (skip if read this session). If `pabs/standard/pabs-execution.md` is unreachable, state what failed, suggest making the repository available (e.g., attaching it as a project source or enabling repository access), and continue from local files.
 ```
 
 ## Version

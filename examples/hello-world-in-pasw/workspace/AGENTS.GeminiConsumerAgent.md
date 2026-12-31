@@ -21,3 +21,7 @@ Do not apply `AGENTS.GeminiWeb.md`'s read-only assumption here. Gemini Consumer 
    1. State plainly that you cannot write directly into that Drive folder.
    2. Provide the downloadable file (or exact copy-ready file content with the exact target filename) and the direct Google Drive URL to the exact destination folder (`https://drive.google.com/drive/folders/<subfolder_id>`).
    3. Pause and wait for the user to confirm the upload, then verify the file with a fresh Drive read before claiming completion.
+
+## External repositories and standards
+
+If a referenced repository or specification path is unreachable directly, state what failed and ask the user to import or attach the repository (or enable GitHub access). Never substitute past-chat or notebook summaries for live or pinned-snapshot reads.

@@ -204,7 +204,7 @@ class PersonaUnitTests(unittest.TestCase):
 class PacRootAgentsTests(unittest.TestCase):
     def test_example_archive_has_orientation_agents_md(self) -> None:
         text = (EXAMPLE_ARCHIVE / "AGENTS.md").read_text(encoding="utf-8")
-        self.assertIn("PAC specification it follows", text)
+        self.assertIn("learn the PAC standard from <https://github.com/4jeffclark/portableagentcommons/tree/v0.2.2>", text)
         self.assertIn("follow the `AGENTS.md` of each declared PASW, PABS, and Persona unit", text)
         self.assertEqual(validate_pac.validate_pac_root(EXAMPLE_ARCHIVE), [])
 

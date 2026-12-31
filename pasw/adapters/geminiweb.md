@@ -8,6 +8,8 @@ This file is a template/example of a user-authored adapter: a prompt or configur
 
 ### Prerequisites and identity
 
+**Standards repository (recommended):** Gemini Web has no URL fetch tool. Import `https://github.com/4jeffclark/portableagentcommons` (branch `main` while it matches tag `v0.2.2`) into the Gem via **Add files → Import code** so the agent can read the pinned specifications directly. Do not attach it as a web link (that exposes only the README).
+
 Gemini web reaches Drive through the **signed-in Google Drive connector** under the PASW Owner’s Drive identity (`share_identity` on its `roster.csv` row). Default `share_identity` is the PASW Owner’s Google Drive identity (illustrative `owner@example.com`). That account has **full Google Drive access**, not access limited to a single shared folder.
 
 The pointer and this adapter **MUST** name the **full Drive path** to the workspace root (the folder that contains `pasw.manifest.json`). Illustrative forms: `My Drive/<path-to-pac>/<pac-name>/` or `gdrive:<path-to-pac>/<pac-name>`. Do not use a bare folder name, and do not refer to the workspace as "the shared folder `<pac-name>`". Confirm that full path is visible as the PASW Owner’s work identity before pasting Instructions.

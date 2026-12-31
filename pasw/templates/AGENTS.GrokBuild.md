@@ -14,3 +14,4 @@ Optional platform adapter. Standing rules live in root `AGENTS.md`. This file ho
 - Do not grant cloud-hosted agents shared-storage credentials unless the PASW Owner provisions a roster work identity for that agent. Cloud agents work from a launch brief (PASW context plus the repo URL) and only in git; the local session records the outcome here.
 - Work only as the roster `share_identity` for this participant.
 - Do not write PASW files outside the storage root.
+- If a referenced standard or external repository is unreachable, report the failed tool or remote and ask the user to check git/GitHub credentials or network access.

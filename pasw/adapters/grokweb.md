@@ -8,6 +8,8 @@ This file is a template/example of a user-authored adapter: a prompt or configur
 
 ### Prerequisites and identity
 
+**Standards repository (provisional):** *(Untested with the GitHub connector disabled.)* Enable the GitHub connector for the project, or attach `https://github.com/4jeffclark/portableagentcommons` as a project source, if the agent reports it cannot read the pinned specification at `v0.2.2`.
+
 Grok web reaches the share through the **signed-in storage connector** as the `share_identity` on its `roster.csv` row. Confirm `<share root>` is visible as that work identity before pasting Instructions.
 
 Resolve this client from `roster.csv` by `participant_id`. Grok web uses **one row per owner** by default (illustrative id `owner-example.grokweb`; `type=Agent`, `platform=grokweb`) — two segments for a singleton. Do not mint a per-project id. A named or additional Grok web participant uses a third `<instance>` segment. Once assigned, that `participant_id` is never renamed. Never look up that row by `platform` alone. `roster.csv` is PASW Owner-edited, and every participant may use every project.

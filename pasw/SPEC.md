@@ -2,7 +2,7 @@
 
 Portable Agent Shared Workspace (PASW) is the Portable Agent Commons member standard for a **shared workspace** used by hosted agents, private agents, and humans. Extension: `.pasw`. A workspace **MAY** be one person's workspace or a project/team workspace that several humans share, each bringing agents from the platforms they already use.
 
-After this document, the agent **MUST** read the **Specification orientation** section, and only that section, of the PAC specification at <https://raw.githubusercontent.com/4jeffclark/portableagentcommons/v0.2.1/SPEC.md>, unless this session has already read that section. That section is the single source of the shared orientation rules.
+After this document, the agent **MUST** read the **Reference access and provenance** and **Specification orientation** sections of the PAC specification at <https://github.com/4jeffclark/portableagentcommons/tree/v0.2.2> (`SPEC.md`), unless this session has already read them. Those sections are the single source of the shared access, provenance, and orientation rules.
 
 This document is the **normative** PASW contract. A copy-ready starter kit lives under [`templates/`](templates/). Adapter templates and examples (user-authored prompt and configuration entry points) live under [`adapters/`](adapters/). Machine contracts: [`schemas/pasw.manifest.schema.json`](schemas/pasw.manifest.schema.json), [`schemas/project.schema.json`](schemas/project.schema.json), and [`schemas/roster.schema.json`](schemas/roster.schema.json).
 
@@ -269,7 +269,7 @@ Root `AGENTS.md` **MUST** state this start order (platform-neutral), except for 
 
 1. Rescan the storage root (start from `pasw.manifest.json`). Do not reuse file ids or paths from a prior session.
 2. Read `roster.csv`. Look up this participant by `participant_id`. If that id is not on the roster, stop: this agent is not a member of this workspace. Every project in this storage root is open to every participant on the roster; persona, role, and the request decide which projects to work in.
-3. Read the PASW specification linked in this step, unless this session has already read it, and interpret this workspace according to that specification ([Specification orientation](../SPEC.md#specification-orientation)).
+3. Learn the PASW standard from the repository tree linked in this step, starting with `pasw/SPEC.md` (skip if read this session), and interpret this workspace according to that specification ([Reference access and provenance](../SPEC.md#reference-access-and-provenance), [Specification orientation](../SPEC.md#specification-orientation)).
 4. Read the common `AGENTS.md`, then `USER.md`.
 5. Read the matching `AGENTS.<Platform>.md` if it exists.
 6. If the agent has a persona: read `Personas/AGENTS.md`, then the line `Personas/<line>/persona.manifest.json` → `SOUL.md` → `IDENTITY.md`, then the instance `Personas/<line>/<participant_id>/MEMORY.md` (**only** in 1:1 chats and routines; never group rooms; this skip rule does **not** apply to project `MEMORY.md`) → `memory/` for today and yesterday (`memory/YYYY-MM-DD.md`). Optional `REQUISITIONS.md` for personas that take a work queue.
@@ -435,6 +435,7 @@ Root `AGENTS.md` **MUST** put these patterns in force:
 10. **Project sovereignty** — a project’s files describe only that project, as if no other project exists. Projects **MUST NOT** reference other projects by name or content.
 11. **Irreversible-action approval** — require explicit human approval before trashing, deleting, sending external messages, spending money, or other irreversible actions. This gate lives in root `AGENTS.md`. `USER.md` **MAY** add further gates; it **MUST NOT** be the sole home of this gate.
 12. **PAC sovereignty** — keep each PAC’s content, files, and memory inside that PAC. Do not silently carry or reference facts across PACs. When cross-PAC context would help, offer the PASW Owner an explicit override (§3.4).
+13. **Reference access and provenance** (**SHOULD** for `0.2`) — verify reach and `ro`/`rw` mode for every referenced resource before use, never substitute past chats or unmounted notes for live or pinned-snapshot reads, and on join (or any gap) report working mode (`full` / `local-only` / `degraded`), sources read, and how to fix any unreachable reference ([Reference access and provenance](../SPEC.md#reference-access-and-provenance)).
 
 ### 13.1 File names and formats
 

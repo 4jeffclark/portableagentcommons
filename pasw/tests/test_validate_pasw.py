@@ -511,7 +511,7 @@ class NegativeMustTests(unittest.TestCase):
             workspace = self._copy_kit(tmp)
             path = workspace / "Skills" / "project-startup-rescan" / "SKILL.md"
             text = path.read_text(encoding="utf-8")
-            text = text.replace('  version: "1.2"\n', "")
+            text = text.replace('  version: "1.3"\n', "")
             path.write_text(text, encoding="utf-8")
             self._assert_fails(workspace, "metadata.version must be x.y")
 
@@ -632,8 +632,10 @@ class OrientationTests(unittest.TestCase):
         self.assertEqual(validate_pasw.orientation_warnings(TEMPLATES), [])
         root = (TEMPLATES / "AGENTS.md").read_text(encoding="utf-8")
         self.assertIn("2. Read `roster.csv`", root)
-        self.assertIn("3. Before continuing, read the PASW specification", root)
-        self.assertIn("portableagentcommons/v0.2.1/pasw/SPEC.md", root)
+        self.assertIn("3. Before continuing, learn the PASW standard", root)
+        self.assertIn("https://github.com/4jeffclark/portableagentcommons/tree/v0.2.2", root)
+        self.assertIn("pasw/SPEC.md", root)
+        self.assertIn("Reference access and provenance", root)
 
     def test_hosted_line_agents_md_is_forbidden(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -647,19 +649,31 @@ class OrientationTests(unittest.TestCase):
                 msg=_joined(errors),
             )
 
-    def test_workspace_without_orientation_step_stays_valid(self) -> None:
+    def test_workspace_without_orientation_step_or_rule13_stays_valid(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             ws = self._copy_kit(tmp)
             path = ws / "AGENTS.md"
             lines = [
                 line
                 for line in path.read_text(encoding="utf-8").splitlines()
-                if "Before continuing, read the PASW specification" not in line
+                if "Before continuing, learn the PASW standard" not in line
+                and "Reference access and provenance" not in line
             ]
             path.write_text("\n".join(lines) + "\n", encoding="utf-8")
             self.assertEqual(_validate_dir(ws), [])
             warnings = validate_pasw.orientation_warnings(ws)
-            self.assertEqual(len(warnings), 1, msg=_joined(warnings))
+            self.assertEqual(len(warnings), 2, msg=_joined(warnings))
+
+    def test_legacy_raw_orientation_link_remains_accepted(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = self._copy_kit(tmp)
+            path = ws / "AGENTS.md"
+            text = path.read_text(encoding="utf-8").replace(
+                "https://github.com/4jeffclark/portableagentcommons/tree/v0.2.2",
+                "https://raw.githubusercontent.com/4jeffclark/portableagentcommons/v0.2.1/pasw/SPEC.md",
+            )
+            path.write_text(text, encoding="utf-8")
+            self.assertEqual(validate_pasw.orientation_warnings(ws), [])
 
 
 if __name__ == "__main__":

@@ -8,6 +8,8 @@ This file is a template/example of a user-authored adapter: a prompt or configur
 
 ### Prerequisites and identity
 
+**Standards repository:** Ensure the bot has either a GitHub connector or web-fetch access to read `https://github.com/4jeffclark/portableagentcommons/tree/v0.2.2` during orientation.
+
 Grok Bot reaches the share as the `share_identity` on its `roster.csv` row. Confirm `<share root>` is shared or mounted for that work identity before setting the profile description.
 
 Resolve this client from `roster.csv` by `participant_id`. Grok Bot uses `platform=grokbot` and `type=Agent-Team`. A singleton uses two segments (illustrative `owner-example.grokbot`). A named or additional Grok Bot participant uses three segments (illustrative `owner-example.grokbot.assistant`). Once assigned, that `participant_id` is never renamed. Segment 1 **MUST** equal the row’s `owner` column; segment 2 **MUST** equal `grokbot`. Never look up that row by `platform` alone. `roster.csv` is PASW Owner-edited, and every participant may use every project.

@@ -674,10 +674,15 @@ ORIENTATION_LINK_RE = re.compile(
     r"https://raw\.githubusercontent\.com/4jeffclark/portableagentcommons/"
     r"(?:[0-9a-f]{40}|v?[0-9]+(?:\.[0-9]+)*)/(pasw/SPEC\.md|persona/SPEC\.md)"
 )
+ORIENTATION_REPO_RE = re.compile(
+    r"https://github\.com/4jeffclark/portableagentcommons/tree/"
+    r"(?:[0-9a-f]{40}|v?[0-9]+(?:\.[0-9]+)*)"
+)
+REFERENCE_ACCESS_RE = re.compile(r"Reference access and provenance", re.I)
 
 
 def orientation_warnings(workspace: Path) -> list[str]:
-    """Warnings for missing recommended orientation instructions. Never errors."""
+    """Warnings for missing recommended orientation or rule 13. Never errors."""
     warnings: list[str] = []
     checks = [
         (workspace / "AGENTS.md", "pasw/SPEC.md"),
@@ -686,9 +691,15 @@ def orientation_warnings(workspace: Path) -> list[str]:
     for path, spec in checks:
         if not path.is_file():
             continue
-        found = [m.group(1) for m in ORIENTATION_LINK_RE.finditer(path.read_text(encoding="utf-8"))]
-        if spec not in found:
+        text = path.read_text(encoding="utf-8")
+        found_raw = [m.group(1) for m in ORIENTATION_LINK_RE.finditer(text)]
+        found_repo = bool(ORIENTATION_REPO_RE.search(text)) and (spec in text)
+        if spec not in found_raw and not found_repo:
             warnings.append(f"{path}: recommended orientation link to pinned {spec} is missing")
+    root_agents = workspace / "AGENTS.md"
+    if root_agents.is_file():
+        if not REFERENCE_ACCESS_RE.search(root_agents.read_text(encoding="utf-8")):
+            warnings.append(f"{root_agents}: recommended rule 'Reference access and provenance' is missing")
     return warnings
 
 

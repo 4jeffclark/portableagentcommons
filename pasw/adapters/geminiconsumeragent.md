@@ -10,6 +10,8 @@ Gemini Consumer Agent is the consumer Agent tab. It is not Google Workspace Gemi
 
 ### Prerequisites and identity
 
+**Standards repository (recommended):** Ensure the session can reach `https://github.com/4jeffclark/portableagentcommons/tree/v0.2.2` (via GitHub access or repository import) so orientation reads succeed without falling back to `local-only` mode.
+
 Gemini Consumer Agent reaches Drive through the **signed-in Google Drive connector** under the PASW Owner’s Drive identity (`share_identity` on its `roster.csv` row). Default `share_identity` is the PASW Owner’s Google Drive identity (illustrative `owner@example.com`). That account has **full Google Drive access**, not access limited to a single shared folder.
 
 This product has **no visibility into Gemini Notebook or Project Instructions**. The pointer is a paste into the current Agent-tab thread, not a Gem or Project instructions field. The thread is **one continuous conversation** shared with other user tasks (feathered coexistence).

@@ -8,7 +8,7 @@ Each instance folder is `Personas/<line>/<participant_id>/` and belongs exclusiv
 
 ## Start (when the agent has a persona)
 
-Before loading a persona, read the Persona specification it follows: <https://raw.githubusercontent.com/4jeffclark/portableagentcommons/v0.2.1/persona/SPEC.md>. If this session has already read that specification, do not read it again. If the specification can't be read, say so and continue from the local files.
+Before loading a persona, learn the Persona standard from <https://github.com/4jeffclark/portableagentcommons/tree/v0.2.2>, starting with `persona/SPEC.md` (skip if read this session). If `persona/SPEC.md` is unreachable, state what failed, suggest making the repository available (e.g., attaching it as a project source or enabling repository access), and continue from local files.
 
 1. This file.
 2. Line: `Personas/<line>/persona.manifest.json`, then `SOUL.md`, then `IDENTITY.md`.

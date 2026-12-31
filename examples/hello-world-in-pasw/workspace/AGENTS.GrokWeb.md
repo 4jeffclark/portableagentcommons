@@ -19,3 +19,7 @@ This platform’s Google Drive connector accepts only inline content (`textConte
    - Tell the user the run is paused, waiting for them to upload the file(s) and reply once done.
    - Give both (a) a download link or chat attachment for each generated file and (b) the exact Google Drive URL of the destination subfolder (`https://drive.google.com/drive/folders/<subfolder_id>`), not only the workspace root.
    - Resume verification, final-report generation, and any audit handoff only after the user confirms the upload and a fresh Drive read verifies the file.
+
+## External repositories and standards
+
+*(Provisional — untested with the GitHub connector disabled.)* If a referenced repository or specification path is unreachable, state what failed and ask the user to enable the GitHub connector for this project or attach the repository as a project source.

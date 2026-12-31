@@ -26,6 +26,8 @@ Out of scope for this version: multi-root editor workspaces, monorepo subfolders
 
 ### Prerequisites and identity
 
+**Standards repository:** Ensure local `git`, GitHub access, or HTTP fetch can reach `https://github.com/4jeffclark/portableagentcommons/tree/v0.2.2` during orientation.
+
 Grok Build reaches the share through the **currently signed-in storage connector** as the `share_identity` on its `roster.csv` row. Install the matching storage connector or plugin **on each workstation** that will join (for Google Drive, the Google Drive plugin). Confirm `<share root>` is visible as that work identity before running `/join-pac`.
 
 Resolve this client from `roster.csv` by `participant_id`. Grok Build uses **one row per owner** by default (illustrative id `owner-example.grokbuild`; `type=Agent`, `platform=grokbuild`) — two segments for a singleton. A named or additional Grok Build participant uses a third `<instance>` segment. Once assigned, that `participant_id` is never renamed. Never look up that row by `platform` alone. `roster.csv` is PASW Owner-edited, and every participant may use every project.
