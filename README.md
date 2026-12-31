@@ -28,7 +28,7 @@ PAC is the namespace, discovery, and composition layer for portable agent standa
 | `persona.manifest.json` | Persona unit index (`personaVersion: "0.2"`) |
 | `pack.pabs.json` | PABS pack index (`pabsVersion: "0.2"`) |
 | `roster.csv` | PASW participant roster mapping `participant_id` values to human collaborators and their agents ([`pasw/SPEC.md`](pasw/SPEC.md)) |
-| `AGENTS.md` | PASW root governance and agent start-order instructions ([`pasw/SPEC.md`](pasw/SPEC.md)) |
+| `AGENTS.md` | Root instructions of a unit. At a PAC root, a PABS pack root, and a standalone Persona unit it orients the agent to that unit's specification. At a PASW root it also holds workspace governance and the agent start order ([`SPEC.md#specification-orientation`](SPEC.md#specification-orientation), [`pasw/SPEC.md`](pasw/SPEC.md)) |
 | `.pac.zip` / `.pac.gz` / `.pacx` | PAC archive files. Rules: [`SPEC.md#pac-archive-paczip--pacgz--pacx`](SPEC.md#pac-archive-paczip--pacgz--pacx) |
 | `{id}.pasw/` | PASW instance folder |
 | `{id}.persona/` | Standalone Persona instance folder |
@@ -54,7 +54,7 @@ Normative Multi-PAC rules, including mount modes: [`SPEC.md#multi-pac-session-ru
 
 ## How instances travel
 
-Persona units, PABS packs, and PASW workspaces may travel alone, or together in a PAC archive (`.pac.zip`, `.pac.gz`, or `.pacx`). Archive rules: [`SPEC.md#pac-archive-paczip--pacgz--pacx`](SPEC.md#pac-archive-paczip--pacgz--pacx). Unpacked example: [`examples/example-archive/`](examples/example-archive/).
+Persona units, PABS packs, and PASW workspaces may travel alone, or together in a PAC archive (`.pac.zip`, `.pac.gz`, or `.pacx`). Each of them can carry a root `AGENTS.md` that tells an agent which specification to read before using the contents, so the instance explains itself even when no adapter says so. Inside a PASW, the shared `Personas/AGENTS.md` does this for hosted persona lines. Rules: [`SPEC.md#specification-orientation`](SPEC.md#specification-orientation). Archive rules: [`SPEC.md#pac-archive-paczip--pacgz--pacx`](SPEC.md#pac-archive-paczip--pacgz--pacx). Unpacked example: [`examples/example-archive/`](examples/example-archive/).
 
 ## Getting started
 

@@ -6,10 +6,14 @@ PABS is **fire-and-forget**: it supplies behavioral instructions for execution a
 
 Pack `README.md` is lightweight user documentation. It is not authoritative for execution.
 
+Pack `AGENTS.md` is the pack's orientation file (§ Pack orientation `AGENTS.md`). It points to the PABS standard and holds no pack behavior.
+
 | Audience | Document |
 | --- | --- |
 | Pack authors | This file |
 | Execution agents | [`pabs-execution.md`](pabs-execution.md), [`pre-run-checklist.md`](pre-run-checklist.md), and [`post-run-checklist.md`](post-run-checklist.md) |
+
+After this document, the agent **MUST** read the **Specification orientation** section, and only that section, of the PAC specification at <https://raw.githubusercontent.com/4jeffclark/portableagentcommons/v0.2.1/SPEC.md>, unless this session has already read that section. That section is the single source of the shared orientation rules.
 
 ---
 
@@ -28,6 +32,7 @@ A **pack instance** (`{packId}.pabs/`) has the same shape in this repository’s
 ```text
 {packId}.pabs/
   pack.pabs.json
+  AGENTS.md            (recommended: orientation to the PABS standard)
   README.md
   layer0-workflows/
   layer1-skills/<id>/SKILL.md
@@ -430,6 +435,20 @@ Validate specific files by passing paths. With no arguments, validates all manif
 JSON may be used at tool or API boundaries later; YAML remains the canonical format in distribution repos and examples.
 
 ---
+
+## Pack orientation `AGENTS.md`
+
+A pack instance **SHOULD** hold `AGENTS.md` at the pack root `{packId}.pabs/`. The file **MUST** hold only the orientation instruction for the PABS standard. The file links to [`pabs-execution.md`](pabs-execution.md), whose [read order](pabs-execution.md#read-order) covers the PABS standard. Orientation rules: [`../../SPEC.md#specification-orientation`](../../SPEC.md#specification-orientation). A pack without the file remains valid.
+
+The file lives inside the pack folder, so a distribution repo still holds only `README.md` and `*.pabs/` at its root ([Repo shapes](#repo-shapes)). The same file travels with the pack when it is installed as `Skills/<packId>.pabs/` on a PASW or composed as a sibling PAC unit. It is part of the read-only execution copy.
+
+Copy-ready text:
+
+```markdown
+# AGENTS.md
+
+This is a Portable Agent Behaviors Stack (PABS) pack. Before using its contents, read the PABS execution guide for the standard it follows: <https://raw.githubusercontent.com/4jeffclark/portableagentcommons/v0.2.1/pabs/standard/pabs-execution.md>. If this session has already read that guide, do not read it again. If the execution guide can't be read, say so and continue from the local files.
+```
 
 ## Version
 

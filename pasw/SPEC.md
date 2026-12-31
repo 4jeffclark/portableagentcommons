@@ -2,6 +2,8 @@
 
 Portable Agent Shared Workspace (PASW) is the Portable Agent Commons member standard for a **shared workspace** used by hosted agents, private agents, and humans. Extension: `.pasw`. A workspace **MAY** be one person's workspace or a project/team workspace that several humans share, each bringing agents from the platforms they already use.
 
+After this document, the agent **MUST** read the **Specification orientation** section, and only that section, of the PAC specification at <https://raw.githubusercontent.com/4jeffclark/portableagentcommons/v0.2.1/SPEC.md>, unless this session has already read that section. That section is the single source of the shared orientation rules.
+
 This document is the **normative** PASW contract. A copy-ready starter kit lives under [`templates/`](templates/). Adapter templates and examples (user-authored prompt and configuration entry points) live under [`adapters/`](adapters/). Machine contracts: [`schemas/pasw.manifest.schema.json`](schemas/pasw.manifest.schema.json), [`schemas/project.schema.json`](schemas/project.schema.json), and [`schemas/roster.schema.json`](schemas/roster.schema.json).
 
 ## Conventions
@@ -263,15 +265,16 @@ A copy-ready file is [`templates/pasw.manifest.json`](templates/pasw.manifest.js
 
 ## 6. Start order
 
-Root `AGENTS.md` **MUST** state this start order (platform-neutral):
+Root `AGENTS.md` **MUST** state this start order (platform-neutral), except for step 3, which is **SHOULD** for 0.2. A workspace without step 3 remains valid.
 
 1. Rescan the storage root (start from `pasw.manifest.json`). Do not reuse file ids or paths from a prior session.
 2. Read `roster.csv`. Look up this participant by `participant_id`. If that id is not on the roster, stop: this agent is not a member of this workspace. Every project in this storage root is open to every participant on the roster; persona, role, and the request decide which projects to work in.
-3. Read the common `AGENTS.md`, then `USER.md`.
-4. Read the matching `AGENTS.<Platform>.md` if it exists.
-5. If the agent has a persona: read `Personas/AGENTS.md`, then the line `Personas/<line>/persona.manifest.json` → `SOUL.md` → `IDENTITY.md`, then the instance `Personas/<line>/<participant_id>/MEMORY.md` (**only** in 1:1 chats and routines; never group rooms; this skip rule does **not** apply to project `MEMORY.md`) → `memory/` for today and yesterday (`memory/YYYY-MM-DD.md`). Optional `REQUISITIONS.md` for personas that take a work queue.
-6. For each project the agent works in, read that project-root `AGENTS.md` (if present), then that project’s `MEMORY.md` if present, and note skills in `Skills/` whose scope covers this persona line or those projects. If `project.json` `sensitivity` is `private`, keep facts from that project inside that folder (agent-behavior rule, not an access wall). When `projects.root` contains no project trees, this step has no project folders to read.
-7. Apply precedence (§7), then do the requested work (archive-before-replace, workspace boundary, edit-scope).
+3. Read the PASW specification linked in this step, unless this session has already read it, and interpret this workspace according to that specification ([Specification orientation](../SPEC.md#specification-orientation)).
+4. Read the common `AGENTS.md`, then `USER.md`.
+5. Read the matching `AGENTS.<Platform>.md` if it exists.
+6. If the agent has a persona: read `Personas/AGENTS.md`, then the line `Personas/<line>/persona.manifest.json` → `SOUL.md` → `IDENTITY.md`, then the instance `Personas/<line>/<participant_id>/MEMORY.md` (**only** in 1:1 chats and routines; never group rooms; this skip rule does **not** apply to project `MEMORY.md`) → `memory/` for today and yesterday (`memory/YYYY-MM-DD.md`). Optional `REQUISITIONS.md` for personas that take a work queue.
+7. For each project the agent works in, read that project-root `AGENTS.md` (if present), then that project’s `MEMORY.md` if present, and note skills in `Skills/` whose scope covers this persona line or those projects. If `project.json` `sensitivity` is `private`, keep facts from that project inside that folder (agent-behavior rule, not an access wall). When `projects.root` contains no project trees, this step has no project folders to read.
+8. Apply precedence (§7), then do the requested work (archive-before-replace, workspace boundary, edit-scope).
 
 ## 7. Precedence
 
@@ -335,7 +338,7 @@ When project trees exist:
 
 PASW composes the Persona member standard ([`../persona/SPEC.md`](../persona/SPEC.md)) for multi-participant workspaces.
 
-Each `Personas/<line>/` folder **MUST** be a valid Persona unit: `persona.manifest.json`, `SOUL.md`, and `IDENTITY.md`. Optional line-level bundled memory files follow that specification. `Personas/AGENTS.md` holds PASW start-order and memory-loading rules for this workspace.
+Each `Personas/<line>/` folder **MUST** be a valid Persona unit: `persona.manifest.json`, `SOUL.md`, and `IDENTITY.md`. Optional line-level bundled memory files follow that specification. `Personas/AGENTS.md` holds PASW start-order and memory-loading rules for this workspace. It **SHOULD** open its persona start list with the Persona specification orientation instruction ([`../persona/SPEC.md`](../persona/SPEC.md) §10). A hosted `Personas/<line>/` folder **MUST NOT** contain `AGENTS.md`.
 
 PASW adds a per-participant **instance-state overlay**. Each `Personas/<line>/<participant_id>/` folder holds instance state for that one `participant_id`. That participant is the **sole writer** of that folder.
 

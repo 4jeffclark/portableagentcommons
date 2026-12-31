@@ -8,17 +8,20 @@ Pack `README.md` is lightweight user documentation. It is not authoritative for 
 
 ---
 
+After this document, the agent **MUST** read the **Specification orientation** section, and only that section, of the PAC specification at <https://raw.githubusercontent.com/4jeffclark/portableagentcommons/v0.2.1/SPEC.md>, unless this session has already read that section. That section is the single source of the shared orientation rules.
+
 ## Read order
 
 | Step | Read | Purpose |
 | --- | --- | --- |
-| 1 | [`pabs-authoring.md`](pabs-authoring.md) | Format grammar — layers, manifests, contracts, outcomes |
-| 2 | This file | Operational steps — refresh, bind, execute, verify; [threat model](#threat-model) |
-| 3 | [`pre-run-checklist.md`](pre-run-checklist.md) | Pre-run refresh verification — workbench and pack updates before execution |
-| 4 | Distribution repo `README.md` | Pack index (optional human context) |
-| 5 | `{packId}.pabs/pack.pabs.json` | Bind pack inputs; discover playbooks |
-| 6 | `layer3-playbooks/<id>/<id>.pabs.json` | Resolve playbook inputs, composition, gates, outputs |
-| 7 | Manifest-referenced artifacts only | Workflows, skills, overlays, contracts |
+| 1 | `{packId}.pabs/AGENTS.md`, when present | Entry point for an agent opening a pack directly; directs the agent to this execution guide |
+| 2 | [`pabs-authoring.md`](pabs-authoring.md) | Format grammar — layers, manifests, contracts, outcomes |
+| 3 | This file | Operational steps — refresh, bind, execute, verify; [threat model](#threat-model) |
+| 4 | [`pre-run-checklist.md`](pre-run-checklist.md) | Pre-run refresh verification — workbench and pack updates before execution |
+| 5 | Distribution repo `README.md` | Pack index (optional human context) |
+| 6 | `{packId}.pabs/pack.pabs.json` | Bind pack inputs; discover playbooks |
+| 7 | `layer3-playbooks/<id>/<id>.pabs.json` | Resolve playbook inputs, composition, gates, outputs |
+| 8 | Manifest-referenced artifacts only | Workflows, skills, overlays, contracts |
 
 Do not crawl the full pack tree. Do not treat workbench documentation as an execution target unless explicitly directed — use a **distribution repo** (in this repository: [`../../examples/`](../../examples/)).
 
@@ -101,6 +104,8 @@ How the engine clones, vendors, or caches the repo is **platform scope** — not
 ---
 
 ## Pre-run refresh
+
+For discovery and execution, an agent opening a pack starts with `{packId}.pabs/AGENTS.md` when present ([Read order](#read-order)). Unless the run request pins another workbench ref, the revision linked by that file is the pinned ref for refreshing the workbench standard.
 
 Before reading pack manifests or binding `{userDatastore}` for **execution**, refresh two sources:
 

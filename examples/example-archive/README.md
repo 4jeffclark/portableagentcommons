@@ -5,6 +5,7 @@ Canonical `pacVersion: "0.2"` unzipped PAC. A packed archive file would be `.pac
 | Entry | Role |
 | --- | --- |
 | `pac.manifest.json` | PAC index (`kind: "pac"`) |
+| `AGENTS.md` | Orientation to the PAC specification; points on to the `AGENTS.md` of each declared PASW, PABS, and Persona unit |
 | `example-persona.persona/` | Standalone Persona unit |
 | `example-workspace.pasw/` | PASW workspace unit |
 | `hello-world.pabs/` | Sibling read-only PABS pack unit |

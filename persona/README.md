@@ -18,12 +18,14 @@ Persona is the Portable Agent Commons member standard for that unit. Standalone 
 1. Copy [`templates/example-persona.persona/`](templates/example-persona.persona/) to `{id}.persona/`.
 2. Fill `persona.manifest.json` (`id`, `name`), `SOUL.md`, and `IDENTITY.md`.
 3. Include `MEMORY.md` and `memory/` only when you want that state to travel with the unit.
-4. Declare the unit in a PAC `pac.manifest.json` (inline `path` or `uri`) with `access` `ro` or `rw`.
+4. Keep the root `AGENTS.md`. It tells an agent to read the Persona specification before using the unit.
+5. Declare the unit in a PAC `pac.manifest.json` (inline `path` or `uri`) with `access` `ro` or `rw`.
 
 ## Export a snapshot from a PASW-hosted line
 
 1. Copy `persona.manifest.json`, `SOUL.md`, and `IDENTITY.md` from `Personas/<line>/` into `{id}.persona/`.
 2. Optionally copy one instance's `MEMORY.md` and `memory/` (or line-root memory, if present) to the snapshot unit root. Leave other participants' instance folders out.
+   Add the standalone `AGENTS.md` from the template. A hosted line folder has none.
 3. Set `derivedFrom.uri` to the live line URI (`https://` or `file://`) and `derivedFrom.date` to the export date (`YYYY-MM-DD`).
 4. Mount the snapshot `ro`.
 

@@ -322,6 +322,9 @@ def main(argv: list[str] | None = None) -> int:
             return 1
 
     all_errors = _collect_errors(pack_paths, playbook_paths, pack_roots)
+    for pack_root in sorted((r for r in pack_roots if r is not None), key=lambda p: str(p)):
+        if not (pack_root / "AGENTS.md").is_file():
+            print(f"Warning: {pack_root / 'AGENTS.md'}: recommended orientation file is missing", file=sys.stderr)
 
     if all_errors:
         print("Manifest validation failed:")

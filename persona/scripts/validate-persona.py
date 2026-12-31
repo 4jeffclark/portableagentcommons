@@ -18,7 +18,7 @@ MANIFEST_SCHEMA = SCHEMAS / "persona.manifest.schema.json"
 MANIFEST_NAME = "persona.manifest.json"
 
 REQUIRED_FILES = [MANIFEST_NAME, "SOUL.md", "IDENTITY.md"]
-OPTIONAL_FILES = {"MEMORY.md"}
+OPTIONAL_FILES = {"MEMORY.md", "AGENTS.md"}
 OPTIONAL_DIRS = {"memory", "Archive"}
 SNAPSHOT_ALLOWED_DIRS = {"memory", "Archive"}
 DAY_NOTE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}\.md$")
@@ -36,7 +36,7 @@ SKIP_DIRS = {
     ".cursor",
 }
 
-FORBIDDEN_ROOT_NAMES = {"AGENTS.md", "USER.md", "BINDING.md", "roster.csv"}
+FORBIDDEN_ROOT_NAMES = {"USER.md", "BINDING.md", "roster.csv"}
 
 
 def _load_deps():
@@ -147,6 +147,8 @@ def main(argv: list[str] | None = None) -> int:
         errors = validate_persona_dir(root)
         label = str(root)
 
+    if root.is_dir() and not (root / "AGENTS.md").is_file():
+        print(f"Warning: {root / 'AGENTS.md'}: recommended orientation file is missing", file=sys.stderr)
     if errors:
         print("Persona validation failed:")
         for line in errors:

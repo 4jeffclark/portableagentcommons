@@ -622,5 +622,45 @@ class NegativeMustTests(unittest.TestCase):
             self._assert_fails(workspace, "is not a participant_id on roster.csv")
 
 
+class OrientationTests(unittest.TestCase):
+    def _copy_kit(self, tmp: str) -> Path:
+        dest = Path(tmp) / "workspace"
+        shutil.copytree(TEMPLATES, dest)
+        return dest
+
+    def test_kit_carries_orientation_after_roster_check(self) -> None:
+        self.assertEqual(validate_pasw.orientation_warnings(TEMPLATES), [])
+        root = (TEMPLATES / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("2. Read `roster.csv`", root)
+        self.assertIn("3. Before continuing, read the PASW specification", root)
+        self.assertIn("portableagentcommons/v0.2.1/pasw/SPEC.md", root)
+
+    def test_hosted_line_agents_md_is_forbidden(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = self._copy_kit(tmp)
+            (ws / "Personas" / "example-persona" / "AGENTS.md").write_text(
+                "# AGENTS.md\n", encoding="utf-8"
+            )
+            errors = _validate_dir(ws)
+            self.assertTrue(
+                any("forbidden inside a persona line" in e for e in errors),
+                msg=_joined(errors),
+            )
+
+    def test_workspace_without_orientation_step_stays_valid(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = self._copy_kit(tmp)
+            path = ws / "AGENTS.md"
+            lines = [
+                line
+                for line in path.read_text(encoding="utf-8").splitlines()
+                if "Before continuing, read the PASW specification" not in line
+            ]
+            path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            self.assertEqual(_validate_dir(ws), [])
+            warnings = validate_pasw.orientation_warnings(ws)
+            self.assertEqual(len(warnings), 1, msg=_joined(warnings))
+
+
 if __name__ == "__main__":
     unittest.main()

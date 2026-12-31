@@ -206,6 +206,35 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     root = Path(args.pac).resolve()
     errors = validate_pac_root(root)
+    warning = "Warning: {0}: recommended orientation file is missing"
+    if root.is_dir() and not (root / "AGENTS.md").is_file():
+        print(warning.format(root / "AGENTS.md"), file=sys.stderr)
+    try:
+        units = _load_json(root / MANIFEST_NAME).get("units") or []
+    except Exception:  # noqa: BLE001
+        units = []
+    for unit in units if isinstance(units, list) else []:
+        if not isinstance(unit, dict) or unit.get("source") != "inline":
+            continue
+        standard = unit.get("standard")
+        if standard not in FIRST_PARTY:
+            continue
+        unit_root = (root / _posix_rel(str(unit.get("path") or ""))).resolve()
+        try:
+            unit_root.relative_to(root)
+        except ValueError:
+            continue
+        if not unit_root.is_dir():
+            continue
+        if standard == "pasw":
+            pasw = _load_module(
+                COMMONS_ROOT / "pasw" / "scripts" / "validate-pasw.py",
+                "validate_pasw_orientation",
+            )
+            for line in pasw.orientation_warnings(unit_root):
+                print(f"Warning: {line}", file=sys.stderr)
+        elif not (unit_root / "AGENTS.md").is_file():
+            print(warning.format(unit_root / "AGENTS.md"), file=sys.stderr)
     if errors:
         print("PAC validation failed:")
         for line in errors:

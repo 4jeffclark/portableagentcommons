@@ -201,5 +201,31 @@ class SnapshotTests(unittest.TestCase):
             self.assertTrue("date" in blob, msg=blob)
 
 
+class OrientationTests(unittest.TestCase):
+    def test_template_has_orientation_agents_md(self) -> None:
+        text = (TEMPLATES / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("persona/SPEC.md", text)
+        self.assertIn("raw.githubusercontent.com/4jeffclark/portableagentcommons/", text)
+
+    def test_standalone_agents_md_is_allowed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _copy_template(tmp)
+            (root / "AGENTS.md").write_text("# AGENTS.md\n", encoding="utf-8")
+            self.assertEqual(validate_persona.validate_persona_dir(root), [])
+
+    def test_standalone_without_agents_md_stays_valid(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _copy_template(tmp)
+            (root / "AGENTS.md").unlink()
+            self.assertEqual(validate_persona.validate_persona_dir(root), [])
+
+    def test_user_md_still_forbidden(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _copy_template(tmp)
+            (root / "USER.md").write_text("# USER\n", encoding="utf-8")
+            errors = validate_persona.validate_persona_dir(root)
+            self.assertTrue(any("forbidden in a Persona unit root" in e for e in errors))
+
+
 if __name__ == "__main__":
     unittest.main()

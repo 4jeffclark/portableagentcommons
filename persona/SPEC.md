@@ -2,6 +2,8 @@
 
 Persona is the Portable Agent Commons member standard for a **portable persona**: a reusable voice, identity, and optional bundled memory that an agent can load in a session.
 
+After this document, the agent **MUST** read the **Specification orientation** section, and only that section, of the PAC specification at <https://raw.githubusercontent.com/4jeffclark/portableagentcommons/v0.2.1/SPEC.md>, unless this session has already read that section. That section is the single source of the shared orientation rules.
+
 This document is the **normative** Persona contract. A copy-ready starter unit lives under [`templates/example-persona.persona/`](templates/example-persona.persona/). Machine contract: [`schemas/persona.manifest.schema.json`](schemas/persona.manifest.schema.json). PAC composition and mount modes: [`../SPEC.md`](../SPEC.md).
 
 The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** in this document are to be interpreted as described in [RFC 2119](https://datatracker.ietf.org/doc/html/rfc2119).
@@ -16,6 +18,7 @@ A Persona unit:
 
 - **MUST** be addressable as a single folder (inside a PAC, inside a PASW `Personas/` tree, or as its own tree).
 - **MUST** hold `persona.manifest.json`, `SOUL.md`, and `IDENTITY.md` at that folder root.
+- **SHOULD** hold `AGENTS.md` at the root of a standalone unit (§9).
 - **MAY** include bundled state: `MEMORY.md`, `memory/` (`YYYY-MM-DD.md`), and `Archive/`.
 - **MUST NOT** require `roster.csv`. Participant identity is a PASW concern when the unit is hosted in a workspace.
 
@@ -140,6 +143,7 @@ A **snapshot** is a standalone `{id}.persona/` unit exported from a PASW-hosted 
 The owner **MUST**:
 
 1. Copy the required line files into the snapshot unit root: `persona.manifest.json`, `SOUL.md`, and `IDENTITY.md`.
+   - The owner **SHOULD** also add the standalone orientation `AGENTS.md` (§9, §10).
 2. Set `derivedFrom` on that manifest:
    - `uri`: `https://` or `file://` URI of the live `Personas/<line>/` folder
    - `date`: export date as `YYYY-MM-DD`
@@ -173,6 +177,25 @@ The session **MUST NOT** load or write any `<participant_id>/` instance folder t
 
 That URI unit **SHOULD** declare `access: "ro"`. PAC mount composition: [`../SPEC.md#mount-modes`](../SPEC.md#mount-modes).
 
-## 9. Version
+## 9. Orientation `AGENTS.md`
+
+A standalone `{id}.persona/` unit, including a snapshot (§7), **SHOULD** hold `AGENTS.md` at the unit root. The file **MUST** hold only the orientation instruction for this specification. Orientation rules: [`../SPEC.md#specification-orientation`](../SPEC.md#specification-orientation). A standalone unit without the file remains valid.
+
+Copy-ready text:
+
+```markdown
+# AGENTS.md
+
+This is a Persona unit. Before using its contents, read the Persona specification it follows: <https://raw.githubusercontent.com/4jeffclark/portableagentcommons/v0.2.1/persona/SPEC.md>. If this session has already read that specification, do not read it again. If the specification can't be read, say so and continue from the local files.
+```
+
+## 10. Hosted lines, snapshots, and URI references
+
+A PASW-hosted `Personas/<line>/` folder **MUST NOT** hold `AGENTS.md`. The shared `Personas/AGENTS.md` carries the Persona orientation instruction, at the start of its persona start list ([`../pasw/SPEC.md`](../pasw/SPEC.md) §10).
+
+- **Snapshot.** A snapshot is a standalone unit. The owner **SHOULD** add the standalone `AGENTS.md` (§9) when exporting it. The hosted line has no `AGENTS.md` to copy.
+- **URI reference to a hosted line.** The session loads only the line files in §8 and does not read the hosting workspace's `Personas/AGENTS.md`. Before using the line, the agent reads the Persona specification as directed by the containing PAC ([Specification orientation](../SPEC.md#specification-orientation)).
+
+## 11. Version
 
 Persona specification v0.2. Wire schema version for `persona.manifest.json` is `personaVersion` `"0.2"` as declared in [`schemas/persona.manifest.schema.json`](schemas/persona.manifest.schema.json).

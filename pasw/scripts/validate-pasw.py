@@ -444,6 +444,11 @@ def validate_hosted_persona_units(workspace: Path) -> list[str]:
         if line_dir.name in SKIP_DIRS:
             continue
         errors.extend(persona_mod.validate_persona_dir(line_dir))
+        hosted_agents = line_dir / "AGENTS.md"
+        if hosted_agents.exists():
+            errors.append(
+                f"{hosted_agents}: AGENTS.md is forbidden inside a persona line or instance folder"
+            )
     return errors
 
 
@@ -663,6 +668,28 @@ def validate_skill_frontmatter(workspace: Path, yaml) -> list[str]:
                 "or project:<path>"
             )
     return errors
+
+
+ORIENTATION_LINK_RE = re.compile(
+    r"https://raw\.githubusercontent\.com/4jeffclark/portableagentcommons/"
+    r"(?:[0-9a-f]{40}|v?[0-9]+(?:\.[0-9]+)*)/(pasw/SPEC\.md|persona/SPEC\.md)"
+)
+
+
+def orientation_warnings(workspace: Path) -> list[str]:
+    """Warnings for missing recommended orientation instructions. Never errors."""
+    warnings: list[str] = []
+    checks = [
+        (workspace / "AGENTS.md", "pasw/SPEC.md"),
+        (workspace / "Personas" / "AGENTS.md", "persona/SPEC.md"),
+    ]
+    for path, spec in checks:
+        if not path.is_file():
+            continue
+        found = [m.group(1) for m in ORIENTATION_LINK_RE.finditer(path.read_text(encoding="utf-8"))]
+        if spec not in found:
+            warnings.append(f"{path}: recommended orientation link to pinned {spec} is missing")
+    return warnings
 
 
 def validate_root_agents_md(workspace: Path) -> list[str]:
@@ -1070,6 +1097,8 @@ def main(argv: list[str] | None = None) -> int:
         )
     )
 
+    for line in orientation_warnings(workspace):
+        print(f"Warning: {line}", file=sys.stderr)
     if errors:
         print("PASW validation failed:")
         for line in errors:

@@ -201,5 +201,26 @@ class PersonaUnitTests(unittest.TestCase):
             self.assertEqual(errors, [])
 
 
+class PacRootAgentsTests(unittest.TestCase):
+    def test_example_archive_has_orientation_agents_md(self) -> None:
+        text = (EXAMPLE_ARCHIVE / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("PAC specification it follows", text)
+        self.assertIn("follow the `AGENTS.md` of each declared PASW, PABS, and Persona unit", text)
+        self.assertEqual(validate_pac.validate_pac_root(EXAMPLE_ARCHIVE), [])
+
+    def test_pac_without_root_agents_md_stays_valid(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "pac"
+            shutil.copytree(EXAMPLE_ARCHIVE, root)
+            (root / "AGENTS.md").unlink()
+            self.assertEqual(validate_pac.validate_pac_root(root), [])
+
+    def test_inline_units_carry_orientation(self) -> None:
+        persona = (EXAMPLE_ARCHIVE / "example-persona.persona" / "AGENTS.md").read_text(encoding="utf-8")
+        pack = (EXAMPLE_ARCHIVE / "hello-world.pabs" / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("persona/SPEC.md", persona)
+        self.assertIn("pabs/standard/pabs-execution.md", pack)
+
+
 if __name__ == "__main__":
     unittest.main()
