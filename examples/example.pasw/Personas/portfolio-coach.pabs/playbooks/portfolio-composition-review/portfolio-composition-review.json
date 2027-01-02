@@ -1,0 +1,189 @@
+{
+  "kind": "playbook",
+  "id": "portfolio-composition-review",
+  "version": "1.0.0",
+  "description": "Portfolio composition and change review with configurable rollup lens.",
+  "workflowNotes": [
+    "Ordered composition pipeline (do not skip confirmation handoffs): holdings-standards-map -> holdings-map-confirmation -> theme-map-inference -> theme-map-confirmation -> period-weight-reconstruction -> portfolio-weights-table.",
+    "Run python -m pc_lib.composition_runner --datastore {userDatastore} --workspace {agentWorkspace} --auto-confirm true (or the same sequence in one workspace). See portfolio-composition-review.md.",
+    "theme-map-inference fails closed when holdings-map-confirmation/HoldingsMap.csv is missing or empty, or when held snapshot symbols are unmapped.",
+    "portfolio-weights-table fails closed when theme-map-confirmation/ThemeMap.csv is missing or empty or leaves held symbols unmapped (do not label 100% Unassigned).",
+    "Destination verification: fresh read-back from remote {userDatastore} (never a local working copy). Exact SHA-256 AND byte-size equality required. Overall pass requires localValidationPass AND persistenceVerified.",
+    "Downstream skills must read the persisted remote {userDatastore} canonical copy; do not trust a self-attested datastore-merge-complete gate."
+  ],
+  "playbookReportId": "PortfolioCompositionReview",
+  "defaultResolution": {
+    "period": "requireExplicit"
+  },
+  "inputs": {
+    "evaluation": {
+      "type": "boolean",
+      "default": true,
+      "description": "Metrics-only vs full evaluation overlay"
+    },
+    "rollupLens": {
+      "type": "enum",
+      "values": [
+        "standards",
+        "theme",
+        "thesis"
+      ],
+      "default": "theme",
+      "description": "Primary composition rollup axis"
+    },
+    "compositionReview": {
+      "type": "boolean",
+      "default": true,
+      "description": "Holdings, theme, thesis, and liquidity mapping plus weights"
+    },
+    "rebalancingReview": {
+      "type": "boolean",
+      "default": false,
+      "description": "Rebalancing enrichment overlay"
+    },
+    "riskReview": {
+      "type": "boolean",
+      "default": false,
+      "description": "Risk enrichment overlay"
+    },
+    "analysisPeriodStart": {
+      "type": "date",
+      "description": "Analysis period start (YYYYMMDD)"
+    },
+    "analysisPeriodEnd": {
+      "type": "date",
+      "description": "Analysis period end (YYYYMMDD)"
+    }
+  },
+  "requires": [
+    {
+      "workflow": "../../workflows/datastore-merge-and-validate"
+    },
+    {
+      "workflow": "../../workflows/structured-input-discovery"
+    },
+    {
+      "workflow": "../../workflows/period-scope-confirmation"
+    }
+  ],
+  "uses": [
+    {
+      "skill": "../../skills/holdings-standards-map"
+    },
+    {
+      "skill": "../../skills/holdings-map-confirmation"
+    },
+    {
+      "skill": "../../skills/theme-map-inference"
+    },
+    {
+      "skill": "../../skills/theme-map-confirmation"
+    },
+    {
+      "skill": "../../skills/thesis-registry-inference"
+    },
+    {
+      "skill": "../../skills/thesis-registry-confirmation"
+    },
+    {
+      "skill": "../../skills/portfolio-holdings-state"
+    },
+    {
+      "skill": "../../skills/period-weight-reconstruction"
+    },
+    {
+      "skill": "../../skills/portfolio-weights-table"
+    },
+    {
+      "skill": "../../skills/thesis-health"
+    },
+    {
+      "skill": "../../skills/portfolio-period-flows"
+    },
+    {
+      "skill": "../../skills/portfolio-evolution"
+    },
+    {
+      "skill": "../../skills/portfolio-liquidity-analysis"
+    },
+    {
+      "skill": "../../skills/portfolio-concentration-resilience"
+    },
+    {
+      "skill": "../../skills/market-environment"
+    }
+  ],
+  "overlays": [
+    {
+      "id": "portfolio-composition-evaluation",
+      "path": "../../overlays/portfolio-composition-evaluation.md",
+      "kind": "evaluation",
+      "when": "evaluation == true"
+    },
+    {
+      "id": "rebalancing-review",
+      "path": "../../overlays/rebalancing-review.md",
+      "kind": "enrichment",
+      "when": "rebalancingReview == true"
+    },
+    {
+      "id": "risk-review",
+      "path": "../../overlays/risk-review.md",
+      "kind": "enrichment",
+      "when": "riskReview == true"
+    }
+  ],
+  "gates": [
+    {
+      "id": "datastore-merge-complete",
+      "after": "datastore-merge-and-validate",
+      "description": "Persisted remote {userDatastore} canonical tables read-back verified (localValidationPass AND persistenceVerified); not a self-attested workspace copy"
+    },
+    {
+      "id": "composition-pipeline-ordered",
+      "description": "Ordered runner completed: holdings-standards-map -> holdings-map-confirmation -> theme-map-inference -> theme-map-confirmation -> period-weight-reconstruction -> portfolio-weights-table"
+    },
+    {
+      "id": "inputs-resolved",
+      "after": "structured-input-discovery",
+      "description": "Playbook inputs and rollupLens resolved"
+    },
+    {
+      "id": "period-confirmed",
+      "after": "period-scope-confirmation",
+      "description": "Analysis period and snapshot plan confirmed"
+    },
+    {
+      "id": "holdings-map-confirmed",
+      "description": "HoldingsMap confirmed per holdings-taxonomy contract"
+    },
+    {
+      "id": "theme-map-confirmed",
+      "when": "rollupLens in [theme, thesis]",
+      "description": "Theme map confirmed when theme or thesis lens"
+    },
+    {
+      "id": "thesis-registry-confirmed",
+      "when": "rollupLens == thesis",
+      "description": "Thesis registry confirmed when thesis lens"
+    },
+    {
+      "id": "entry-interview",
+      "after": "portfolio-composition-evaluation",
+      "when": "evaluation == true",
+      "description": "Evaluation entry interview complete"
+    },
+    {
+      "id": "output-written",
+      "after": "outputs",
+      "description": "Primary report written per output contract; destination SHA-256 and byte-size match local source; localValidationPass and persistenceVerified both true"
+    }
+  ],
+  "outputs": {
+    "primary": {
+      "type": "report",
+      "pathTemplate": "{userDatastore}/reports/{timestamp}-PortfolioCompositionReview-{{analysisPeriodStart}}-{{analysisPeriodEnd}}/{timestamp}-PortfolioCompositionReview-{{analysisPeriodStart}}-{{analysisPeriodEnd}}.md",
+      "contract": "contracts/portfolio-composition-review-report-artifact-contract.md"
+    }
+  }
+}

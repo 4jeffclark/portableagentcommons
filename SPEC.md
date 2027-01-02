@@ -1,333 +1,433 @@
-# Portable Agent Commons (PAC) Specification
+# Portable Agent Commons Specification
 
 ## Scope and conventions
 
-Portable Agent Commons (PAC) is the namespace, discovery, and composition contract for portable agent building blocks. It specifies first-party member standards, adopted third-party standards composed by reference, Multi-PAC composition, and optional archive packaging.
+Portable Agent Commons (PAC) is a vendor-neutral, plain-file
+authoring spec for agent packages, workspaces, and personas.
 
-The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** in this document are to be interpreted as described in [RFC 2119](https://datatracker.ietf.org/doc/html/rfc2119).
+The key words **MUST**, **MUST NOT**, **SHOULD**,
+**SHOULD NOT**, and **MAY** in this document are to be
+interpreted as described in
+[RFC 2119](https://datatracker.ietf.org/doc/html/rfc2119).
 
-The active wire schema is `pacVersion: "0.2"`. The on-disk PAC index is `pac.manifest.json`. Field schema: [`schemas/pac.manifest.schema.json`](schemas/pac.manifest.schema.json).
+`format_version` **MUST** be `"0.0-draft"` until the owner
+locks the spec.
 
-## Architecture and lifecycle
+Say **package**, never bundle.
 
-### First-party member standards
+This specification is platform-neutral. Host constraints
+**MUST** live in a workspace adapter, not in this document.
 
-| Standard | Contract | Role |
+Adopted third-party standards, by reference:
+
+- [agents.md](https://agents.md/) (AAIF) for `AGENTS.md`
+- [Agent Skills](https://agentskills.io/specification)
+  for skills
+
+## Model
+
+PAC defines three unit formats. They **MUST** stay distinct.
+
+| Format | Unit | Folder suffix |
 | --- | --- | --- |
-| **PASW** | [`pasw/SPEC.md`](pasw/SPEC.md) | Shared workspaces used by hosted agents, private agents, and humans |
-| **PABS** | [`pabs/standard/`](pabs/standard/) | Portable behavior packs (workflows, skills, overlays, playbooks, contracts) |
-| **Persona** | [`persona/SPEC.md`](persona/SPEC.md) | Portable persona definition and optional bundled memory |
+| **PAC** | package | `.pac` |
+| **PASW** | workspace | `.pasw` |
+| **PABS** | persona | `.pabs` |
 
-### Adopted third-party standards
+A **project** lives inside a PASW workspace. A project is
+not a fourth unit format.
 
-PAC composes external contracts **by reference**. It **MUST NOT** fork, duplicate, or re-host those contracts.
+A package is a pure index of workspaces, personas, and
+projects. It **MUST NOT** hold those units.
 
-Current adopted third-party standard: [Agent Skills](https://agentskills.io/specification). PABS `layer1-skills/` and PASW `Skills/<skill-name>/` use that specification as the skill format.
+Every persona and every project **MUST** keep its own
+`manifest.json` at its own root. A unit **MUST NOT** point
+back to a package.
 
-Additional third-party standards slot in by **reference** from a member standard or an adapter. A PAC unit **MAY** declare a `standard` string other than `persona`, `pasw`, `pabs`, or `repo`. First-party member-standard units **MUST** follow the shapes defined by their own specifications. Repo units follow [Git repository units](#git-repository-units) in this specification.
+A workspace has no manifest. Its units describe it.
 
-### Transmission and live session
+One PABS persona is one instance. A line of instances is
+made by cloning an archetype and recording a single parent
+in `lineage`.
 
-A PAC's **transmission form** is how it travels: a PAC archive (`.pac.zip`, `.pac.gz`, or `.pacx`), a downloadable folder, or a remote repository or URL.
+A session **MAY** use more than one package or workspace.
+When names collide, the agent **MUST** disambiguate by
+location or by asking the user.
 
-A PAC's **live session form** is how an agent uses it in a session: mounted in place as `ro` or `rw`, or materialized (installed) read-only into the agent's local workspace.
+## Session behavior
 
-A PAC is a transmission and composition bundle. Internal folder layout inside a PAC is **arbitrary**. `pac.manifest.json` (`units[].path` / `uri`) is the sole index of declared units. A PAC **SHOULD** also hold a root `AGENTS.md` beside `pac.manifest.json` ([PAC root `AGENTS.md`](#pac-root-agentsmd)).
+### Start order
 
-Unit delivery form — literal bundled copy (`source: "inline"`) versus pointer to join an already-live unit (`source: "uri"`) — is orthogonal to `ro`/`rw` access mode.
+The participant's **adapter** is a user-authored prompt or
+configuration entry. Adapters in this repository are
+templates. They are not runtime code.
 
-A PAC **MUST NOT** auto-mutate co-packaged units on mount. Sibling units **MUST** compose at session level by default. Permanently installing a sibling unit into a co-packaged PASW **MUST** occur only when the user explicitly requests it. PASW join and unpack behavior is defined in [`pasw/SPEC.md`](pasw/SPEC.md) §1.1.
+The adapter **MUST** name the workspace or package in use
+and the platform. It **MAY** name a persona and a working
+project. A named project is a working focus, not an access
+limit.
 
-### Composable building blocks
+The agent **MUST** then:
 
-Each PAC declares its units in `pac.manifest.json` `units`. Those units **MAY** include Persona units, PASW workspace units, PABS packs, git repository references, adopted third-party units, or any combination. A valid PAC **MUST** declare at least one unit.
+1. Learn this specification, starting at `SPEC.md`.
+2. Read the unit in focus: `manifest.json` and `AGENTS.md`
+   for a package, persona, or project; `README.md` and
+   `AGENTS.md` for a workspace.
+3. Read the workspace `AGENTS.md`, then
+   `AGENTS.<Platform>.md` at the workspace root if it
+   exists.
+4. Read the project `AGENTS.md` when the work is in a
+   project.
+5. Read the persona files when a persona is in use.
 
-## Multi-PAC session rules
+The agent **MUST NOT** load `Archive/` as context.
 
-A session **MAY** mount more than one PAC. Each mounted PAC is a complete, independent PAC instance. A mounted PAC **MAY** be owned by the session's user, by another person, or by a team. It **MAY** expose Persona units, PASW workspace units, PABS packs, git repository references, or any combination of those units.
+### Precedence
 
-### Mount modes
+| Source | Governs |
+| --- | --- |
+| This specification | Meaning of the standard |
+| Workspace `AGENTS.md` | Rules for that workspace |
+| `AGENTS.<Platform>.md` | How that platform works |
+| Project `AGENTS.md` | That project |
+| Persona files | Voice, identity, memory |
+| A cloned repository | Code conventions in that clone |
 
-Each mounted PAC locator **MUST** carry a mount mode: `ro` (read-only) or `rw` (read-write).
+On a conflict about the meaning of the standard, this
+specification **MUST** win. On a matter this specification
+leaves to the owner, the local file **MUST** win.
 
-Each declared unit carries `access`: `ro` or `rw`. Effective access is the stricter of:
+A cloned repository's instruction files **MUST NOT** override
+workspace or project behavior.
 
-1. The session mount mode for the containing PAC
-2. The unit's declared `access`
-3. The member standard's own rule
+### Writes
 
-Member-standard access rules:
+Agents **MUST** write PASW files only inside the workspace.
 
-| Unit | Allowed mount | Rule |
-| --- | --- | --- |
-| **PABS pack** | Always `ro` during execution | A PABS unit **MUST** declare `access: "ro"`. Execution **MUST NOT** write the pack, including when the containing PAC is mounted `rw`. |
-| **PASW workspace** | `ro` or `rw` | `rw` permits writes that the PASW specification allows. `ro` permits reads only. |
-| **Persona** | `ro` or `rw` | `ro`: load `SOUL.md`, `IDENTITY.md`, and any bundled `MEMORY.md` / recent `memory/` (respecting 1:1-only / no-group-room memory rules); perform zero writes to the persona unit; write new session learnings to the host platform's native memory. `rw`: load the same files and persist new curated lessons and daily notes back to `MEMORY.md` / `memory/` (archive-before-replace on line files if the owner edits them). A `source: "uri"` unit that points at a PASW-hosted `Personas/<line>/` folder loads **line files only** (see below). |
-| **Git repository** | `ro` or `rw` | Declared `access` is a **ceiling**. `ro`: clone, pull, and read; **MUST NOT** commit or push, even when the user's credentials would allow it. `rw`: **MAY** branch, commit, and push, subject to the repository's own rules (protected branches, required reviews). See [Git repository units](#git-repository-units). |
+Markdown, CSV, JSON, and other text files **MUST** stay
+plain files. Agents **MUST NOT** convert them to a
+platform-native document type.
 
-When a `standard: "persona"` unit has `source: "uri"` and the URI resolves to a PASW-hosted `Personas/<line>/` folder, the session **MUST** load only the line files: `persona.manifest.json`, `SOUL.md`, `IDENTITY.md`, and any line-root `MEMORY.md` / recent line-root `memory/`. The session **MUST NOT** load or write any `<participant_id>/` instance folder through that persona unit. Instance memory belongs to those participants on the PASW workspace; a participant writes their own instance folder only through a mounted PASW unit ([`pasw/SPEC.md`](pasw/SPEC.md) §10). That URI unit **SHOULD** declare `access: "ro"`. Snapshot export of a hosted line is defined in [`persona/SPEC.md`](persona/SPEC.md) §7.
+A persona is behavior. Agents **SHOULD NOT** write durable
+outputs into the persona folder.
 
-A PAC materialized into an agent's local workspace **MUST** be treated as `ro`.
+A project **MUST NOT** reference other projects.
+
+### Archive
+
+`Archive/` **MUST** exist only at the workspace root. It
+**MUST NOT** exist inside a package, persona, or project.
+
+Agents **MUST NOT** load `Archive/` as context. Agents
+**MUST NOT** edit files already in `Archive/`.
+
+Before replacing a file, the agent **MUST** archive the old
+version by moving it into `Archive/`. The archived name
+**MUST** start with the unit path, then the date, then the
+reason.
+
+If a move fails, the agent **MAY** copy the file to
+`Archive/`, write the new version, and ask the owner to
+trash the old file by name. Platform details of that
+fallback **MUST** live in the adapter.
+
+### Repositories
+
+A project lists repositories in its manifest. The first
+`project_repos` entry is the primary project repository.
+`dependency_repos` lists other repositories the project
+needs.
+
+What a platform does with those repositories **MUST** live
+in that platform's adapter. This specification does not
+define clone, commit, or push procedure.
+
+### Inputs
+
+A persona **MAY** declare `inputs`: named values the persona
+needs bound at run time.
+
+The binding mechanism is not yet designed.
+
+An unbound **required** input **MUST** stop the run. An
+unbound **optional** input means the agent decides.
 
 ### Reference access and provenance
 
-Every external resource a session depends on — mounted PAC locators, declared Persona, PASW, PABS, and `repo` units, pinned PAC and member standards, adopted third-party standards, `project.json` `repos[]`, and links inside workspace files — is governed by one access contract:
+Every external resource a session depends on — a package
+location, a unit, this specification, or an adopted
+standard — follows one access contract:
 
-1. **Verify before use.** Before relying on a reference, the agent **MUST** verify reachability of the target resource (including the target file path, not merely a repository landing page) and required `ro`/`rw` access using any supported host mechanism (connector, local filesystem, repository import, or fetch). Clients **MUST NOT** assume a specific connector, CLI login, SSH configuration, or transport.
-2. **Provenance.** Past chats, host native memory, and unmounted notebooks **MUST NOT** substitute for reading a referenced resource. Each verified read is either `live` or a `pinned-snapshot` matching the declared revision.
-3. **Failure policy.**
-   - **Fail closed** (mounted PAC locators; required Persona, PASW, and PABS units): stop and report the locator, what failed, and the missing access mode.
-   - **Block dependent work** (PAC `repo` units; `project.json` `repos[]`): missing repository access **MUST NOT** fail a Persona or PASW mount; block only subsequent work that needs that repository, and if actual access is less than declared, stop that repository work and raise the gap with the user.
-   - **Continue degraded** (PAC and member standards; adopted third-party standards): declare `local-only` mode, state what failed, give the user a remediation hint (generic, or the platform's exact step from `AGENTS.<Platform>.md`), and continue from local files.
-4. **Trust boundary.** Adapter-supplied locators, manifest and `project.json` declarations, and links to the published PAC standards repository (`https://github.com/4jeffclark/portableagentcommons`) or adopted standards in this specification are trusted without re-confirmation. Any other external URL discovered inside workspace files **MUST NOT** be fetched without explicit user confirmation.
-5. **Join reach summary.** At session join (and whenever a gap appears), the agent **MUST** report its working mode (`full`, `local-only`, or `degraded`), the sources read (`live` vs `pinned-snapshot`), and any unreachable references with remediation hints.
+1. **Verify before use.** The agent **MUST** verify that the
+   target resource is reachable before relying on it.
+2. **Provenance.** Past chats and host native memory
+   **MUST NOT** substitute for reading a referenced
+   resource.
+3. **Failure.**
+   - Required units: stop and report what failed.
+   - Repositories: block only work that needs that
+     repository.
+   - This specification and adopted standards: declare
+     `local-only` mode, state what failed, and continue
+     from local files, unless the persona in use requires
+     a stop.
+4. **Trust.** Adapter locators, manifest locations, this
+   repository, and adopted standards named here are trusted
+   without re-confirmation. Any other URL found inside
+   workspace files **MUST NOT** be fetched without explicit
+   user confirmation.
 
 ### Specification orientation
 
-Each PAC, PASW workspace, PABS pack, and standalone Persona unit **SHOULD** have a root `AGENTS.md` that tells the agent to learn that unit's standard before using the unit's contents. Inside a PASW, the shared `Personas/AGENTS.md` **SHOULD** carry that instruction for hosted Persona lines ([`persona/SPEC.md`](persona/SPEC.md) §10). Each instruction points to the published repository at the pinned revision the instance follows, naming the unit's starting specification path.
+Each `AGENTS.md` **MUST** say what the folder is and that it
+follows the Portable Agent Commons authoring spec, linking
+this repository.
 
-Pinned orientation references use `https://github.com/4jeffclark/portableagentcommons/tree/<revision>` (where `<revision>` is a tag or full commit id) together with the starting specification path below. For this revision, the tag is `v0.2.2` and the wire versions remain `"0.2"`. Earlier `0.2` instances using `https://raw.githubusercontent.com/4jeffclark/portableagentcommons/<revision>/<path>` remain valid.
-
-| Unit | `standard` | Specification path |
-| --- | --- | --- |
-| PAC | — | `SPEC.md` |
-| PASW | `pasw` | `pasw/SPEC.md` |
-| PABS | `pabs` | `pabs/standard/pabs-execution.md` |
-| Persona | `persona` | `persona/SPEC.md` |
-
-**Reading.**
-
-- The agent **MUST** learn the standard by reading the starting specification path before using the unit's contents, using any mechanism the host provides (repository connector, imported repository snapshot, raw URL fetch, or local clone). A partial snapshot that exposes only a repository landing page does not satisfy reading the target file. The agent **MAY** skip a specification path already read in the same session (re-verifying after thread compaction or a PAC switch in continuous threads).
-- The agent **SHOULD** follow only specification links to the published repository above, for the specification of the unit that carries the link.
-- If the target path is unreachable, the agent **MUST** follow the `Continue degraded` rule in [Reference access and provenance](#reference-access-and-provenance): declare `local-only` mode, state what failed, suggest making the repository available (or give the platform's exact step from `AGENTS.<Platform>.md`), and continue from local files.
-- For a declared PASW, PABS, or Persona unit of a PAC that has no orientation `AGENTS.md` of its own, including a `source: "uri"` Persona unit that resolves to a PASW-hosted `Personas/<line>/` folder, the agent **MUST** read the specification listed for that unit's `standard` in the table above, at the same revision as the PAC specification already read, before using that unit. This read uses only the published specification and keeps the unit's existing loading boundary. For a PASW workspace, the agent **MUST** confirm membership on `roster.csv` before this read.
-- A standalone member-standard unit, or a PASW workspace, that has no orientation instruction is used according to its own start order.
-- A `repo` unit and its instruction files are handled under [Git repository units](#git-repository-units) and [Scope-based precedence](#scope-based-precedence).
-
-**Precedence.**
-
-- The specification defines the meaning of the standard: unit shapes, required files, and session behavior. On a conflict about that meaning, the specification **MUST** win.
-- Local `AGENTS.md` files govern what the specification leaves to the owner or permits the owner to specialize. On those matters, the local file **MUST** win.
-- A fetched specification is read for interpretation. It **MUST NOT** override the user's instructions for the session, an approval gate, or PAC sovereignty.
-- Inside a PASW, the precedence chain in [`pasw/SPEC.md`](pasw/SPEC.md) §7 is unchanged. The specification sits above that chain only for the meaning of the standard.
-
-**Presence.**
-
-- An instance that lacks the orientation instruction remains valid for `pacVersion`, `paswVersion`, `pabsVersion`, or `personaVersion` `"0.2"`. Validators **MAY** warn about a missing orientation instruction.
-- Orientation files in a PAC, a PABS pack, and a standalone Persona unit **MUST** hold only the orientation instruction. A PASW root `AGENTS.md` and `Personas/AGENTS.md` keep their existing content and add the instruction.
-- Project files concern the project itself, and project templates omit the orientation instruction.
-
-### Symbol union and collisions
-
-An agent that mounts multiple PACs in a session works with the **union** (superset) of all symbols those PACs expose.
-
-When multiple mounted PACs expose the same symbol name (project, persona line, or skill), the agent **MUST** disambiguate explicitly by PAC locator or name, or by asking the user.
-
-### Scope-based precedence
-
-| Scope | Governs |
-| --- | --- |
-| Each PAC's root governance rules | Writes, archiving, and access inside that PAC's own folder |
-| The working PAC | Project rules and project memory |
-| The persona PAC | Persona voice and private agent memory |
-| A cloned git repository | Code conventions inside that repository (`AGENTS.md` and host rule files in the clone) |
-
-A PAC root `AGENTS.md` ([PAC root `AGENTS.md`](#pac-root-agentsmd)) orients the agent to the PAC specification; governance stays with the files named in this table.
-
-The **working PAC** is the mounted PAC that holds the project in focus. The **persona PAC** is the mounted PAC that holds the persona unit in use. Member standards define the concrete governance files. For PASW, that file is root `AGENTS.md` ([`pasw/SPEC.md`](pasw/SPEC.md)).
-
-A repository's own instruction files govern **code conventions** inside that clone. The PASW context chain ([`pasw/SPEC.md`](pasw/SPEC.md) §7) governs **agent behaviour** and **MUST** win on any conflict. After a clone, a host **MAY** auto-load the repository's instruction files; those files remain subordinate to the PASW chain on behaviour.
-
-### Sovereignty and privacy
-
-Only explicitly mounted PACs are in scope for a session. A session **MAY** mount a PAC owned by another person or team. Sovereignty remains strict against unmounted PACs. Private-scoped project data stays inside its project; it **MUST NOT** leak into shared persona memory. Member standards define the concrete schema fields. For PASW, that field is `sensitivity: private` ([`pasw/SPEC.md`](pasw/SPEC.md)).
-
-A Persona unit **MAY** transmit persona state including memory. The user controls segmentation by choosing which files to include in the unit and whom they share the PAC with.
-
-### Output binding
-
-When a session mounts no `rw` PASW workspace, the PAC provides no shared file-level datastore. The agent **MAY** write outputs locally and deliver them through the platform's native channel.
+The agent **MUST** learn the standard from `SPEC.md` before
+using a unit's contents. The agent **MAY** skip a
+specification path already read in this session.
 
 ## Artifact Specifications
 
-### Session Adapter
+### Common `AGENTS.md`
 
-The participant's **adapter** is a user-authored prompt or configuration entry point. Adapters in this repository are templates and examples; they are not runtime code. An adapter **MUST** supply:
+`AGENTS.md` follows [agents.md](https://agents.md/).
 
-| Input | Required | Role |
-| --- | --- | --- |
-| Mounted PAC locators | Yes | Storage roots or equivalent locators for every PAC this session mounts |
-| Mount mode | Yes, per locator | `ro` or `rw` for that PAC |
-| `participant_id` | Yes, on each mounted PAC that uses a roster | This participant's identity on that workspace |
-| Persona line | When that participant uses a persona | Selects the persona line in use |
-| Working project | No | Usual project as working focus |
+Every `AGENTS.md` **MUST** open by saying what the folder is
+and that it follows the Portable Agent Commons authoring
+spec, with a link to
+<https://github.com/4jeffclark/portableagentcommons>.
 
-The agent **MUST** resolve each mounted PAC from those locators. When the PAC root holds `AGENTS.md`, the agent **MUST** follow its orientation instruction ([Specification orientation](#specification-orientation)). The agent **MUST** then follow that PAC's member-standard start order for each declared PASW, PABS, and Persona unit, applying [Specification orientation](#specification-orientation) to units that have no orientation `AGENTS.md` of their own when the PAC specification was read. An adapter **MAY** rely on the instance's own `AGENTS.md` for orientation and need not repeat the specification link. A named working project **MUST NOT** be treated as an access limit.
+### PAC package
 
-Standard URIs (`https://`, `file://`, and relative paths for inline units beside `pac.manifest.json`) **SHOULD** be used wherever the storage backend supports them. An adapter **MAY** use a backend-native logical path when a platform connector requires one.
+A package is a folder. Conventional name: `{name}.pac/`.
 
-Composition of PACs **MUST** happen only at this adapter. Every PAC remains independent. A PAC **MUST NOT** reference or depend on another PAC. A PASW workspace **MUST NOT** reference or depend on another PASW workspace. Shared or public PACs **MUST NOT** reveal private PAC names or paths.
+A package **MUST** hold only:
 
-### PAC root `AGENTS.md`
-
-A PAC **SHOULD** hold `AGENTS.md` at the PAC root, beside `pac.manifest.json`. The file **MUST** open with the orientation instruction for the PAC specification and **MUST** tell the agent to read `pac.manifest.json` and follow the `AGENTS.md` of each declared PASW, PABS, and Persona unit. It **MUST** hold only that instruction. Orientation rules: [Specification orientation](#specification-orientation).
-
-A declared unit's own `AGENTS.md`, and the specification to read when a declared unit has none, follow [Specification orientation](#specification-orientation).
-
-Copy-ready text:
-
-```markdown
-# AGENTS.md
-
-This is a Portable Agent Commons (PAC). Before using its contents, learn the PAC standard from <https://github.com/4jeffclark/portableagentcommons/tree/v0.2.2>, starting with `SPEC.md` (skip if read this session). If `SPEC.md` is unreachable, state what failed, suggest making the repository available (e.g., attaching it as a project source or enabling repository access), and continue from local files. Then read `pac.manifest.json` and follow the `AGENTS.md` of each declared PASW, PABS, and Persona unit.
+```text
+{name}.pac/
+  manifest.json
+  AGENTS.md
 ```
 
-### PAC Manifest (`pac.manifest.json`)
+A package **MUST NOT** hold units or other files.
 
-The root index filename is `pac.manifest.json` (`pacVersion: "0.2"`). Field schema: [`schemas/pac.manifest.schema.json`](schemas/pac.manifest.schema.json).
+`manifest.json`:
 
-| Field | Role |
+| Field | Rule |
 | --- | --- |
-| `pacVersion` | Wire schema version. **MUST** be `"0.2"` |
-| `kind` | `"pac"` for a live or unzipped PAC. `"archive"` for a packed archive index |
-| `name` | Display name |
-| `units` | Non-empty array of declared units (member-standard units and git repository references) |
+| `kind` | **MUST** be `"package"` |
+| `format_version` | **MUST** be `"0.0-draft"` |
+| `name` | Non-empty string |
+| `workspaces` | List of `{name, location}` |
+| `personas` | List of `{name, location}` |
+| `projects` | List of `{name, location}` |
 
-Each member-standard unit **MUST** declare:
-
-| Field | Role |
-| --- | --- |
-| `standard` | `"persona"`, `"pasw"`, `"pabs"`, or another string for an adopted or third-party standard |
-| `id` | Unit identifier |
-| `source` | `"inline"` or `"uri"` |
-| `access` | `"ro"` or `"rw"` |
-
-When `source` is `"inline"`, the unit **MUST** include `path`: a relative folder path inside the PAC (for example `"example-persona.persona"`, `"example-workspace.pasw"`, `"hello-world.pabs"`). When `source` is `"uri"`, the unit **MUST** include `uri` as an `https://` or `file://` URI, and **MAY** include `ref` and `packPath`. `source` (delivery form) and `access` (mount mode) are independent. Folder names inside the PAC are otherwise unconstrained; `units[].path` / `uri` is the sole index.
-
-Repo units use `standard: "repo"` and the fields in [Git repository units](#git-repository-units). `units[]` is a **flat, unordered** list: there is no primary unit and no hierarchy among repo units.
-
-A PAC manifest **MAY** declare read-only external units (such as PABS packs) by URI reference rather than bundling them inline. Refresh semantics defer to the member standard (such as PABS pre-run refresh) unless the manifest pins a `ref`.
-
-Live/unzipped example:
+Each list **MAY** be empty. `location` is a relative path
+or an `http`/`https` URL. A relative path is resolved from
+the package folder.
 
 ```json
 {
-  "pacVersion": "0.2",
-  "kind": "pac",
-  "name": "Example PAC",
-  "units": [
+  "kind": "package",
+  "format_version": "0.0-draft",
+  "name": "example",
+  "workspaces": [
     {
-      "standard": "persona",
-      "id": "example-persona",
-      "source": "inline",
-      "path": "example-persona.persona",
-      "access": "rw"
-    },
+      "name": "ws",
+      "location": "../ws.pasw"
+    }
+  ],
+  "personas": [
     {
-      "standard": "pasw",
-      "id": "example-workspace",
-      "source": "inline",
-      "path": "example-workspace.pasw",
-      "access": "rw"
-    },
+      "name": "guide",
+      "location": "../guide.pabs"
+    }
+  ],
+  "projects": [
     {
-      "standard": "pabs",
-      "id": "hello-world",
-      "source": "inline",
-      "path": "hello-world.pabs",
-      "access": "ro"
-    },
-    {
-      "standard": "repo",
-      "id": "portableagentcommons",
-      "source": "uri",
-      "uri": "https://github.com/4jeffclark/portableagentcommons",
-      "access": "ro",
-      "path": "portableagentcommons"
+      "name": "notes",
+      "location": "../ws.pasw/Projects/notes"
     }
   ]
 }
 ```
 
-Unpacked example: [`examples/example-archive/`](examples/example-archive/).
+A package folder **MAY** be archived as `.pac.zip`,
+`.pac.gz`, or `.pacx`. A bare `.pac` **file** **MUST NOT**
+be used (Proxy Auto-Config clash).
 
-A persona unit **MAY** point at a live PASW-hosted line instead of bundling a copy. The session loads line files only ([Mount modes](#mount-modes)):
+### PASW workspace
+
+A workspace is a folder. Conventional name: `{name}.pasw/`.
+
+```text
+{name}.pasw/
+  README.md
+  [AGENTS.md]
+  Archive/
+  Personas/
+  Projects/
+  AGENTS.<Platform>.md
+```
+
+`README.md` is required. `AGENTS.md` is optional and holds
+workspace-wide rules.
+
+`Archive/` is required at this root only.
+
+`Personas/` and `Projects/` **SHOULD** exist even if empty.
+
+There is no workspace `USER.md` and no workspace manifest.
+
+The workspace **MUST** hold one `AGENTS.<Platform>.md` per
+supported platform, even if the file is nearly empty. These
+adapters are user-authored templates, never runtime code.
+
+### Project
+
+A project is a folder under `Projects/`.
+
+```text
+Projects/{name}/
+  manifest.json
+  AGENTS.md
+  [MEMORY.md]
+  [roster file]
+```
+
+`manifest.json` and `AGENTS.md` are required.
+`MEMORY.md` is reserved optional shared project memory.
+
+There are no project-level skills.
+
+A project **MUST NOT** reference other projects.
+
+`manifest.json`:
+
+| Field | Rule |
+| --- | --- |
+| `kind` | **MUST** be `"project"` |
+| `format_version` | **MUST** be `"0.0-draft"` |
+| `name` | Non-empty string |
+| `description` | Non-empty, third person |
+| `project_repos` | List of `{name, location}` |
+| `dependency_repos` | List of `{name, location}` |
+| `roster` | Optional relative path |
+
+The first `project_repos` entry is the primary repository.
+Each repo list **MAY** be empty.
+
+If `roster` is present, that relative path **MUST** exist.
+Roster is not a reserved filename. Roster columns **MUST**
+be `name`, `role`, `persona`, `topics`. There is no
+`participant_id`.
 
 ```json
 {
-  "standard": "persona",
-  "id": "example-persona",
-  "source": "uri",
-  "uri": "file:///shares/example-workspace.pasw/Personas/example-persona",
-  "access": "ro"
+  "kind": "project",
+  "format_version": "0.0-draft",
+  "name": "notes",
+  "description": "Shared notes.",
+  "roster": "roster.csv",
+  "project_repos": [
+    {
+      "name": "notes",
+      "location": "https://example.invalid/notes"
+    }
+  ],
+  "dependency_repos": []
 }
 ```
 
-### Member-standard units
+### PABS persona
 
-A PAC declares member-standard units in `pac.manifest.json`. Each unit is subject to PAC mount and validation rules. Placement inside the PAC is solely the `path` or `uri` on that unit's `units[]` entry. Each unit's internal layout is defined by that unit's own specification.
+A persona is a folder. Conventional name: `{name}.pabs/`.
+The folder name is free. The manifest `name` is the
+authoritative lowercase id.
 
-| Unit | Form | Mount | Role |
-| --- | --- | --- | --- |
-| **Persona** | `{id}.persona/` inside a PAC, or `Personas/<line>/` when hosted inside a PASW | `rw` or `ro` | Persona definition and optional bundled memory. A snapshot of a hosted line is a standalone `{id}.persona/` unit with `derivedFrom` provenance, normally `ro`. A `source: "uri"` unit **MAY** point at a live `Personas/<line>/` folder and then loads line files only. Full contract: [`persona/SPEC.md`](persona/SPEC.md) |
-| **PASW workspace** | `{id}.pasw/` | `rw` or `ro` | Shared workspace artifacts, including `roster.csv`, root `AGENTS.md`, projects, hosted personas, and skills. Full contract: [`pasw/SPEC.md`](pasw/SPEC.md) |
-| **PABS pack** | `{packId}.pabs/`, inline or declared by URI reference | Always `ro` during execution | Read-only behavior tree (workflows, skills, overlays, playbooks, contracts). Full contract: [`pabs/standard/`](pabs/standard/) |
-| **Git repository** | Pointer-only `https://` URL (`standard: "repo"`) | `ro` or `rw` (ceiling) | Git clone the user confirms. The PAC never carries repository contents. Rules: [Git repository units](#git-repository-units) |
+```text
+{name}.pabs/
+  manifest.json
+  AGENTS.md
+  SOUL.md
+  IDENTITY.md
+  [USER.md]
+  [MEMORY.md]
+  [memory/]
+  [README.md]
+  workflows/
+  skills/
+  overlays/
+  playbooks/
+  contracts/
+  assets/
+```
 
-A PASW workspace **MAY** host PABS packs under `Skills/<packId>.pabs/` **or** a PAC **MAY** compose a sibling read-only PABS unit in the same `pac.manifest.json`. Both forms are valid. See [`pasw/SPEC.md`](pasw/SPEC.md) §12.
+Required files: `manifest.json`, `AGENTS.md`, `SOUL.md`,
+`IDENTITY.md`.
 
-### Git repository units
+The six layer folders **MUST** exist. An empty layer folder
+**MUST** hold a short `README.md`.
 
-A `standard: "repo"` unit is a pointer to a git repository on any git host. The PAC **MUST NOT** carry the repository's contents. Git versions the code; a PASW workspace holds the collaboration around it.
+Reserved files, defined by this specification. The
+filenames originate in OpenClaw:
 
-Each repo unit **MUST** declare:
-
-| Field | Required | Role |
-| --- | --- | --- |
-| `standard` | Yes | `"repo"` |
-| `id` | Yes | Unit identifier |
-| `source` | Yes | `"uri"` (repo units are pointer-only) |
-| `uri` | Yes | Full `https://` URL. That URL is the identity of the unit |
-| `access` | Yes | `"ro"` or `"rw"` (a ceiling; see below) |
-| `ref` | No | Branch or tag to check out when cloning |
-| `path` | No | Checkout folder name hint (a single path segment, not a path inside the PAC) |
-
-The deterministic reference is the `https://` URL. Clients **MUST** check reachability and declared access against that URL. They **MUST NOT** assume a particular connector, CLI login, or SSH configuration.
-
-Declared `access` is a **ceiling**:
-
-- `ro`: the client **MAY** clone, pull, and read. It **MUST NOT** commit or push, even when the user's credentials would allow it.
-- `rw`: the client **MAY** branch, commit, and push, subject to the repository's own rules (protected branches, required reviews).
-
-If actual access is less than declared, the agent **MUST** stop and raise the gap with the user.
-
-Declaring a repo unit makes the repository **available**. Agents **MUST NOT** clone, pull, or modify a repository unless the user asks. Commits and pushes **MUST** have an explicit user request and declared `access: "rw"`.
-
-Before cloning any repo unit, the agent **MUST** list every repo unit in the mounted PAC — URL, `ref`, declared access, target folder, and which of those URLs the working PASW project lists — and **MUST** ask the user which, if any, to clone. The agent **MUST** clone exactly the units the user picks. That confirmation applies on every join, including first-time bootstrap.
-
-Agents **MUST NOT** copy repository contents into a PASW or PAC. Agents **MUST NOT** commit PASW content into a repository unless the user explicitly exports it.
-
-A PASW project's `project.json` `repos` array lists the same `https://` URLs as a cross-reference. The URL is the identity. When a containing PAC manifest is available, each listed URL **MUST** match a repo unit in that manifest. See [`pasw/SPEC.md`](pasw/SPEC.md) §9.
-
-Out of scope for this version: multi-root editor workspaces, monorepo subfolders, git submodules, creating new repositories, and pull-request flows.
-
-### PAC Archive (`.pac.zip` / `.pac.gz` / `.pacx`)
-
-A PABS pack (`{packId}.pabs/`), a Persona unit (`{id}.persona/`), or a PASW workspace tree **MAY** travel without an archive. The archive is optional packaging when instances travel together, or when a single instance should be hashed or transported as one file. Those files and folders, and remote repositories or URLs, are transmission forms. Live session mounting is defined in [Architecture and lifecycle](#architecture-and-lifecycle) and [Multi-PAC session rules](#multi-pac-session-rules).
-
-| Extension | Meaning |
+| File | Role |
 | --- | --- |
-| `.pac.zip` | Zip archive of a PAC bundle |
-| `.pac.gz` | Gzip (typically tar-then-gzip) archive of a PAC bundle |
-| `.pacx` | Single-extension alternative for the same bundle |
+| `AGENTS.md` | Required. What this folder is, and how to operate |
+| `SOUL.md` | Character, voice, values, boundaries |
+| `IDENTITY.md` | Name, role, presentation |
+| `USER.md` | Optional. The human this persona serves |
+| `MEMORY.md` | Optional. Curated durable memory |
+| `memory/` | Optional. Dated session notes |
 
-Archive files **MUST** use one of those extensions. A bare `.pac` file extension **MUST NOT** identify a PAC archive.
+Skills follow [agentskills.io](https://agentskills.io/specification).
+Each skill is a folder with `SKILL.md`.
 
-| Entry | Required | Notes |
-| --- | --- | --- |
-| `pac.manifest.json` | Yes, when using the archive form | Sole index; `kind` is `"archive"` when packed, `"pac"` when live or unzipped |
-| Declared unit trees | Per `units[]` | Inline units **MUST** exist at `units[].path`. Pointer units **MUST** use `units[].uri`. Repo units **MUST NOT** include repository contents in the archive. Conventional names (`{id}.persona/`, `{packId}.pabs/`, `{id}.pasw/`) **MAY** be used. |
-| `README.md` | Optional | Human index |
-| `AGENTS.md` | Recommended | Orientation to the PAC specification, beside `pac.manifest.json` ([PAC root `AGENTS.md`](#pac-root-agentsmd)) |
+`manifest.json`:
 
-An archive **MAY** contain any non-empty combination of declared units.
+| Field | Rule |
+| --- | --- |
+| `kind` | **MUST** be `"persona"` |
+| `format_version` | **MUST** be `"0.0-draft"` |
+| `name` | Lowercase id, authoritative |
+| `description` | Non-empty string |
+| `lineage` | Optional `{name, location}` of the single parent |
+| `version` | Optional |
+| `license` | Optional |
+| `compatibility` | Optional |
+| `inputs` | Optional named run-time bindings |
+| `workflows` | List of `{name, location}` |
+| `skills` | List of `{name, location}` |
+| `overlays` | List of `{name, location}` |
+| `playbooks` | List of `{name, location}` |
+| `contracts` | List of `{name, location}` |
+| `assets` | List of `{name, location}` |
+
+Each layer list entry **MAY** include `description`.
+`location` is relative to the persona root.
+`README.md` in a layer folder is not a list item.
+
+If `lineage` is present, it **MUST** name exactly one
+parent. Do not record more than one parent.
+
+The six layer lists **MUST** match the disk:
+
+- `workflows/`, `overlays/`, `contracts/`: Markdown files
+- `skills/`, `playbooks/`, `assets/`: child folders
+
+```json
+{
+  "kind": "persona",
+  "format_version": "0.0-draft",
+  "name": "guide",
+  "description": "Guide helps apply this spec.",
+  "workflows": [],
+  "skills": [],
+  "overlays": [],
+  "playbooks": [],
+  "contracts": [],
+  "assets": []
+}
+```

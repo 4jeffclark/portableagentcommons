@@ -1,0 +1,294 @@
+{
+  "kind": "persona",
+  "format_version": "0.0-draft",
+  "name": "portfoliocoach",
+  "description": "PortfolioCoach is a generic portfolio coaching assistant that helps review and analyse an investment portfolio.",
+  "version": "4.1.0",
+  "license": "Apache-2.0",
+  "compatibility": {
+    "agentSkills": ">=1.0"
+  },
+  "inputs": {
+    "userDatastore": {
+      "type": "datastore",
+      "required": true,
+      "description": "User-controlled storage per contracts/user-datastore-layout.md",
+      "layoutContract": "contracts/user-datastore-layout.md"
+    },
+    "agentWorkspace": {
+      "type": "workspace",
+      "required": false,
+      "description": "Optional ephemeral workspace; execution agent chooses and cleans up when omitted"
+    }
+  },
+  "workflows": [
+    {
+      "name": "datastore-merge-and-validate",
+      "location": "workflows/datastore-merge-and-validate.md"
+    },
+    {
+      "name": "period-scope-confirmation",
+      "location": "workflows/period-scope-confirmation.md"
+    },
+    {
+      "name": "structured-input-discovery",
+      "location": "workflows/structured-input-discovery.md"
+    }
+  ],
+  "skills": [
+    {
+      "name": "datastore-ingest",
+      "location": "skills/datastore-ingest",
+      "description": "Stage session exports, rebuild canonical E*TRADE tables, and validate merged datastore."
+    },
+    {
+      "name": "datastore-inventory",
+      "location": "skills/datastore-inventory",
+      "description": "Inventory the bound user datastore for coverage, quality, and activity ranges. Core output for datastore-inventory playbook."
+    },
+    {
+      "name": "datastore-inventory-insights",
+      "location": "skills/datastore-inventory-insights",
+      "description": "Synthesize datastore readiness insights and scorecard for datastore-inventory evaluation overlay."
+    },
+    {
+      "name": "evaluation-entry-interview",
+      "location": "skills/evaluation-entry-interview",
+      "description": "Conduct pre-report evaluation entry interview after quantification context is available; workspace scaffold for merge into delivered report."
+    },
+    {
+      "name": "event-trade-context",
+      "location": "skills/event-trade-context",
+      "description": "Event trade context retrieval for symbol-trade-review."
+    },
+    {
+      "name": "exit-interview",
+      "location": "skills/exit-interview",
+      "description": "Conduct exit interview questions for evaluation overlays; workspace scaffold for merge into delivered report."
+    },
+    {
+      "name": "holdings-map-confirmation",
+      "location": "skills/holdings-map-confirmation",
+      "description": "Agent-only holdings map confirmation interact."
+    },
+    {
+      "name": "holdings-standards-map",
+      "location": "skills/holdings-standards-map",
+      "description": "HoldingsMap.csv for portfolio-composition-review mapping universe."
+    },
+    {
+      "name": "market-environment",
+      "location": "skills/market-environment",
+      "description": "Market regime memo scaffold for market-regime-review and embeds."
+    },
+    {
+      "name": "period-weight-reconstruction",
+      "location": "skills/period-weight-reconstruction",
+      "description": "Weight reconstruction across period boundaries."
+    },
+    {
+      "name": "portfolio-concentration-resilience",
+      "location": "skills/portfolio-concentration-resilience",
+      "description": "Concentration and resilience metrics."
+    },
+    {
+      "name": "portfolio-evolution",
+      "location": "skills/portfolio-evolution",
+      "description": "Holdings evolution and rotation tables."
+    },
+    {
+      "name": "portfolio-holdings-state",
+      "location": "skills/portfolio-holdings-state",
+      "description": "Period holdings state snapshot for portfolio-composition-review."
+    },
+    {
+      "name": "portfolio-liquidity-analysis",
+      "location": "skills/portfolio-liquidity-analysis",
+      "description": "Liquidity breakdown and cash-equivalent slice."
+    },
+    {
+      "name": "portfolio-period-flows",
+      "location": "skills/portfolio-period-flows",
+      "description": "Period order flows and redeployment signals."
+    },
+    {
+      "name": "portfolio-weights-table",
+      "location": "skills/portfolio-weights-table",
+      "description": "Primary weights table (start % to end %)."
+    },
+    {
+      "name": "stale-position-hygiene",
+      "location": "skills/stale-position-hygiene",
+      "description": "Stale position hygiene checks for symbol-trade-review."
+    },
+    {
+      "name": "symbol-trading-analysis",
+      "location": "skills/symbol-trading-analysis",
+      "description": "Forensic symbol trade timeline for symbol-trade-review (lifecycle focus)."
+    },
+    {
+      "name": "theme-map-confirmation",
+      "location": "skills/theme-map-confirmation",
+      "description": "Agent-only theme map confirmation interact."
+    },
+    {
+      "name": "theme-map-inference",
+      "location": "skills/theme-map-inference",
+      "description": "Position-aware theme registry and map inference when rollupLens is theme or thesis."
+    },
+    {
+      "name": "thesis-health",
+      "location": "skills/thesis-health",
+      "description": "Thesis health metrics for thesis lens."
+    },
+    {
+      "name": "thesis-registry-confirmation",
+      "location": "skills/thesis-registry-confirmation",
+      "description": "Agent-only thesis registry confirmation interact."
+    },
+    {
+      "name": "thesis-registry-inference",
+      "location": "skills/thesis-registry-inference",
+      "description": "Thesis registry and assignment inference when rollupLens is thesis."
+    },
+    {
+      "name": "trading-activity-analysis",
+      "location": "skills/trading-activity-analysis",
+      "description": "Day/week trading activity metrics for trading-activity-review."
+    }
+  ],
+  "overlays": [
+    {
+      "name": "datastore-inventory-evaluation",
+      "location": "overlays/datastore-inventory-evaluation.md"
+    },
+    {
+      "name": "market-regime-evaluation",
+      "location": "overlays/market-regime-evaluation.md"
+    },
+    {
+      "name": "portfolio-composition-evaluation",
+      "location": "overlays/portfolio-composition-evaluation.md"
+    },
+    {
+      "name": "rebalancing-review",
+      "location": "overlays/rebalancing-review.md"
+    },
+    {
+      "name": "risk-review",
+      "location": "overlays/risk-review.md"
+    },
+    {
+      "name": "symbol-trade-evaluation",
+      "location": "overlays/symbol-trade-evaluation.md"
+    },
+    {
+      "name": "trading-activity-evaluation",
+      "location": "overlays/trading-activity-evaluation.md"
+    }
+  ],
+  "playbooks": [
+    {
+      "name": "datastore-inventory",
+      "location": "playbooks/datastore-inventory",
+      "description": "Inventory the bound user datastore for coverage, quality, and activity ranges."
+    },
+    {
+      "name": "datastore-ingest",
+      "location": "playbooks/datastore-ingest",
+      "description": "Ingest session exports, validate canonical state, and record merge outcomes."
+    },
+    {
+      "name": "market-regime-review",
+      "location": "playbooks/market-regime-review",
+      "description": "Market regime analyst for a confirmed period and portfolio linkage (exposure + activity from market-environment). Menu presets — #4 full memo evaluation=false; #5 summary evaluation=false; #6 full evaluation=true. v1.3.0: skill metrics appendix, snapshot lag notice/warn thresholds, paired #4+#6 period alignment. See contracts/playbook-index.md."
+    },
+    {
+      "name": "portfolio-composition-review",
+      "location": "playbooks/portfolio-composition-review",
+      "description": "Portfolio composition and change review with configurable rollup lens."
+    },
+    {
+      "name": "trading-activity-review",
+      "location": "playbooks/trading-activity-review",
+      "description": "Trading activity debrief for a confirmed period."
+    },
+    {
+      "name": "symbol-trade-review",
+      "location": "playbooks/symbol-trade-review",
+      "description": "Forensic symbol trade review with lifecycle, stale, or event focus."
+    }
+  ],
+  "contracts": [
+    {
+      "name": "datastore-contract",
+      "location": "contracts/datastore-contract.md"
+    },
+    {
+      "name": "datastore-ingest-report-artifact-contract",
+      "location": "contracts/datastore-ingest-report-artifact-contract.md"
+    },
+    {
+      "name": "datastore-inventory-report-artifact-contract",
+      "location": "contracts/datastore-inventory-report-artifact-contract.md"
+    },
+    {
+      "name": "holdings-taxonomy",
+      "location": "contracts/holdings-taxonomy.md"
+    },
+    {
+      "name": "market-regime-review-report-artifact-contract",
+      "location": "contracts/market-regime-review-report-artifact-contract.md"
+    },
+    {
+      "name": "persistent-knowledge-model",
+      "location": "contracts/persistent-knowledge-model.md"
+    },
+    {
+      "name": "playbook-index",
+      "location": "contracts/playbook-index.md"
+    },
+    {
+      "name": "portfolio-composition-review-report-artifact-contract",
+      "location": "contracts/portfolio-composition-review-report-artifact-contract.md"
+    },
+    {
+      "name": "post-run-checks",
+      "location": "contracts/post-run-checks.md"
+    },
+    {
+      "name": "report-delivery-contract",
+      "location": "contracts/report-delivery-contract.md"
+    },
+    {
+      "name": "symbol-trade-review-report-artifact-contract",
+      "location": "contracts/symbol-trade-review-report-artifact-contract.md"
+    },
+    {
+      "name": "trading-activity-review-report-artifact-contract",
+      "location": "contracts/trading-activity-review-report-artifact-contract.md"
+    },
+    {
+      "name": "user-datastore-layout",
+      "location": "contracts/user-datastore-layout.md"
+    }
+  ],
+  "assets": [
+    {
+      "name": "documentation",
+      "location": "assets/documentation"
+    },
+    {
+      "name": "pc-lib",
+      "location": "assets/pc-lib"
+    },
+    {
+      "name": "reference",
+      "location": "assets/reference"
+    },
+    {
+      "name": "theme-rules",
+      "location": "assets/theme-rules"
+    }
+  ]
+}

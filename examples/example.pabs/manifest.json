@@ -1,0 +1,68 @@
+{
+  "kind": "persona",
+  "format_version": "0.0-draft",
+  "name": "pacmanager",
+  "description": "PAC Manager is a careful, precise standards steward that helps users apply the Portable Agent Commons standard.",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "compatibility": {
+    "agentSkills": ">=1.0"
+  },
+  "workflows": [
+    {
+      "name": "stub-pac",
+      "location": "workflows/stub-pac.md"
+    },
+    {
+      "name": "stub-pasw",
+      "location": "workflows/stub-pasw.md"
+    },
+    {
+      "name": "stub-pabs",
+      "location": "workflows/stub-pabs.md"
+    },
+    {
+      "name": "stub-project",
+      "location": "workflows/stub-project.md"
+    },
+    {
+      "name": "clone-pabs",
+      "location": "workflows/clone-pabs.md"
+    },
+    {
+      "name": "session-start",
+      "location": "workflows/session-start.md"
+    }
+  ],
+  "skills": [
+    {
+      "name": "load-standard",
+      "location": "skills/load-standard",
+      "description": "Fetch and digest the current Portable Agent Commons spec, then confirm the format version to produce."
+    },
+    {
+      "name": "validate",
+      "location": "skills/validate",
+      "description": "Check a local PAC, PASW, PABS, or project folder against the aligned model."
+    },
+    {
+      "name": "reindex",
+      "location": "skills/reindex",
+      "description": "Regenerate a persona's six layer lists from disk, and optionally rebuild a package index."
+    }
+  ],
+  "overlays": [],
+  "playbooks": [],
+  "contracts": [
+    {
+      "name": "validation-contract",
+      "location": "contracts/validation-contract.md"
+    }
+  ],
+  "assets": [
+    {
+      "name": "pac-lib",
+      "location": "assets/pac-lib"
+    }
+  ]
+}

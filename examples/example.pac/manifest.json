@@ -1,0 +1,43 @@
+{
+  "kind": "package",
+  "format_version": "0.0-draft",
+  "name": "example",
+  "workspaces": [
+    {
+      "name": "example.pasw",
+      "location": "../example.pasw"
+    }
+  ],
+  "personas": [
+    {
+      "name": "churchill",
+      "location": "../example.pasw/Personas/churchill.pabs"
+    },
+    {
+      "name": "pacmanager",
+      "location": "../example.pabs"
+    },
+    {
+      "name": "portfoliocoach",
+      "location": "../example.pasw/Personas/portfolio-coach.pabs"
+    }
+  ],
+  "projects": [
+    {
+      "name": "Investing",
+      "location": "../example.pasw/Projects/Investing"
+    },
+    {
+      "name": "MS365",
+      "location": "../example.pasw/Projects/MS365"
+    },
+    {
+      "name": "NagsHeader",
+      "location": "../example.pasw/Projects/NagsHeader"
+    },
+    {
+      "name": "SysML",
+      "location": "../example.pasw/Projects/SysML"
+    }
+  ]
+}
