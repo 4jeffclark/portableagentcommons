@@ -30,8 +30,11 @@ authoring spec.
   in `AGENTS.<Platform>.md` on a workspace.
 - Trees and fenced code in this repository stay about 50
   characters wide. Put comments on lines below a block.
-- This repository is public. No personal emails, account
-  ids, hostnames, IPs, or secrets.
+- This repository is public. No secrets, credentials,
+  account ids, or personal contact details. Example
+  project content under `examples/` may include
+  private (RFC1918) LAN addresses and internal
+  hostnames.
 - The example on disk is the only example. Keep its
   `location` values relative.
 - PAC Manager `validate` is the repository validator.
