@@ -68,7 +68,7 @@ class ManifestInventoryTests(unittest.TestCase):
                 "name": "portfoliocoach",
                 "location": (
                     "https://github.com/4jeffclark/"
-                    "portfolio-coach-pabs"
+                    "portfolio-coach.pabs"
                 ),
             },
         )

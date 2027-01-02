@@ -5,7 +5,7 @@
   "description": "PortfolioCoach is a generic portfolio coaching assistant that helps review and analyse an investment portfolio.",
   "lineage": {
     "name": "portfoliocoach",
-    "location": "https://github.com/4jeffclark/portfolio-coach-pabs"
+    "location": "https://github.com/4jeffclark/portfolio-coach.pabs"
   },
   "version": "4.1.0",
   "license": "Apache-2.0",
