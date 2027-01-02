@@ -18,7 +18,7 @@ Out of scope: anything not listed above, unless Jeff says otherwise.
 - Follow the common rules in the workspace `AGENTS.md`.
 
 ## Datastore Layout
-- Reference/ — official third-party sources (OMG specs, machine-readable files); read-only, see Reference/README.md.
+- Reference/ — official third-party sources (OMG spec PDF links, machine-readable files); read-only, see Reference/README.md.
 - Research/ — findings on the spec, tools, and practice (one topic per file).
 - Experiments/ — one file or subfolder per experiment: goal, setup (tool and version), model text or steps, result, conclusion.
 - Troubleshooting/ — one file per problem: symptom, environment (tool, version, OS), cause, fix or workaround, status (open/resolved).
