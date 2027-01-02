@@ -59,7 +59,7 @@ class ManifestInventoryTests(unittest.TestCase):
     def test_header_and_optional_fields(self) -> None:
         self.assertEqual(list(self.manifest)[:4], ["kind", "format_version", "name", "description"])
         self.assertEqual(self.manifest.get("kind"), "persona")
-        self.assertEqual(self.manifest.get("format_version"), "0.0-draft")
+        self.assertEqual(self.manifest.get("format_version"), "0.1.0")
         self.assertEqual(self.manifest.get("name"), "portfoliocoach")
         self.assertTrue(self.manifest.get("description"))
         self.assertEqual(

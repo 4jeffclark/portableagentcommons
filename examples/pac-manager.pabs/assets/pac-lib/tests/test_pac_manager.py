@@ -244,12 +244,20 @@ class VersionGateTests(unittest.TestCase):
 
     def test_same_version(self):
         self.assertEqual(
-            version_gate("aligned", "0.0-draft")["status"], "match"
+            version_gate("aligned", "0.1.0")["status"], "match"
+        )
+
+    def test_older_spec_stops(self):
+        self.assertEqual(
+            version_gate("aligned", "0.0-draft")["status"], "stop"
+        )
+        self.assertEqual(
+            version_gate("aligned", "0.0")["status"], "stop"
         )
 
     def test_newer_spec_wins(self):
         self.assertEqual(
-            version_gate("aligned", "0.0")["status"], "spec-wins"
+            version_gate("aligned", "0.2.0")["status"], "spec-wins"
         )
         self.assertEqual(
             version_gate("aligned", "0.3")["status"], "spec-wins"

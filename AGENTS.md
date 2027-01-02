@@ -20,8 +20,7 @@ authoring spec.
 
 ## Rules
 
-- `format_version` stays `"0.0-draft"` until the owner
-  locks the spec.
+- `format_version` is `"0.1.0"`. The spec is locked.
 - Say package, never bundle. PAC, PASW, and PABS stay
   distinct.
 - Do not use a bare `.pac` file. Package folders may be

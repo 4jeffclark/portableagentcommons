@@ -30,7 +30,7 @@ An empty persona layer folder holds a `README.md`.
 Every manifest must parse as a JSON object.
 
 - `kind` matches the unit type.
-- `format_version` is `0.0-draft`.
+- `format_version` is `0.1.0`.
 - `name` is a non-empty string. A persona `name` is lowercase.
 - A persona and a project have a non-empty `description`.
 

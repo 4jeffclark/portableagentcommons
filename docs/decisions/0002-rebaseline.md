@@ -48,3 +48,6 @@ root `roster.csv`, workspace `USER.md`, persona instance
 folders, `participant_id`, `pabsVersion` / `packId`, and
 layer folder names `layer0-workflows` through
 `layer3-playbooks`.
+
+The live format version is now `"0.1.0"`. See
+[`0003-lock-0.1.0.md`](0003-lock-0.1.0.md).

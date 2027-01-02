@@ -2,7 +2,7 @@
 
 PAC Manager is a PABS persona. It holds capabilities that help users apply the Portable Agent Commons standard, and it serves as example content and rebaseline test material.
 
-PAC Manager targets format version `0.0-draft` in `SPEC.md` of the standards repository. `load-standard` stops if the fetched spec is older than that version; if the fetched spec is newer, the spec wins and mismatches are reported.
+PAC Manager targets format version `0.1.0` in `SPEC.md` of the standards repository. `load-standard` stops if the fetched spec is older than that version; if the fetched spec is newer, the spec wins and mismatches are reported.
 
 ## Capabilities
 

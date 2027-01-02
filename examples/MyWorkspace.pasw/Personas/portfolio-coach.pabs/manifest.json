@@ -1,6 +1,6 @@
 {
   "kind": "persona",
-  "format_version": "0.0-draft",
+  "format_version": "0.1.0",
   "name": "portfoliocoach",
   "description": "PortfolioCoach is a generic portfolio coaching assistant that helps review and analyse an investment portfolio.",
   "lineage": {

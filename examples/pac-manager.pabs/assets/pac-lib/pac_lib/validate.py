@@ -19,7 +19,7 @@ FILE_LAYERS = {"workflows", "overlays", "contracts"}
 DIR_LAYERS = {"skills", "playbooks", "assets"}
 PERSONA_FILES = ("manifest.json", "AGENTS.md", "SOUL.md", "IDENTITY.md")
 PACKAGE_LISTS = ("workspaces", "personas", "projects")
-FORMAT_VERSION = "0.0-draft"
+FORMAT_VERSION = "0.1.0"
 UNIT_SUFFIX = {
     ".pac": "package",
     ".pasw": "workspace",

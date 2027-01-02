@@ -1,6 +1,6 @@
 {
   "kind": "package",
-  "format_version": "0.0-draft",
+  "format_version": "0.1.0",
   "name": "MyPackage",
   "workspaces": [
     {

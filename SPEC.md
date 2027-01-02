@@ -10,8 +10,8 @@ The key words **MUST**, **MUST NOT**, **SHOULD**,
 interpreted as described in
 [RFC 2119](https://datatracker.ietf.org/doc/html/rfc2119).
 
-`format_version` **MUST** be `"0.0-draft"` until the owner
-locks the spec.
+`format_version` **MUST** be `"0.1.0"`. This specification
+is locked and released as version 0.1.0.
 
 Say **package**, never bundle.
 
@@ -222,7 +222,7 @@ A package **MUST NOT** hold units or other files.
 | Field | Rule |
 | --- | --- |
 | `kind` | **MUST** be `"package"` |
-| `format_version` | **MUST** be `"0.0-draft"` |
+| `format_version` | **MUST** be `"0.1.0"` |
 | `name` | Non-empty string |
 | `workspaces` | List of `{name, location}` |
 | `personas` | List of `{name, location}` |
@@ -235,7 +235,7 @@ the package folder.
 ```json
 {
   "kind": "package",
-  "format_version": "0.0-draft",
+  "format_version": "0.1.0",
   "name": "example",
   "workspaces": [
     {
@@ -316,7 +316,7 @@ A project **MUST NOT** reference other projects.
 | Field | Rule |
 | --- | --- |
 | `kind` | **MUST** be `"project"` |
-| `format_version` | **MUST** be `"0.0-draft"` |
+| `format_version` | **MUST** be `"0.1.0"` |
 | `name` | Non-empty string |
 | `description` | Non-empty, third person |
 | `project_repos` | List of `{name, location}` |
@@ -334,7 +334,7 @@ be `name`, `role`, `persona`, `topics`. There is no
 ```json
 {
   "kind": "project",
-  "format_version": "0.0-draft",
+  "format_version": "0.1.0",
   "name": "notes",
   "description": "Shared notes.",
   "roster": "roster.csv",
@@ -399,7 +399,7 @@ Each skill is a folder with `SKILL.md`.
 | Field | Rule |
 | --- | --- |
 | `kind` | **MUST** be `"persona"` |
-| `format_version` | **MUST** be `"0.0-draft"` |
+| `format_version` | **MUST** be `"0.1.0"` |
 | `name` | Lowercase id, authoritative |
 | `description` | Non-empty string |
 | `lineage` | Required. `null` (original) or `{name, location}` of the single parent |
@@ -432,7 +432,7 @@ The six layer lists **MUST** match the disk:
 ```json
 {
   "kind": "persona",
-  "format_version": "0.0-draft",
+  "format_version": "0.1.0",
   "name": "guide",
   "description": "Guide helps apply this spec.",
   "lineage": null,

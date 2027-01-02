@@ -9,7 +9,7 @@ Shared first step of every PAC Manager workflow.
 
 ## Target version
 
-PAC Manager targets the aligned format version `0.0-draft`, declared as `format_version` in its own `manifest.json` and as `TARGET_FORMAT_VERSION` in `assets/pac-lib/pac_lib/version_gate.py`.
+PAC Manager targets the aligned format version `0.1.0`, declared as `format_version` in its own `manifest.json` and as `TARGET_FORMAT_VERSION` in `assets/pac-lib/pac_lib/version_gate.py`.
 
 The earlier published model (v0.2.2 and earlier, with `pacVersion` and `pac.manifest.json`) is older than the aligned model, even though its version number is numerically higher.
 

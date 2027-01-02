@@ -12,6 +12,8 @@ were not modified.
 On 2027-01-02 the live contract was rebaselined to
 `format_version` `"0.0-draft"`. See
 [`docs/decisions/0002-rebaseline.md`](docs/decisions/0002-rebaseline.md).
+The owner then locked the spec as `"0.1.0"`. See
+[`docs/decisions/0003-lock-0.1.0.md`](docs/decisions/0003-lock-0.1.0.md).
 The example tree came from the Drive snapshot imported on
 branch `example-import` at commit `d53387a`.
 

@@ -65,8 +65,7 @@ Reserved persona filenames (`SOUL.md`, `IDENTITY.md`,
 `USER.md`, `MEMORY.md`, `memory/`) originate in OpenClaw.
 This spec defines what they mean here.
 
-`format_version` is `"0.0-draft"` until the owner locks the
-spec.
+`format_version` is `"0.1.0"`. The spec is locked.
 
 ## Example
 

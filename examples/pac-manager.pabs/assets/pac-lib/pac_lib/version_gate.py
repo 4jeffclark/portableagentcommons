@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-TARGET_FORMAT_VERSION = "0.0-draft"
+TARGET_FORMAT_VERSION = "0.1.0"
 
 
 def _key(version):
