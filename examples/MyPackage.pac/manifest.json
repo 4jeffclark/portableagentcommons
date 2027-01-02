@@ -24,18 +24,6 @@
   ],
   "projects": [
     {
-      "name": "Investing",
-      "location": "../MyWorkspace.pasw/Projects/Investing"
-    },
-    {
-      "name": "MS365",
-      "location": "../MyWorkspace.pasw/Projects/MS365"
-    },
-    {
-      "name": "NagsHeader",
-      "location": "../MyWorkspace.pasw/Projects/NagsHeader"
-    },
-    {
       "name": "SysML",
       "location": "../MyWorkspace.pasw/Projects/SysML"
     }

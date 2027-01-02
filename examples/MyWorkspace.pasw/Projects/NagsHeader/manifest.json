@@ -1,8 +1,0 @@
-{
-  "kind": "project",
-  "format_version": "0.0-draft",
-  "name": "NagsHeader",
-  "description": "This project provides property management assistance for the owners of Example Unit 1.",
-  "project_repos": [],
-  "dependency_repos": []
-}

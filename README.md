@@ -79,7 +79,6 @@ examples/
   MyPackage.pac/
   MyWorkspace.pasw/
   pac-manager.pabs/
-  SKIPPED.md
 ```
 
 `pac-manager.pabs` is PAC Manager: a persona that
@@ -87,8 +86,8 @@ stubs, clones, reindexes, and validates units. Its
 `validate` skill is this repository's validator.
 
 `MyWorkspace.pasw` holds two personas (Churchill
-and PortfolioCoach) and four projects. Project
-working files are omitted; see `examples/SKIPPED.md`.
+and PortfolioCoach) and one project, SysML,
+included at full detail.
 
 ## Getting started
 

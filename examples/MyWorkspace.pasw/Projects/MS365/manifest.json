@@ -1,8 +1,0 @@
-{
-  "kind": "project",
-  "format_version": "0.0-draft",
-  "name": "MS365",
-  "description": "This project is where agents help the owner as CIO of a small enterprise whose foundational technology layer is Microsoft 365.",
-  "project_repos": [],
-  "dependency_repos": []
-}

@@ -2,7 +2,7 @@
   "kind": "project",
   "format_version": "0.0-draft",
   "name": "SysML",
-  "description": "This project is where the owner researches, tests, and troubleshoots the OMG Systems Modeling Language (SysML) and experiments with adopting it.",
+  "description": "This project is where Jeff researches, tests, and troubleshoots the OMG Systems Modeling Language (SysML) and experiments with adopting it.",
   "project_repos": [],
   "dependency_repos": []
 }
