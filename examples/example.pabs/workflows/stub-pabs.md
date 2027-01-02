@@ -11,5 +11,5 @@ Create a compliant PABS persona skeleton.
 5. Create `workflows/`, `skills/`, `overlays/`, `playbooks/`, `contracts/`, and `assets/`.
 6. Put a `README.md` in each empty layer folder, using the layer README text.
 7. Set the six layer lists to `[]`.
-8. Do not add `lineage` unless the user asks to record a parent.
+8. Set `lineage` to `null` for an original persona.
 9. Run `skills/validate` on what this workflow produced. Report errors and warnings.

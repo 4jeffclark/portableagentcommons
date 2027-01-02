@@ -62,6 +62,16 @@ class ManifestInventoryTests(unittest.TestCase):
         self.assertEqual(self.manifest.get("format_version"), "0.0-draft")
         self.assertEqual(self.manifest.get("name"), "portfoliocoach")
         self.assertTrue(self.manifest.get("description"))
+        self.assertEqual(
+            self.manifest.get("lineage"),
+            {
+                "name": "portfoliocoach",
+                "location": (
+                    "https://github.com/4jeffclark/"
+                    "portfolio-coach-pabs"
+                ),
+            },
+        )
         for dropped in ("pabsVersion", "packId", "packName", "packDescription"):
             self.assertNotIn(dropped, self.manifest)
         self.assertEqual(self.manifest.get("version"), "4.1.0")

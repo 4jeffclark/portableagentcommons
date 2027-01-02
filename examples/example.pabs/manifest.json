@@ -3,6 +3,7 @@
   "format_version": "0.0-draft",
   "name": "pacmanager",
   "description": "PAC Manager is a careful, precise standards steward that helps users apply the Portable Agent Commons standard.",
+  "lineage": null,
   "version": "0.1.0",
   "license": "Apache-2.0",
   "compatibility": {

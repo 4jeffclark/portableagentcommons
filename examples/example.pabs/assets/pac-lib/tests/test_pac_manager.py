@@ -118,6 +118,52 @@ class ValidateRuleTests(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertTrue(any("missing.md" in e for e in result["errors"]))
 
+    def test_lineage_parent_object_ok(self) -> None:
+        dest = self.copy_persona()
+        manifest = json.loads((dest / "manifest.json").read_text())
+        manifest["lineage"] = {
+            "name": "tiny",
+            "location": "https://example.invalid/tiny",
+        }
+        (dest / "manifest.json").write_text(json.dumps(manifest))
+        result = validate_path(dest)
+        self.assertTrue(result["ok"], result["errors"])
+
+    def test_missing_lineage_fails(self) -> None:
+        dest = self.copy_persona()
+        manifest = json.loads((dest / "manifest.json").read_text())
+        del manifest["lineage"]
+        (dest / "manifest.json").write_text(json.dumps(manifest))
+        result = validate_path(dest)
+        self.assertFalse(result["ok"])
+        self.assertTrue(any("missing lineage" in e for e in result["errors"]))
+
+    def test_bad_lineage_fails(self) -> None:
+        dest = self.copy_persona()
+        manifest = json.loads((dest / "manifest.json").read_text())
+        manifest["lineage"] = {"name": "parent"}
+        (dest / "manifest.json").write_text(json.dumps(manifest))
+        result = validate_path(dest)
+        self.assertFalse(result["ok"])
+        self.assertTrue(any("lineage" in e for e in result["errors"]))
+
+    def test_readme_does_not_make_workspace(self) -> None:
+        dest = self.tmp / "notes"
+        dest.mkdir()
+        (dest / "README.md").write_text("# notes\n")
+        result = validate_path(dest)
+        self.assertNotEqual(result.get("kind"), "workspace")
+        self.assertFalse(result["ok"])
+
+    def test_suffix_must_match_kind(self) -> None:
+        dest = self.tmp / "tiny.pac"
+        shutil.copytree(FIXTURE / "tiny.pabs", dest)
+        result = validate_path(dest)
+        self.assertFalse(result["ok"])
+        self.assertTrue(
+            any("folder suffix" in e for e in result["errors"])
+        )
+
 
 class ReindexTests(unittest.TestCase):
     def setUp(self) -> None:

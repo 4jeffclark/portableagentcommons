@@ -37,6 +37,9 @@ PAC defines three unit formats. They **MUST** stay distinct.
 A **project** lives inside a PASW workspace. A project is
 not a fourth unit format.
 
+A package, workspace, or persona folder name **MUST** end
+in `.pac`, `.pasw`, or `.pabs`. The stem is free.
+
 A package is a pure index of workspaces, personas, and
 projects. It **MUST NOT** hold those units.
 
@@ -46,9 +49,10 @@ back to a package.
 
 A workspace has no manifest. Its units describe it.
 
-One PABS persona is one instance. A line of instances is
-made by cloning an archetype and recording a single parent
-in `lineage`.
+One PABS persona is one instance. A clone is a full copy
+of an original. `lineage` records where the copy came
+from: `null` for an original, or `{name, location}` of
+the single parent.
 
 A session **MAY** use more than one package or workspace.
 When names collide, the agent **MUST** disambiguate by
@@ -200,7 +204,8 @@ spec, with a link to
 
 ### PAC package
 
-A package is a folder. Conventional name: `{name}.pac/`.
+A package is a folder whose name **MUST** end in `.pac`.
+The stem is free.
 
 A package **MUST** hold only:
 
@@ -259,7 +264,8 @@ be used (Proxy Auto-Config clash).
 
 ### PASW workspace
 
-A workspace is a folder. Conventional name: `{name}.pasw/`.
+A workspace is a folder whose name **MUST** end in
+`.pasw`. The stem is free.
 
 ```text
 {name}.pasw/
@@ -286,7 +292,9 @@ adapters are user-authored templates, never runtime code.
 
 ### Project
 
-A project is a folder under `Projects/`.
+A project is any folder under `Projects/` that holds a
+project `manifest.json`. The folder name has no required
+suffix.
 
 ```text
 Projects/{name}/
@@ -342,8 +350,8 @@ be `name`, `role`, `persona`, `topics`. There is no
 
 ### PABS persona
 
-A persona is a folder. Conventional name: `{name}.pabs/`.
-The folder name is free. The manifest `name` is the
+A persona is a folder whose name **MUST** end in `.pabs`.
+The stem is free. The manifest `name` is the
 authoritative lowercase id.
 
 ```text
@@ -365,7 +373,8 @@ authoritative lowercase id.
 ```
 
 Required files: `manifest.json`, `AGENTS.md`, `SOUL.md`,
-`IDENTITY.md`.
+and `IDENTITY.md`. `SOUL.md` and `IDENTITY.md` **MUST**
+be present in every persona.
 
 The six layer folders **MUST** exist. An empty layer folder
 **MUST** hold a short `README.md`.
@@ -376,8 +385,8 @@ filenames originate in OpenClaw:
 | File | Role |
 | --- | --- |
 | `AGENTS.md` | Required. What this folder is, and how to operate |
-| `SOUL.md` | Character, voice, values, boundaries |
-| `IDENTITY.md` | Name, role, presentation |
+| `SOUL.md` | Required. Character, voice, values, boundaries |
+| `IDENTITY.md` | Required. Name, role, presentation |
 | `USER.md` | Optional. The human this persona serves |
 | `MEMORY.md` | Optional. Curated durable memory |
 | `memory/` | Optional. Dated session notes |
@@ -393,7 +402,7 @@ Each skill is a folder with `SKILL.md`.
 | `format_version` | **MUST** be `"0.0-draft"` |
 | `name` | Lowercase id, authoritative |
 | `description` | Non-empty string |
-| `lineage` | Optional `{name, location}` of the single parent |
+| `lineage` | Required. `null` (original) or `{name, location}` of the single parent |
 | `version` | Optional |
 | `license` | Optional |
 | `compatibility` | Optional |
@@ -409,8 +418,11 @@ Each layer list entry **MAY** include `description`.
 `location` is relative to the persona root.
 `README.md` in a layer folder is not a list item.
 
-If `lineage` is present, it **MUST** name exactly one
-parent. Do not record more than one parent.
+`lineage` **MUST** be present. `null` means this persona
+is an original. An object **MUST** be `{name, location}`
+of exactly one parent. A clone is a full copy; `lineage`
+records where it came from. Do not record more than one
+parent.
 
 The six layer lists **MUST** match the disk:
 
@@ -423,6 +435,7 @@ The six layer lists **MUST** match the disk:
   "format_version": "0.0-draft",
   "name": "guide",
   "description": "Guide helps apply this spec.",
+  "lineage": null,
   "workflows": [],
   "skills": [],
   "overlays": [],

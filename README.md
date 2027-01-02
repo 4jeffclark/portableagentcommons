@@ -70,8 +70,9 @@ spec.
 
 ## Example
 
-The filled example is the only example. In this repository
-its locations are relative, so the tree is self-contained.
+The filled example is the only example. Index:
+[`examples/README.md`](examples/README.md). Locations are
+relative, so the tree is self-contained.
 
 ```text
 examples/

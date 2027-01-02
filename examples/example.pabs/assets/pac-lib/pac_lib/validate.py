@@ -20,6 +20,11 @@ DIR_LAYERS = {"skills", "playbooks", "assets"}
 PERSONA_FILES = ("manifest.json", "AGENTS.md", "SOUL.md", "IDENTITY.md")
 PACKAGE_LISTS = ("workspaces", "personas", "projects")
 FORMAT_VERSION = "0.0-draft"
+UNIT_SUFFIX = {
+    ".pac": "package",
+    ".pasw": "workspace",
+    ".pabs": "persona",
+}
 GOOGLE_NATIVE_SUFFIXES = {".gdoc", ".gsheet", ".gslides", ".gdraw"}
 TEXT_SUFFIXES = {".md", ".csv", ".json", ".txt", ".py"}
 TREE_CHARS = set("│├└┌┐┘─|+`")
@@ -69,20 +74,42 @@ def _rel(root: Path, path: Path) -> str:
         return str(path)
 
 
-def detect_kind(path: Path) -> str | None:
+def _suffix_kind(path: Path) -> str | None:
+    name = path.name
+    for suffix, kind in UNIT_SUFFIX.items():
+        if name.endswith(suffix):
+            return kind
+    return None
+
+
+def _manifest_kind(path: Path) -> str | None:
     manifest = path / "manifest.json"
-    if manifest.is_file():
-        try:
-            data = json.loads(manifest.read_text(encoding="utf-8"))
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
-            return "unknown"
-        if isinstance(data, dict):
-            kind = data.get("kind")
-            if kind in {"package", "persona", "project"}:
-                return kind
+    if not manifest.is_file():
+        return None
+    try:
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return "unknown"
-    if (path / "README.md").is_file() or path.name.endswith(".pasw"):
+    if isinstance(data, dict):
+        kind = data.get("kind")
+        if kind in {"package", "persona", "project"}:
+            return kind
+    return "unknown"
+
+
+def detect_kind(path: Path) -> str | None:
+    suffix = _suffix_kind(path)
+    kind = _manifest_kind(path)
+    if suffix == "workspace":
         return "workspace"
+    if suffix in {"package", "persona"}:
+        if kind == suffix:
+            return kind
+        return "unknown"
+    if kind == "project":
+        return "project"
+    if kind in {"package", "persona", "unknown"}:
+        return "unknown"
     return None
 
 
@@ -224,11 +251,22 @@ def _check_persona(root: Path, report: Report) -> None:
         report.error(f"{manifest_path}: persona name must be lowercase")
     if not isinstance(data.get("description"), str) or not data.get("description"):
         report.error(f"{manifest_path}: description must be a non-empty string")
-    if "lineage" in data:
+    if "lineage" not in data:
+        report.error(f"{manifest_path}: missing lineage")
+    else:
         lin = data["lineage"]
-        if not isinstance(lin, dict) or not lin.get("name") or not lin.get("location"):
+        if lin is None:
+            pass
+        elif (
+            not isinstance(lin, dict)
+            or not isinstance(lin.get("name"), str)
+            or not lin.get("name")
+            or not isinstance(lin.get("location"), str)
+            or not lin.get("location")
+        ):
             report.error(
-                f"{manifest_path}: lineage must be {{name, location}}"
+                f"{manifest_path}: lineage must be null or "
+                "{name, location}"
             )
     for layer in LAYERS:
         if layer not in data:
@@ -328,10 +366,21 @@ def _check_workspace(root: Path, report: Report) -> None:
             if not child.is_dir() or child.name.startswith("."):
                 continue
             kind = detect_kind(child)
-            if kind == "persona":
-                _check_persona(child, report)
-                _check_archives(child, "persona", report)
-                _check_plain_and_width(child, report)
+            if folder == "Personas":
+                if not child.name.endswith(".pabs"):
+                    report.error(
+                        f"{_rel(root, child)}: persona folder "
+                        "must end in .pabs"
+                    )
+                    continue
+                if kind == "persona":
+                    _check_persona(child, report)
+                    _check_archives(child, "persona", report)
+                    _check_plain_and_width(child, report)
+                else:
+                    report.error(
+                        f"{_rel(root, child)}: unrecognized unit"
+                    )
             elif kind == "project":
                 _check_project(child, report)
                 _check_archives(child, "project", report)
@@ -367,8 +416,18 @@ def validate_path(path: str | Path) -> dict:
             return report.as_dict()
     if kind == "unknown":
         data = _load_json(root / "manifest.json", report)
-        if data is not None:
-            report.error(f"{root / 'manifest.json'}: manifest kind is missing or unknown")
+        expected = _suffix_kind(root)
+        actual = data.get("kind") if isinstance(data, dict) else None
+        if data is not None and expected and actual != expected:
+            report.error(
+                f"{root / 'manifest.json'}: folder suffix "
+                f"does not match kind {actual!r}"
+            )
+        elif data is not None:
+            report.error(
+                f"{root / 'manifest.json'}: manifest kind "
+                "is missing or unknown"
+            )
     elif kind == "persona":
         _check_persona(root, report)
     elif kind == "package":

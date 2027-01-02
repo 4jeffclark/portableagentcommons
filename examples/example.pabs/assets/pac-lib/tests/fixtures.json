@@ -11,7 +11,7 @@
   "valid/tiny.pabs/SOUL.md": "# SOUL\n",
   "valid/tiny.pabs/assets/README.md": "# assets\n\nEmpty layer.\n",
   "valid/tiny.pabs/contracts/README.md": "# contracts\n\nEmpty layer.\n",
-  "valid/tiny.pabs/manifest.json": "{\n  \"kind\": \"persona\",\n  \"format_version\": \"0.0-draft\",\n  \"name\": \"tiny\",\n  \"description\": \"A small persona.\",\n  \"workflows\": [\n    {\n      \"name\": \"start\",\n      \"location\": \"workflows/start.md\"\n    }\n  ],\n  \"skills\": [\n    {\n      \"name\": \"greet\",\n      \"location\": \"skills/greet\",\n      \"description\": \"Greet the user.\"\n    }\n  ],\n  \"overlays\": [],\n  \"playbooks\": [],\n  \"contracts\": [],\n  \"assets\": []\n}\n",
+  "valid/tiny.pabs/manifest.json": "{\n  \"kind\": \"persona\",\n  \"format_version\": \"0.0-draft\",\n  \"name\": \"tiny\",\n  \"description\": \"A small persona.\",\n  \"lineage\": null,\n  \"workflows\": [\n    {\n      \"name\": \"start\",\n      \"location\": \"workflows/start.md\"\n    }\n  ],\n  \"skills\": [\n    {\n      \"name\": \"greet\",\n      \"location\": \"skills/greet\",\n      \"description\": \"Greet the user.\"\n    }\n  ],\n  \"overlays\": [],\n  \"playbooks\": [],\n  \"contracts\": [],\n  \"assets\": []\n}\n",
   "valid/tiny.pabs/overlays/README.md": "# overlays\n\nEmpty layer.\n",
   "valid/tiny.pabs/playbooks/README.md": "# playbooks\n\nEmpty layer.\n",
   "valid/tiny.pabs/skills/greet/SKILL.md": "---\nname: greet\ndescription: Greet the user.\n---\n",

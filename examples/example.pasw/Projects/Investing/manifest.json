@@ -4,11 +4,6 @@
   "name": "Investing",
   "description": "This project holds shared memory for portfolio data, analysis, conventions, and decisions.",
   "roster": "roster.csv",
-  "project_repos": [
-    {
-      "name": "portfolio-coach-pabs",
-      "location": "https://github.com/4jeffclark/portfolio-coach-pabs"
-    }
-  ],
+  "project_repos": [],
   "dependency_repos": []
 }

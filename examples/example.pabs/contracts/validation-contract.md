@@ -6,11 +6,13 @@ This contract is the single source for the rules that `skills/validate` encodes.
 
 | Kind | How it is recognised |
 | --- | --- |
-| package | `manifest.json` with `kind` `package` |
-| persona | `manifest.json` with `kind` `persona` |
-| project | `manifest.json` with `kind` `project` |
-| workspace | no `manifest.json`, and a `README.md` or a `.pasw` folder name |
+| package | folder name ends in `.pac`, and `manifest.json` `kind` is `package` |
+| persona | folder name ends in `.pabs`, and `manifest.json` `kind` is `persona` |
+| workspace | folder name ends in `.pasw` |
+| project | folder under `Projects/` with `manifest.json` `kind` `project` |
 | container | a folder whose children are units |
+
+A README does not make a folder a workspace. The stem before `.pac`, `.pasw`, or `.pabs` is free.
 
 A PAC package, a PASW workspace, and a PABS persona are distinct.
 
@@ -36,7 +38,9 @@ A package lists `workspaces`, `personas`, and `projects`. Each entry has `name` 
 
 A persona lists the six layers. Each entry has `name` and `location`, and may have `description`. `README.md` is not listed as an item.
 
-Optional persona fields `version`, `license`, `compatibility`, `inputs`, and `lineage` are allowed. If `lineage` is present, it has `name` and `location`.
+A persona `lineage` key is required. Its value is `null` (an original persona) or `{name, location}` of the single parent. A clone is a full copy; `lineage` records where it came from.
+
+Optional persona fields `version`, `license`, `compatibility`, and `inputs` are allowed.
 
 ## Layer lists and locations
 
