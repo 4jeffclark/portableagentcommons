@@ -1,6 +1,6 @@
-# example.pasw
+# MyWorkspace.pasw
 
-This is the example workspace for the PAC example. It holds persona units in `Personas/` and project units in `Projects/`. This workspace has no manifest because the manifests of its units describe it.
+This is the filled example workspace. It holds persona units in `Personas/` and project units in `Projects/`. This workspace has no manifest because the manifests of its units describe it.
 
 An optional `AGENTS.md` at the workspace root holds rules that apply to the whole workspace. `Archive/` holds prior versions of replaced files; it is not loaded as context.
 

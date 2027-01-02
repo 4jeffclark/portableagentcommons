@@ -1,4 +1,4 @@
-# example.pabs
+# pac-manager.pabs
 
 This folder is a PABS persona: PAC Manager, a careful, precise standards steward for the Portable Agent Commons.
 

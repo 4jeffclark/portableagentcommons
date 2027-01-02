@@ -1,4 +1,4 @@
-# example.pac
+# MyPackage.pac
 
 This folder is a PAC package: a pure index of the workspaces, personas, and projects that belong together.
 

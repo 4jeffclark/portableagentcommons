@@ -47,5 +47,6 @@ Copy notes:
   record).
 - After the 2027-01-02 rebaseline, Hello World is no longer
   shipped. PortfolioCoach ships as
-  `examples/example.pasw/Personas/portfolio-coach.pabs`.
-  PAC Manager ships as `examples/example.pabs`.
+  `examples/MyWorkspace.pasw/Personas/`
+  `portfolio-coach.pabs`. PAC Manager ships as
+  `examples/pac-manager.pabs`.

@@ -40,12 +40,12 @@ Validate after spec, example, or validator edits:
 
 ```bash
 python \
-  examples/example.pabs/skills/validate/\
-scripts/run.py examples
+  examples/pac-manager.pabs/skills/\
+validate/scripts/run.py examples
 ```
 
 Then, from
-`examples/example.pabs/assets/pac-lib`:
+`examples/pac-manager.pabs/assets/pac-lib`:
 
 ```bash
 PYTHONPATH=. python -m unittest \
@@ -53,7 +53,7 @@ PYTHONPATH=. python -m unittest \
 ```
 
 Then, from
-`examples/example.pasw/Personas/`
+`examples/MyWorkspace.pasw/Personas/`
 `portfolio-coach.pabs/assets/pc-lib`:
 
 ```bash

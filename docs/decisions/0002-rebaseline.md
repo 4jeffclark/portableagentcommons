@@ -24,8 +24,9 @@ model captured by the 2027-01-01 Drive example (commit
   parent.
 - `format_version` is `"0.0-draft"` until the owner locks
   the spec.
-- PAC Manager (`examples/example.pabs`) `validate` is the
-  repository validator. JSON Schema validators and the
+- PAC Manager (`examples/pac-manager.pabs`)
+  `validate` is the repository validator.
+  JSON Schema validators and the
   v0.2.x `pasw/`, `persona/`, `pabs/standard/`, `schemas/`,
   and `scripts/` trees are withdrawn.
 - The filled example is the only example, at `examples/`

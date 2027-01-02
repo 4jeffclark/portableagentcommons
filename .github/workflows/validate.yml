@@ -16,11 +16,11 @@ jobs:
           python-version: "3.12"
       - name: Validate examples
         run: |
-          python examples/example.pabs/skills/validate/scripts/run.py \
+          python examples/pac-manager.pabs/skills/validate/scripts/run.py \
             examples
       - name: PAC Manager tests
-        working-directory: examples/example.pabs/assets/pac-lib
+        working-directory: examples/pac-manager.pabs/assets/pac-lib
         run: PYTHONPATH=. python -m unittest discover -s tests -q
       - name: PortfolioCoach tests
-        working-directory: examples/example.pasw/Personas/portfolio-coach.pabs/assets/pc-lib
+        working-directory: examples/MyWorkspace.pasw/Personas/portfolio-coach.pabs/assets/pc-lib
         run: python -m unittest discover -s tests -q

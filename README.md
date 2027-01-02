@@ -76,19 +76,19 @@ relative, so the tree is self-contained.
 
 ```text
 examples/
-  example.pac/
-  example.pasw/
-  example.pabs/
+  MyPackage.pac/
+  MyWorkspace.pasw/
+  pac-manager.pabs/
   SKIPPED.md
 ```
 
-`example.pabs` is PAC Manager: a persona that stubs,
-clones, reindexes, and validates units. Its `validate`
-skill is this repository's validator.
+`pac-manager.pabs` is PAC Manager: a persona that
+stubs, clones, reindexes, and validates units. Its
+`validate` skill is this repository's validator.
 
-`example.pasw` holds two personas (Churchill and
-PortfolioCoach) and four projects. Project working files
-are omitted; see `examples/SKIPPED.md`.
+`MyWorkspace.pasw` holds two personas (Churchill
+and PortfolioCoach) and four projects. Project
+working files are omitted; see `examples/SKIPPED.md`.
 
 ## Getting started
 
@@ -104,12 +104,12 @@ From the repository root:
 
 ```bash
 python \
-  examples/example.pabs/skills/validate/\
-scripts/run.py examples
+  examples/pac-manager.pabs/skills/\
+validate/scripts/run.py examples
 ```
 
 PAC Manager tests, from
-`examples/example.pabs/assets/pac-lib`:
+`examples/pac-manager.pabs/assets/pac-lib`:
 
 ```bash
 PYTHONPATH=. python -m unittest \
@@ -117,7 +117,7 @@ PYTHONPATH=. python -m unittest \
 ```
 
 PortfolioCoach tests, from
-`examples/example.pasw/Personas/`
+`examples/MyWorkspace.pasw/Personas/`
 `portfolio-coach.pabs/assets/pc-lib`:
 
 ```bash

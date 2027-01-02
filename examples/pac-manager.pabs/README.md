@@ -14,7 +14,7 @@ PAC Manager targets format version `0.0-draft` in `SPEC.md` of the standards rep
 ## Layout
 
 ```text
-example.pabs/
+pac-manager.pabs/
   manifest.json
   AGENTS.md
   SOUL.md
